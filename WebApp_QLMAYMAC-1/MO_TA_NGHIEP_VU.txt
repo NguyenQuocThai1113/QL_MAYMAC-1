@@ -1,0 +1,225 @@
+===========================================================================
+        MÔ TẢ NGHIỆP VỤ - HỆ THỐNG QUẢN LÝ SẢN XUẤT VÀ PHÂN PHỐI
+===========================================================================
+Ngày: 14/05/2026
+Phiên bản: 1.0
+
+===========================================================================
+I. TỔNG QUAN HỆ THỐNG
+===========================================================================
+
+Hệ thống quản lý sản xuất và phân phối hỗ trợ doanh nghiệp sản xuất hàng
+may mặc theo dõi toàn bộ vòng đời sản phẩm từ khi xuất xưởng cho đến khi
+đến tay nhà bán lẻ. Hệ thống tập trung vào 3 nghiệp vụ cốt lõi:
+    - Quản lý tài khoản người dùng trong hệ thống
+    - Quản lý thông tin sản phẩm (loại, màu, size)
+    - Quản lý nhân viên
+
+===========================================================================
+II. QUY TRÌNH VẬN HÀNH CHÍNH
+===========================================================================
+
+    [Bộ phận Sản xuất]
+            |
+            | (Sản phẩm sau sản xuất)
+            v
+    [Kiểm định Chất lượng]
+            |
+            | (Sản phẩm đạt chuẩn)
+            v
+          [Kho]
+            |
+            | (Xuất kho)
+            v
+      [Nhà bán lẻ]
+
+Mô tả từng bước:
+    1. Bộ phận Sản xuất hoàn thành sản phẩm và bàn giao cho bộ phận
+       Kiểm định Chất lượng.
+    2. Bộ phận Kiểm định Chất lượng tiến hành kiểm tra từng lô hàng.
+         - Sản phẩm ĐẠT chuẩn: chuyển vào Kho.
+         - Sản phẩm KHÔNG ĐẠT: trả lại Sản xuất để xử lý/loại bỏ.
+    3. Kho lưu trữ sản phẩm đã qua kiểm định và thực hiện xuất hàng
+       cho các Nhà bán lẻ khi có yêu cầu.
+
+===========================================================================
+III. CÁC ACTOR (NGƯỜI DÙNG HỆ THỐNG)
+===========================================================================
+
++---------------------------+-----------------------------------------------+
+| Actor                     | Vai trò / Trách nhiệm                         |
++---------------------------+-----------------------------------------------+
+| Admin                     | Quản trị toàn bộ hệ thống: quản lý tài khoản,|
+|                           | quản lý nhân viên, quản lý danh mục sản phẩm. |
++---------------------------+-----------------------------------------------+
+| Quản lý Sản xuất          | Theo dõi tiến độ sản xuất, ghi nhận sản phẩm |
+|                           | hoàn thành và bàn giao sang kiểm định.        |
++---------------------------+-----------------------------------------------+
+| Quản lý Kiểm định         | Nhận lô hàng từ Sản xuất, thực hiện kiểm tra |
+| Chất lượng                | chất lượng, xác nhận sản phẩm đạt/không đạt. |
++---------------------------+-----------------------------------------------+
+| Quản lý Kho               | Tiếp nhận sản phẩm đạt chuẩn vào kho, quản  |
+|                           | lý tồn kho, thực hiện xuất hàng cho bán lẻ.  |
++---------------------------+-----------------------------------------------+
+
+===========================================================================
+IV. CÁC MODULE CHÍNH
+===========================================================================
+
+---------------------------------------------------------------------------
+MODULE 1: QUẢN LÝ TÀI KHOẢN  (Tất cả người dùng)
+---------------------------------------------------------------------------
+Mục đích:
+    Cung cấp chức năng xác thực và quản lý thông tin cá nhân cho tất cả
+    người dùng trong hệ thống.
+
+Chức năng:
+    1.1. Đăng nhập hệ thống
+         - Người dùng nhập tên đăng nhập và mật khẩu.
+         - Hệ thống xác thực và phân quyền theo vai trò.
+
+    1.2. Đăng xuất hệ thống
+         - Kết thúc phiên làm việc, xóa thông tin xác thực.
+
+    1.3. Xem thông tin cá nhân
+         - Xem họ tên, chức vụ, bộ phận, thông tin liên hệ.
+
+    1.4. Cập nhật thông tin cá nhân
+         - Chỉnh sửa số điện thoại, email cá nhân.
+
+    1.5. Đổi mật khẩu
+         - Nhập mật khẩu hiện tại, mật khẩu mới và xác nhận mật khẩu mới.
+
+---------------------------------------------------------------------------
+MODULE 2: QUẢN LÝ SẢN PHẨM  (Admin + Quản lý liên quan)
+---------------------------------------------------------------------------
+Mục đích:
+    Quản lý danh mục sản phẩm của doanh nghiệp bao gồm các thuộc tính:
+    loại sản phẩm, sản phẩm cụ thể, màu sắc và kích thước (size).
+
+Cấu trúc dữ liệu sản phẩm:
+    Loại sản phẩm
+        └── Sản phẩm
+                ├── Màu sắc (Color)
+                └── Kích thước (Size)
+
+    Ví dụ:
+        Loại: Áo
+            └── Áo Polo Nam
+                    ├── Màu: Trắng, Đen, Xanh Navy
+                    └── Size: S, M, L, XL, XXL
+
+        Loại: Quần
+            └── Quần Kaki Nam
+                    ├── Màu: Be, Xám, Đen
+                    └── Size: 28, 29, 30, 31, 32
+
+Chức năng:
+
+    2.1. Quản lý Loại sản phẩm
+         - Thêm loại sản phẩm mới (tên loại, mô tả).
+         - Xem danh sách loại sản phẩm.
+         - Sửa thông tin loại sản phẩm.
+         - Xóa loại sản phẩm (khi không còn sản phẩm thuộc loại này).
+
+    2.2. Quản lý Sản phẩm
+         - Thêm sản phẩm mới (tên, loại, mô tả, đơn vị tính).
+         - Xem danh sách sản phẩm (có thể lọc theo loại).
+         - Sửa thông tin sản phẩm.
+         - Xóa sản phẩm.
+
+    2.3. Quản lý Màu sắc
+         - Thêm màu sắc mới vào danh mục dùng chung.
+         - Gán màu sắc cho từng sản phẩm cụ thể.
+         - Xem, sửa, xóa màu sắc.
+
+    2.4. Quản lý Kích thước (Size)
+         - Thêm size mới vào danh mục dùng chung.
+         - Gán size cho từng sản phẩm cụ thể.
+         - Xem, sửa, xóa size.
+
+---------------------------------------------------------------------------
+MODULE 3: QUẢN LÝ NHÂN VIÊN  (Admin)
+---------------------------------------------------------------------------
+Mục đích:
+    Admin quản lý toàn bộ thông tin nhân viên và tài khoản truy cập
+    hệ thống của từng nhân viên.
+
+Chức năng:
+    3.1. Thêm nhân viên mới
+         - Nhập thông tin: họ tên, ngày sinh, giới tính, số điện thoại,
+           email, địa chỉ, bộ phận, chức vụ.
+         - Tạo tài khoản đăng nhập (username, mật khẩu tạm thời) và
+           gán vai trò (role) tương ứng.
+
+    3.2. Xem danh sách nhân viên
+         - Hiển thị danh sách toàn bộ nhân viên.
+         - Tìm kiếm theo tên, bộ phận, chức vụ.
+
+    3.3. Xem chi tiết nhân viên
+         - Xem đầy đủ thông tin cá nhân và thông tin tài khoản.
+
+    3.4. Cập nhật thông tin nhân viên
+         - Sửa thông tin cá nhân, bộ phận, chức vụ.
+         - Thay đổi vai trò (role) của tài khoản.
+
+    3.5. Khoá / Mở khoá tài khoản
+         - Admin vô hiệu hoá tài khoản nhân viên nghỉ việc hoặc
+           vi phạm mà không xóa dữ liệu.
+
+    3.6. Xóa nhân viên
+         - Xóa nhân viên khi không còn nhu cầu lưu trữ.
+
+    3.7. Đặt lại mật khẩu (Reset Password)
+         - Admin cấp lại mật khẩu tạm thời khi nhân viên quên mật khẩu.
+
+===========================================================================
+V. PHÂN QUYỀN THEO MODULE
+===========================================================================
+
++-------------------------------+--------+----------+-----------+-----------+
+| Chức năng                     | Admin  | QL Sản   | QL Kiểm   | QL Kho    |
+|                               |        | xuất     | định CL   |           |
++-------------------------------+--------+----------+-----------+-----------+
+| Đăng nhập / Đăng xuất        |  X     |  X       |  X        |  X        |
+| Xem / Sửa thông tin cá nhân  |  X     |  X       |  X        |  X        |
+| Đổi mật khẩu                 |  X     |  X       |  X        |  X        |
++-------------------------------+--------+----------+-----------+-----------+
+| Quản lý Loại sản phẩm        |  X     |          |           |           |
+| Quản lý Sản phẩm             |  X     |  Xem     |  Xem      |  Xem      |
+| Quản lý Màu sắc              |  X     |          |           |           |
+| Quản lý Size                 |  X     |          |           |           |
++-------------------------------+--------+----------+-----------+-----------+
+| Quản lý Nhân viên (CRUD)     |  X     |          |           |           |
+| Khoá / Mở khoá tài khoản    |  X     |          |           |           |
+| Reset mật khẩu               |  X     |          |           |           |
++-------------------------------+--------+----------+-----------+-----------+
+
+===========================================================================
+VI. CÁC RÀNG BUỘC NGHIỆP VỤ
+===========================================================================
+
+    1. Mỗi sản phẩm phải thuộc ít nhất một Loại sản phẩm.
+    2. Một sản phẩm có thể có nhiều màu sắc và nhiều size khác nhau.
+    3. Tài khoản đăng nhập gắn liền 1-1 với một nhân viên.
+    4. Tài khoản bị khoá không thể đăng nhập vào hệ thống.
+    5. Không thể xóa Loại sản phẩm nếu vẫn còn sản phẩm thuộc loại đó.
+    6. Chỉ Admin mới có quyền tạo, sửa, xóa thông tin nhân viên và
+       quản lý danh mục sản phẩm (loại, màu, size).
+    7. Mật khẩu phải được mã hóa khi lưu vào cơ sở dữ liệu.
+
+===========================================================================
+VII. GHI CHÚ & HƯỚNG PHÁT TRIỂN TIẾP THEO
+===========================================================================
+
+    - Phiên bản hiện tại tập trung vào 3 module cốt lõi theo gợi ý
+      giảng viên (đã giảm tải so với phạm vi ban đầu).
+    - Quy trình vận hành (Sản xuất -> Kiểm định -> Kho -> Bán lẻ) được
+      ghi nhận là nền tảng logic cho các module mở rộng sau này nếu cần.
+    - Các module mở rộng tiềm năng (chưa triển khai):
+        + Quản lý lô sản xuất
+        + Quản lý kiểm định (nhập kết quả kiểm tra theo lô)
+        + Quản lý kho (nhập/xuất kho, tồn kho)
+        + Quản lý đơn hàng bán lẻ
+
+===========================================================================

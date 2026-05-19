@@ -1,0 +1,65 @@
+Usecase chi tiết quản lí Tài khoản
+Actor: Tất cả người dùng
+-Quản lí Tài khoản
+	+ <<include>> Đăng nhập
+	+ <<extend>> Đăng xuất
+	+ <<include>> Xem thông tin cá nhân
+	+ <<extend>> Cập nhật thông tin cá nhân
+	+ <<extend>> Đổi mật khẩu
+
+
+==========================================================
+
+Usecase chi tiết quản lí Sản phẩm
+Actor: Admin
+-Quản lí Sản phẩm
+	+ Quản lí Loại sản phẩm
+		. <<extend>> Thêm loại sản phẩm
+		. <<include>> Xem ds loại sản phẩm
+		. <<extend>> Sửa loại sản phẩm
+		. <<extend>> Xoá loại sản phẩm
+	+ Quản lí Sản phẩm
+		. <<extend>> Thêm sản phẩm
+		. <<include>> Xem ds sản phẩm
+		. <<extend>> Sửa sản phẩm
+		. <<extend>> Xoá sản phẩm
+		. <<extend>> Tìm kiếm sản phẩm
+	+ Quản lí Màu sắc
+		. <<extend>> Thêm màu sắc
+		. <<include>> Xem ds màu sắc
+		. <<extend>> Sửa màu sắc
+		. <<extend>> Xoá màu sắc
+		. <<extend>> Gán màu sắc cho sản phẩm
+	+ Quản lí Kích thước (Size)
+		. <<extend>> Thêm size
+		. <<include>> Xem ds size
+		. <<extend>> Sửa size
+		. <<extend>> Xoá size
+		. <<extend>> Gán size cho sản phẩm
+Actor: Quản lí Sản xuất
+-Quản lí Sản phẩm
+	+ <<include>> Xem ds sản phẩm
+	+ <<extend>> Tìm kiếm sản phẩm
+Actor: Quản lí Kiểm định Chất lượng
+-Quản lí Sản phẩm
+	+ <<include>> Xem ds sản phẩm
+	+ <<extend>> Tìm kiếm sản phẩm
+Actor: Quản lí Kho
+-Quản lí Sản phẩm
+	+ <<include>> Xem ds sản phẩm
+	+ <<extend>> Tìm kiếm sản phẩm
+
+==========================================================
+
+Usecase chi tiết quản lí Nhân viên
+Actor: Admin
+-Quản lí Nhân viên
+	+ <<extend>> Thêm nhân viên mới
+	+ <<include>> Xem ds nhân viên
+	+ <<extend>> Xem chi tiết nhân viên
+	+ <<extend>> Cập nhật thông tin nhân viên
+	+ <<extend>> Xoá nhân viên
+	+ <<extend>> Tìm kiếm nhân viên
+	+ <<extend>> Khoá tài khoản nhân viên
+	+ <<extend>> Mở khoá tài khoản nhân viên
+	+ <<extend>> Đặt lại mật khẩu (Reset Password)
