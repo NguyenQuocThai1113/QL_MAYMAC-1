@@ -1,0 +1,118 @@
+<UserControl x:Class="WpfApp_QLMAYMAC_1.Views.ThongTinCaNhanView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="#F0F4F8">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28,24" MaxWidth="600" HorizontalAlignment="Left">
+
+            <!-- Tieu de -->
+            <StackPanel Margin="0,0,0,24">
+                <TextBlock Text="Thong Tin Ca Nhan" FontSize="22" FontWeight="Bold" Foreground="#1E3A5F"/>
+                <TextBlock Text="Xem va cap nhat thong tin cua ban"
+                           FontSize="13" Foreground="#64748B" Margin="0,4,0,0"/>
+            </StackPanel>
+
+            <!-- Card thong tin -->
+            <Border Background="White" CornerRadius="12" Padding="28">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.08" Color="#000000"/>
+                </Border.Effect>
+                <StackPanel>
+
+                    <!-- Avatar / ten -->
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,24">
+                        <Border Width="60" Height="60" CornerRadius="30" Background="#EFF6FF">
+                            <TextBlock Text="&#x1F464;" FontSize="28" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center" Margin="16,0,0,0">
+                            <TextBlock x:Name="TxtHoTen" FontSize="18" FontWeight="Bold" Foreground="#1E3A5F"/>
+                            <TextBlock x:Name="TxtVaiTro" FontSize="13" Foreground="#64748B" Margin="0,2,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+
+                    <Separator Background="#E2E8F0" Margin="0,0,0,20"/>
+
+                    <!-- Thong tin chi tiet -->
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="130"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="36"/>
+                            <RowDefinition Height="36"/>
+                            <RowDefinition Height="36"/>
+                            <RowDefinition Height="36"/>
+                            <RowDefinition Height="36"/>
+                            <RowDefinition Height="36"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Bo phan:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="TxtBoPhan" Grid.Row="0" Grid.Column="1" Foreground="#64748B" VerticalAlignment="Center"/>
+
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Chuc vu:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="TxtChucVu" Grid.Row="1" Grid.Column="1" Foreground="#64748B" VerticalAlignment="Center"/>
+
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Gioi tinh:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="TxtGioiTinh" Grid.Row="2" Grid.Column="1" Foreground="#64748B" VerticalAlignment="Center"/>
+
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Ngay sinh:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="TxtNgaySinh" Grid.Row="3" Grid.Column="1" Foreground="#64748B" VerticalAlignment="Center"/>
+
+                        <TextBlock Grid.Row="4" Grid.Column="0" Text="Dia chi:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="TxtDiaChi" Grid.Row="4" Grid.Column="1" Foreground="#64748B" VerticalAlignment="Center" TextWrapping="Wrap"/>
+
+                        <TextBlock Grid.Row="5" Grid.Column="0" Text="Trang thai:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="TxtTrangThai" Grid.Row="5" Grid.Column="1" Foreground="#059669" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                    </Grid>
+
+                    <Separator Background="#E2E8F0" Margin="0,20"/>
+
+                    <!-- Form cap nhat -->
+                    <TextBlock Text="Cap Nhat Thong Tin" FontSize="14" FontWeight="Bold"
+                               Foreground="#1E3A5F" Margin="0,0,0,16"/>
+
+                    <TextBlock Text="So dien thoai" FontSize="12" FontWeight="SemiBold"
+                               Foreground="#374151" Margin="0,0,0,6"/>
+                    <Border BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="7" Background="#F8FAFC">
+                        <TextBox x:Name="TxtSoDienThoai" BorderThickness="0" Background="Transparent"
+                                 FontSize="13" Padding="10,9"/>
+                    </Border>
+
+                    <TextBlock Text="Email" FontSize="12" FontWeight="SemiBold"
+                               Foreground="#374151" Margin="0,14,0,6"/>
+                    <Border BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="7" Background="#F8FAFC">
+                        <TextBox x:Name="TxtEmail" BorderThickness="0" Background="Transparent"
+                                 FontSize="13" Padding="10,9"/>
+                    </Border>
+
+                    <!-- Thong bao -->
+                    <Border x:Name="PanelThongBao" CornerRadius="6" Padding="10,8" Margin="0,14,0,0"
+                            Visibility="Collapsed">
+                        <TextBlock x:Name="TxtThongBao" FontSize="12" TextWrapping="Wrap"/>
+                    </Border>
+
+                    <Button x:Name="BtnLuuThongTin" Content="Luu Thay Doi"
+                            Click="BtnLuuThongTin_Click"
+                            Background="#2563EB" Foreground="White" BorderThickness="0"
+                            Height="40" Margin="0,16,0,0" Cursor="Hand">
+                        <Button.Template>
+                            <ControlTemplate TargetType="Button">
+                                <Border Background="{TemplateBinding Background}" CornerRadius="8">
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Border>
+                                <ControlTemplate.Triggers>
+                                    <Trigger Property="IsMouseOver" Value="True">
+                                        <Setter Property="Background" Value="#1D4ED8"/>
+                                    </Trigger>
+                                </ControlTemplate.Triggers>
+                            </ControlTemplate>
+                        </Button.Template>
+                    </Button>
+
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

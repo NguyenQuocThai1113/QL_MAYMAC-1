@@ -36,14 +36,14 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 return Unauthorized(new DangNhapResponse
                 {
                     ThanhCong = false,
-                    ThongBao  = "T�n ??ng nh?p ho?c m?t kh?u kh�ng ?�ng."
+                    ThongBao  = "Tên Đăng nhập hoặc mật khẩu không đúng."
                 });
 
             if (taiKhoan.TrangThai == 0)
                 return Unauthorized(new DangNhapResponse
                 {
                     ThanhCong = false,
-                    ThongBao  = "T�i kho?n ?� b? kho�. Vui l�ng li�n h? Admin."
+                    ThongBao  = "Tài khoản đã bị khoá. Vui lòng liên hệ Admin."
                 });
 
             var token = _jwt.TaoToken(taiKhoan);
@@ -51,7 +51,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
             return Ok(new DangNhapResponse
             {
                 ThanhCong   = true,
-                ThongBao    = "??ng nh?p th�nh c�ng.",
+                ThongBao    = "Đăng nhập thành công.",
                 Token       = token,
                 TenDangNhap = taiKhoan.TenDangNhap,
                 HoTen       = taiKhoan.NhanVien?.HoTen,
@@ -60,7 +60,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
             });
         }
 
-        // POST api/auth/doimatkhau  (ng??i d�ng t? ??i)
+        // POST api/auth/doimatkhau  (người dùng tự đổi)
         [HttpPost("doimatkhau")]
         [Authorize]
         public async Task<IActionResult> DoiMatKhau([FromBody] DoiMatKhauRequest req)
@@ -69,36 +69,36 @@ namespace WebApp_QLMAYMAC_1.Controllers
 
             var taiKhoan = await _db.TaiKhoans.FindAsync(maTaiKhoan);
             if (taiKhoan == null)
-                return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "T�i kho?n kh�ng t?n t?i." });
+                return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Tài khoản không tồn tại." });
 
             if (!BCrypt.Net.BCrypt.Verify(req.MatKhauCu, taiKhoan.MatKhau))
-                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "M?t kh?u hi?n t?i kh�ng ?�ng." });
+                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Mật khẩu hiện tại không đúng." });
 
             if (req.MatKhauMoi == req.MatKhauCu)
-                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "M?t kh?u m?i ph?i kh�c m?t kh?u hi?n t?i." });
+                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Mật khẩu mới phải khác mật khẩu hiện tại." });
 
             taiKhoan.MatKhau = BCrypt.Net.BCrypt.HashPassword(req.MatKhauMoi);
             await _db.SaveChangesAsync();
 
-            return Ok(new ApiResponse { ThanhCong = true, ThongBao = "??i m?t kh?u th�nh c�ng." });
+            return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Đổi mật khẩu thành công." });
         }
 
-        // POST api/auth/datlaiquatkhau  (Admin ??t l?i m?t kh?u cho ng??i kh�c)
+        // POST api/auth/datlaiquatkhau  (Admin đặt lại mật khẩu cho người khác)
         [HttpPost("datlaiquatkhau")]
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> DatLaiMatKhau([FromBody] DatLaiMatKhauRequest req)
         {
             var taiKhoan = await _db.TaiKhoans.FindAsync(req.MaTaiKhoan);
             if (taiKhoan == null)
-                return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "T�i kho?n kh�ng t?n t?i." });
+                return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Tài khoản không tồn tại." });
 
             taiKhoan.MatKhau = BCrypt.Net.BCrypt.HashPassword(req.MatKhauMoi);
             await _db.SaveChangesAsync();
 
-            return Ok(new ApiResponse { ThanhCong = true, ThongBao = "??t l?i m?t kh?u th�nh c�ng. Nh�n vi�n c?n ??i m?t kh?u sau khi ??ng nh?p." });
+            return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Đặt lại mật khẩu thành công. Nhân viên cần đổi mật khẩu sau khi đăng nhập." });
         }
 
-        // GET api/auth/me  (xem th�ng tin b?n th�n)
+        // GET api/auth/me  (xem thông tin b?n thân)
         [HttpGet("me")]
         [Authorize]
         public async Task<IActionResult> ThongTinCaNhan()
@@ -123,7 +123,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
                     BoPhan    = nv.BoPhan != null ? nv.BoPhan.TenBoPhan : null,
                     ChucVu    = nv.ChucVu != null ? nv.ChucVu.TenChucVu : null,
                     VaiTro    = nv.TaiKhoan != null && nv.TaiKhoan.VaiTro != null ? nv.TaiKhoan.VaiTro.TenVaiTro : null,
-                    TrangThai = nv.TrangThai ? "?ang l�m vi?c" : "?� ngh?"
+                    TrangThai = nv.TrangThai ? "Đang làm việc" : "Đã nghỉ"
                 })
                 .FirstOrDefaultAsync();
 

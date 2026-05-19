@@ -1,6 +1,5 @@
-﻿using System.Configuration;
-using System.Data;
-using System.Windows;
+﻿using System.Windows;
+using WpfApp_QLMAYMAC_1.Views;
 
 namespace WpfApp_QLMAYMAC_1
 {
@@ -9,6 +8,11 @@ namespace WpfApp_QLMAYMAC_1
     /// </summary>
     public partial class App : Application
     {
+        protected override void OnStartup(StartupEventArgs e)
+        {
+            base.OnStartup(e);
+            var loginWindow = new LoginWindow();
+            loginWindow.Show();
+        }
     }
-
 }
