@@ -7,7 +7,7 @@ using WebApp_QLMAYMAC_1.DTOs;
 namespace WebApp_QLMAYMAC_1.Controllers
 {
     /// <summary>
-    /// Qu?n lý Nhân viên — ch? Admin
+    /// Quản lý Nhân viên — chỉ Admin
     /// </summary>
     [ApiController]
     [Route("api/[controller]")]
@@ -33,10 +33,8 @@ namespace WebApp_QLMAYMAC_1.Controllers
 
             if (!string.IsNullOrWhiteSpace(tuKhoa))
                 query = query.Where(nv => nv.HoTen.Contains(tuKhoa));
-
             if (maBoPhan.HasValue)
                 query = query.Where(nv => nv.MaBoPhan == maBoPhan);
-
             if (maChucVu.HasValue)
                 query = query.Where(nv => nv.MaChucVu == maChucVu);
 
@@ -47,40 +45,64 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 nv.GioiTinh,
                 nv.SoDienThoai,
                 nv.Email,
-                BoPhan     = nv.BoPhan != null ? nv.BoPhan.TenBoPhan : "(Chưa phân công)",
-                ChucVu     = nv.ChucVu != null ? nv.ChucVu.TenChucVu : "(Chưa phân công)",
+                BoPhan      = nv.BoPhan != null ? nv.BoPhan.TenBoPhan : "(Chưa phân công)",
+                ChucVu      = nv.ChucVu != null ? nv.ChucVu.TenChucVu : "(Chưa phân công)",
                 TrangThaiNV = nv.TrangThai ? "Đang làm việc" : "Đã nghỉ",
                 TenDangNhap = nv.TaiKhoan != null ? nv.TaiKhoan.TenDangNhap : "(Chưa có tài khoản)",
-                VaiTro     = nv.TaiKhoan != null && nv.TaiKhoan.VaiTro != null
-                             ? nv.TaiKhoan.VaiTro.TenVaiTro : "",
+                VaiTro      = nv.TaiKhoan != null && nv.TaiKhoan.VaiTro != null
+                              ? nv.TaiKhoan.VaiTro.TenVaiTro : "",
                 TrangThaiTK = nv.TaiKhoan == null ? "(Chưa có tài khoản)"
-                             : nv.TaiKhoan.TrangThai == 1 ? "Hoạt động" : "Bị khoá"
+                              : nv.TaiKhoan.TrangThai == 1 ? "Hoạt động" : "Bị khoá"
             }).ToListAsync();
 
             return Ok(result);
         }
 
-        // GET api/nhanvien/{id}
+        // GET api/nhanvien/{id}  ← ĐÃ SỬA: dùng Select thay vì trả entity trực tiếp
         [HttpGet("{id}")]
         public async Task<IActionResult> ChiTiet(int id)
         {
-            var nv = await _db.NhanViens
-                .Include(x => x.BoPhan).Include(x => x.ChucVu)
-                .Include(x => x.TaiKhoan).ThenInclude(tk => tk!.VaiTro)
-                .FirstOrDefaultAsync(x => x.MaNhanVien == id);
+            var result = await _db.NhanViens
+                .Where(nv => nv.MaNhanVien == id)
+                .Select(nv => new
+                {
+                    nv.MaNhanVien,
+                    nv.HoTen,
+                    nv.NgaySinh,
+                    nv.GioiTinh,
+                    nv.SoDienThoai,
+                    nv.Email,
+                    nv.DiaChi,
+                    nv.NgayTao,
+                    nv.NgayCapNhat,
+                    MaBoPhan    = nv.MaBoPhan,
+                    BoPhan      = nv.BoPhan != null ? nv.BoPhan.TenBoPhan : "(Chưa phân công)",
+                    MaChucVu    = nv.MaChucVu,
+                    ChucVu      = nv.ChucVu != null ? nv.ChucVu.TenChucVu : "(Chưa phân công)",
+                    TrangThaiNV = nv.TrangThai ? "Đang làm việc" : "Đã nghỉ",
+                    TaiKhoan    = nv.TaiKhoan == null ? null : (object)new
+                    {
+                        nv.TaiKhoan.MaTaiKhoan,
+                        nv.TaiKhoan.TenDangNhap,
+                        nv.TaiKhoan.MaVaiTro,
+                        VaiTro      = nv.TaiKhoan.VaiTro != null ? nv.TaiKhoan.VaiTro.TenVaiTro : "",
+                        TrangThaiTK = nv.TaiKhoan.TrangThai == 1 ? "Hoạt động" : "Bị khoá"
+                    }
+                })
+                .FirstOrDefaultAsync();
 
-            return nv == null ? NotFound() : Ok(nv);
+            return result == null ? NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy nhân viên." }) : Ok(result);
         }
 
-        // POST api/nhanvien  — thêm nhân viên + tài kho?n
+        // POST api/nhanvien  — thêm nhân viên + tài khoản
         [HttpPost]
         public async Task<IActionResult> Them([FromBody] ThemNhanVienRequest req)
         {
             if (await _db.TaiKhoans.AnyAsync(tk => tk.TenDangNhap == req.TenDangNhap))
-                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Tên ??ng nh?p ?ã t?n t?i." });
+                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Tên đăng nhập đã tồn tại." });
 
             if (req.Email != null && await _db.NhanViens.AnyAsync(nv => nv.Email == req.Email))
-                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Email ?ã ???c ??ng ký." });
+                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Email đã được đăng ký." });
 
             using var transaction = await _db.Database.BeginTransactionAsync();
             try
@@ -129,7 +151,8 @@ namespace WebApp_QLMAYMAC_1.Controllers
         public async Task<IActionResult> DoiTrangThaiTaiKhoan(int id, [FromBody] DoiTrangThaiTaiKhoanRequest req)
         {
             var tk = await _db.TaiKhoans.FirstOrDefaultAsync(x => x.MaNhanVien == id);
-            if (tk == null) return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Tài khoản không tồn tại." });
+            if (tk == null)
+                return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Tài khoản không tồn tại." });
 
             tk.TrangThai = req.TrangThaiMoi;
             await _db.SaveChangesAsync();
@@ -141,12 +164,13 @@ namespace WebApp_QLMAYMAC_1.Controllers
             });
         }
 
-        // PUT api/nhanvien/{id}/thongtin — cập nhật thông tin (Admin)
+        // PUT api/nhanvien/{id}/thongtin — cập nhật thông tin nhân viên (Admin)
         [HttpPut("{id}/thongtin")]
         public async Task<IActionResult> CapNhatThongTin(int id, [FromBody] CapNhatThongTinRequest req)
         {
             var nv = await _db.NhanViens.FindAsync(id);
-            if (nv == null) return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Nhân viên không tồn tại." });
+            if (nv == null)
+                return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Nhân viên không tồn tại." });
 
             if (req.Email != null && await _db.NhanViens.AnyAsync(x => x.Email == req.Email && x.MaNhanVien != id))
                 return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Email đã được sử dụng." });
@@ -162,8 +186,12 @@ namespace WebApp_QLMAYMAC_1.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> Xoa(int id)
         {
-            var nv = await _db.NhanViens.Include(x => x.TaiKhoan).FirstOrDefaultAsync(x => x.MaNhanVien == id);
-            if (nv == null) return NotFound();
+            var nv = await _db.NhanViens
+                .Include(x => x.TaiKhoan)
+                .FirstOrDefaultAsync(x => x.MaNhanVien == id);
+
+            if (nv == null)
+                return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy nhân viên." });
 
             if (nv.TaiKhoan?.TrangThai == 1)
                 return BadRequest(new ApiResponse

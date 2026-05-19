@@ -50,23 +50,22 @@ namespace WebApp_QLMAYMAC_1.Controllers
 
             return Ok(new DangNhapResponse
             {
-                ThanhCong  = true,
-                ThongBao   = "??ng nh?p thành công.",
-                Token      = token,
+                ThanhCong   = true,
+                ThongBao    = "??ng nh?p thành công.",
+                Token       = token,
                 TenDangNhap = taiKhoan.TenDangNhap,
-                HoTen      = taiKhoan.NhanVien?.HoTen,
-                VaiTro     = taiKhoan.VaiTro?.TenVaiTro,
-                BoPhan     = taiKhoan.NhanVien?.BoPhan?.TenBoPhan
+                HoTen       = taiKhoan.NhanVien?.HoTen,
+                VaiTro      = taiKhoan.VaiTro?.TenVaiTro,
+                BoPhan      = taiKhoan.NhanVien?.BoPhan?.TenBoPhan
             });
         }
 
-        // POST api/auth/doimatkhau  (yêu c?u ??ng nh?p)
+        // POST api/auth/doimatkhau  (ng??i dùng t? ??i)
         [HttpPost("doimatkhau")]
         [Authorize]
         public async Task<IActionResult> DoiMatKhau([FromBody] DoiMatKhauRequest req)
         {
-            var maTaiKhoan = int.Parse(
-                User.FindFirstValue(ClaimTypes.NameIdentifier)!);
+            var maTaiKhoan = int.Parse(User.FindFirstValue(ClaimTypes.NameIdentifier)!);
 
             var taiKhoan = await _db.TaiKhoans.FindAsync(maTaiKhoan);
             if (taiKhoan == null)
@@ -84,35 +83,51 @@ namespace WebApp_QLMAYMAC_1.Controllers
             return Ok(new ApiResponse { ThanhCong = true, ThongBao = "??i m?t kh?u thành công." });
         }
 
+        // POST api/auth/datlaiquatkhau  (Admin ??t l?i m?t kh?u cho ng??i khác)
+        [HttpPost("datlaiquatkhau")]
+        [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> DatLaiMatKhau([FromBody] DatLaiMatKhauRequest req)
+        {
+            var taiKhoan = await _db.TaiKhoans.FindAsync(req.MaTaiKhoan);
+            if (taiKhoan == null)
+                return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Tài kho?n không t?n t?i." });
+
+            taiKhoan.MatKhau = BCrypt.Net.BCrypt.HashPassword(req.MatKhauMoi);
+            await _db.SaveChangesAsync();
+
+            return Ok(new ApiResponse { ThanhCong = true, ThongBao = "??t l?i m?t kh?u thành công. Nhân viên c?n ??i m?t kh?u sau khi ??ng nh?p." });
+        }
+
         // GET api/auth/me  (xem thông tin b?n thân)
         [HttpGet("me")]
         [Authorize]
         public async Task<IActionResult> ThongTinCaNhan()
         {
             var maNhanVien = int.Parse(User.FindFirstValue("MaNhanVien")!);
-            var nv = await _db.NhanViens
+
+            var result = await _db.NhanViens
                 .Include(x => x.BoPhan)
                 .Include(x => x.ChucVu)
                 .Include(x => x.TaiKhoan)
                     .ThenInclude(tk => tk!.VaiTro)
-                .FirstOrDefaultAsync(x => x.MaNhanVien == maNhanVien);
+                .Where(x => x.MaNhanVien == maNhanVien)
+                .Select(nv => new
+                {
+                    nv.MaNhanVien,
+                    nv.HoTen,
+                    nv.NgaySinh,
+                    nv.GioiTinh,
+                    nv.SoDienThoai,
+                    nv.Email,
+                    nv.DiaChi,
+                    BoPhan    = nv.BoPhan != null ? nv.BoPhan.TenBoPhan : null,
+                    ChucVu    = nv.ChucVu != null ? nv.ChucVu.TenChucVu : null,
+                    VaiTro    = nv.TaiKhoan != null && nv.TaiKhoan.VaiTro != null ? nv.TaiKhoan.VaiTro.TenVaiTro : null,
+                    TrangThai = nv.TrangThai ? "?ang làm vi?c" : "?ã ngh?"
+                })
+                .FirstOrDefaultAsync();
 
-            if (nv == null) return NotFound();
-
-            return Ok(new
-            {
-                nv.MaNhanVien,
-                nv.HoTen,
-                nv.NgaySinh,
-                nv.GioiTinh,
-                nv.SoDienThoai,
-                nv.Email,
-                nv.DiaChi,
-                BoPhan  = nv.BoPhan?.TenBoPhan,
-                ChucVu  = nv.ChucVu?.TenChucVu,
-                VaiTro  = nv.TaiKhoan?.VaiTro?.TenVaiTro,
-                TrangThai = nv.TrangThai ? "?ang làm vi?c" : "?ã ngh?"
-            });
+            return result == null ? NotFound() : Ok(result);
         }
     }
 }

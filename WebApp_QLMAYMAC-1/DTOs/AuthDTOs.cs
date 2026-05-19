@@ -24,6 +24,12 @@ namespace WebApp_QLMAYMAC_1.DTOs
         public string MatKhauMoi { get; set; } = string.Empty;
     }
 
+    public class DatLaiMatKhauRequest
+    {
+        public int MaTaiKhoan { get; set; }
+        public string MatKhauMoi { get; set; } = string.Empty;
+    }
+
     // ---- NhanVien ----
     public class ThemNhanVienRequest
     {
@@ -51,6 +57,27 @@ namespace WebApp_QLMAYMAC_1.DTOs
         public byte TrangThaiMoi { get; set; }  // 0: Khoá, 1: M? khoá
     }
 
+    // ---- SanPham ----
+    public class ThemSanPhamRequest
+    {
+        public string TenSanPham { get; set; } = string.Empty;
+        public int MaLoai { get; set; }
+        public string? MoTa { get; set; }
+        public string DonViTinh { get; set; } = "Cái";
+        public List<int> DanhSachMaMau { get; set; } = new();
+        public List<int> DanhSachMaSize { get; set; } = new();
+    }
+
+    public class CapNhatSanPhamRequest
+    {
+        public string TenSanPham { get; set; } = string.Empty;
+        public int MaLoai { get; set; }
+        public string? MoTa { get; set; }
+        public string DonViTinh { get; set; } = "Cái";
+        public bool TrangThai { get; set; } = true;
+    }
+
+    // ---- Chung ----
     public class ApiResponse
     {
         public bool ThanhCong { get; set; }
