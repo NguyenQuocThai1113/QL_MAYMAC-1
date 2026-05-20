@@ -19,7 +19,7 @@ namespace WebApp_QLMAYMAC_1.Models
 
         public int MaVaiTro { get; set; }
 
-        public byte TrangThai { get; set; } = 1;   // 1: Ho?t ??ng, 0: B? kho�
+        public byte TrangThai { get; set; } = 1;   // 1: Hoạt động, 0: Bị khoá
         public DateTime NgayTao { get; set; } = DateTime.Now;
         public DateTime NgayCapNhat { get; set; } = DateTime.Now;
 

@@ -110,7 +110,8 @@ namespace WpfApp_QLMAYMAC_1.Views
         {
             BtnDangNhap.IsEnabled  = !dang;
             TxtDangXuLy.Visibility = dang ? Visibility.Visible : Visibility.Collapsed;
-            PanelLoi.Visibility    = Visibility.Collapsed;
+            if (dang)
+                PanelLoi.Visibility = Visibility.Collapsed; // Chỉ ẩn lỗi khi BẮT ĐẦU xử lý
         }
 
         private class DangNhapResponse
