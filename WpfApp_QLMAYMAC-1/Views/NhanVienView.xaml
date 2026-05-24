@@ -8,15 +8,17 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
-        <!-- Tiêu đề -->
+        <!-- Tieu de -->
         <StackPanel Grid.Row="0" Margin="0,0,0,20">
-            <TextBlock Text="👤  Nhân Viên" FontSize="22" FontWeight="Bold" Foreground="#1E3A5F"/>
-            <TextBlock Text="Quản lý danh sách nhân viên trong hệ thống" FontSize="13" Foreground="#64748B" Margin="0,4,0,0"/>
+            <TextBlock Text="Quản Lí Nhân Viên" FontSize="22" FontWeight="Bold" Foreground="#1E3A5F"/>
+            <TextBlock Text="Danh sách nhân viên trong hệ thống"
+                       FontSize="13" Foreground="#64748B" Margin="0,4,0,0"/>
         </StackPanel>
 
-        <!-- Thanh công cụ -->
+        <!-- Thanh cong cu -->
         <Border Grid.Row="1" Background="White" CornerRadius="10" Padding="16,12" Margin="0,0,0,16">
             <Border.Effect>
                 <DropShadowEffect BlurRadius="10" ShadowDepth="1" Opacity="0.07" Color="#000000"/>
@@ -26,33 +28,44 @@
                     <ColumnDefinition Width="*"/>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition Width="Auto"/>
-                    <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <!-- Tìm kiếm -->
+                <!-- O tim kiem -->
                 <Border Grid.Column="0" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="7"
-                        Background="#F8FAFC" Padding="10,0" MaxWidth="280" HorizontalAlignment="Left">
+                        Background="#F8FAFC" Padding="10,0" MaxWidth="340" HorizontalAlignment="Left">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Height="36">
-                        <TextBlock Text="🔍" FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Text="Tìm:" FontSize="13" Foreground="#64748B"
+                                   VerticalAlignment="Center" Margin="0,0,8,0"/>
                         <TextBox x:Name="TxtTimKiem" BorderThickness="0" Background="Transparent"
-                                 FontSize="13" Width="210" VerticalContentAlignment="Center"
-                                 ToolTip="Tìm theo tên nhân viên"/>
+                                 FontSize="13" Width="260" VerticalContentAlignment="Center"
+                                 KeyDown="TxtTimKiem_KeyDown"
+                                 ToolTip="Nhập tên nhân viên, Enter để tìm"/>
                     </StackPanel>
                 </Border>
 
-                <!-- Lọc bộ phận -->
-                <ComboBox x:Name="CboBoPhan" Grid.Column="1" Width="150" Height="36"
-                          Margin="10,0,0,0" FontSize="13" ToolTip="Lọc theo bộ phận"/>
+                <!-- Nut tim kiem -->
+                <Button Grid.Column="1" Content="Tìm Kiếm" Click="BtnTimKiem_Click"
+                        Background="#64748B" Foreground="White" BorderThickness="0"
+                        Height="36" Padding="14,0" Margin="8,0,0,0" Cursor="Hand">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="{TemplateBinding Background}" CornerRadius="7" Padding="14,0">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Background" Value="#475569"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
 
-                <!-- Lọc chức vụ -->
-                <ComboBox x:Name="CboChucVu" Grid.Column="2" Width="140" Height="36"
-                          Margin="8,0,0,0" FontSize="13" ToolTip="Lọc theo chức vụ"/>
-
-                <!-- Nút thêm -->
-                <Button Grid.Column="3" x:Name="BtnThem" Content="＋  Thêm Nhân Viên"
+                <!-- Nut them -->
+                <Button Grid.Column="2" x:Name="BtnThem" Content="+ Thêm Nhân Viên"
                         Click="BtnThem_Click"
                         Background="#2563EB" Foreground="White" BorderThickness="0"
-                        Padding="16,0" Height="36" Margin="10,0,0,0" Cursor="Hand">
+                        Height="36" Padding="16,0" Margin="8,0,0,0" Cursor="Hand">
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
                             <Border Background="{TemplateBinding Background}" CornerRadius="7" Padding="16,0">
@@ -69,18 +82,23 @@
             </Grid>
         </Border>
 
-        <!-- Bảng dữ liệu -->
+        <!-- Bang du lieu -->
         <Border Grid.Row="2" Background="White" CornerRadius="10">
             <Border.Effect>
                 <DropShadowEffect BlurRadius="10" ShadowDepth="1" Opacity="0.07" Color="#000000"/>
             </Border.Effect>
             <DataGrid x:Name="DgNhanVien"
                       AutoGenerateColumns="False" IsReadOnly="True"
-                      HeadersVisibility="Column" GridLinesVisibility="Horizontal"
-                      HorizontalGridLinesBrush="#F1F5F9" BorderThickness="0"
-                      Background="Transparent" RowBackground="White"
+                      HeadersVisibility="Column"
+                      GridLinesVisibility="Horizontal"
+                      HorizontalGridLinesBrush="#F1F5F9"
+                      BorderThickness="0"
+                      Background="Transparent"
+                      RowBackground="White"
                       AlternatingRowBackground="#F8FAFC"
-                      SelectionMode="Single" CanUserResizeRows="False" FontSize="13">
+                      SelectionMode="Single"
+                      CanUserResizeRows="False"
+                      FontSize="13">
 
                 <DataGrid.ColumnHeaderStyle>
                     <Style TargetType="DataGridColumnHeader">
@@ -106,32 +124,36 @@
                 </DataGrid.RowStyle>
 
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="Mã NV" Binding="{Binding MaNhanVien}" Width="70"/>
-                    <DataGridTextColumn Header="Họ Tên" Binding="{Binding HoTen}" Width="2*"/>
-                    <DataGridTextColumn Header="Giới Tính" Binding="{Binding GioiTinh}" Width="80"/>
-                    <DataGridTextColumn Header="Bộ Phận" Binding="{Binding BoPhan}" Width="*"/>
-                    <DataGridTextColumn Header="Chức Vụ" Binding="{Binding ChucVu}" Width="*"/>
-                    <DataGridTextColumn Header="Tài Khoản" Binding="{Binding TenDangNhap}" Width="120"/>
+                    <DataGridTextColumn Header="Mã NV"     Binding="{Binding MaNhanVien}"  Width="70"/>
+                    <DataGridTextColumn Header="Họ Tên"    Binding="{Binding HoTen}"        Width="2*"/>
+                    <DataGridTextColumn Header="Giới Tính" Binding="{Binding GioiTinh}"     Width="80"/>
+                    <DataGridTextColumn Header="Bộ Phận"   Binding="{Binding BoPhan}"       Width="*"/>
+                    <DataGridTextColumn Header="Chức Vụ"   Binding="{Binding ChucVu}"       Width="*"/>
+                    <DataGridTextColumn Header="Tài Khoản" Binding="{Binding TenDangNhap}"  Width="120"/>
+
+                    <!-- Badge trạng thái tài khoản -->
                     <DataGridTemplateColumn Header="Trạng Thái TK" Width="120">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <Border CornerRadius="5" Padding="6,2" HorizontalAlignment="Center" Margin="0,4">
+                                <Border CornerRadius="5" Padding="6,2"
+                                        HorizontalAlignment="Center" Margin="0,6">
                                     <Border.Style>
                                         <Style TargetType="Border">
                                             <Setter Property="Background" Value="#F0FDF4"/>
                                             <Style.Triggers>
-                                                <DataTrigger Binding="{Binding TrangThaiTK}" Value="Bị khoá">
+                                                <DataTrigger Binding="{Binding TrangThaiTK}" Value="Bi khoa">
                                                     <Setter Property="Background" Value="#FEF2F2"/>
                                                 </DataTrigger>
                                             </Style.Triggers>
                                         </Style>
                                     </Border.Style>
-                                    <TextBlock Text="{Binding TrangThaiTK}" FontSize="11" FontWeight="SemiBold">
+                                    <TextBlock Text="{Binding TrangThaiTK}"
+                                               FontSize="11" FontWeight="SemiBold">
                                         <TextBlock.Style>
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="Foreground" Value="#059669"/>
                                                 <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding TrangThaiTK}" Value="Bị khoá">
+                                                    <DataTrigger Binding="{Binding TrangThaiTK}" Value="Bi khoa">
                                                         <Setter Property="Foreground" Value="#DC2626"/>
                                                     </DataTrigger>
                                                 </Style.Triggers>
@@ -142,30 +164,32 @@
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
+
+                    <!-- Thao tac -->
                     <DataGridTemplateColumn Header="Thao Tác" Width="220">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                    <Button Content="🔍" Tag="{Binding}" Click="BtnChiTiet_Click"
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4">
+                                    <Button Content="Chi tiết" Tag="{Binding}" Click="BtnChiTiet_Click"
                                             Background="#F0FDF4" Foreground="#059669"
-                                            BorderThickness="0" Padding="8,4" Margin="0,0,4,0"
-                                            Cursor="Hand" FontSize="12" ToolTip="Chi tiết"/>
-                                    <Button Content="✏️" Tag="{Binding}" Click="BtnSua_Click"
+                                            BorderThickness="0" Padding="8,3" Margin="0,0,4,0"
+                                            Cursor="Hand" FontSize="11"/>
+                                    <Button Content="Sửa" Tag="{Binding}" Click="BtnSua_Click"
                                             Background="#EFF6FF" Foreground="#2563EB"
-                                            BorderThickness="0" Padding="8,4" Margin="0,0,4,0"
-                                            Cursor="Hand" FontSize="12" ToolTip="Cập nhật"/>
-                                    <Button Content="🔒" Tag="{Binding}" Click="BtnKhoa_Click"
+                                            BorderThickness="0" Padding="8,3" Margin="0,0,4,0"
+                                            Cursor="Hand" FontSize="11"/>
+                                    <Button Content="Khóa" Tag="{Binding}" Click="BtnKhoa_Click"
                                             Background="#FFF7ED" Foreground="#D97706"
-                                            BorderThickness="0" Padding="8,4" Margin="0,0,4,0"
-                                            Cursor="Hand" FontSize="12" ToolTip="Khoá / Mở khoá"/>
-                                    <Button Content="🗝️" Tag="{Binding}" Click="BtnResetMK_Click"
+                                            BorderThickness="0" Padding="8,3" Margin="0,0,4,0"
+                                            Cursor="Hand" FontSize="11"/>
+                                    <Button Content="Reset MK" Tag="{Binding}" Click="BtnResetMK_Click"
                                             Background="#F0FDF4" Foreground="#059669"
-                                            BorderThickness="0" Padding="8,4" Margin="0,0,4,0"
-                                            Cursor="Hand" FontSize="12" ToolTip="Reset mật khẩu"/>
-                                    <Button Content="🗑️" Tag="{Binding}" Click="BtnXoa_Click"
+                                            BorderThickness="0" Padding="8,3" Margin="0,0,4,0"
+                                            Cursor="Hand" FontSize="11"/>
+                                    <Button Content="Xóa" Tag="{Binding}" Click="BtnXoa_Click"
                                             Background="#FEF2F2" Foreground="#DC2626"
-                                            BorderThickness="0" Padding="8,4"
-                                            Cursor="Hand" FontSize="12" ToolTip="Xóa nhân viên"/>
+                                            BorderThickness="0" Padding="8,3"
+                                            Cursor="Hand" FontSize="11"/>
                                 </StackPanel>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
@@ -173,5 +197,9 @@
                 </DataGrid.Columns>
             </DataGrid>
         </Border>
+
+        <!-- Thanh trang thai -->
+        <TextBlock x:Name="TxtTrangThai" Grid.Row="3"
+                   FontSize="12" Foreground="Gray" Margin="4,8,0,0"/>
     </Grid>
 </UserControl>

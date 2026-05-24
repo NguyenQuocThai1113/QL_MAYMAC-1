@@ -1,3 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
 <UserControl x:Class="WpfApp_QLMAYMAC_1.Views.ThongTinCaNhanView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
@@ -8,8 +9,8 @@
 
             <!-- Tieu de -->
             <StackPanel Margin="0,0,0,24">
-                <TextBlock Text="Thông Tin Cá Nhân" FontSize="22" FontWeight="Bold" Foreground="#1E3A5F"/>
-                <TextBlock Text="Xem và c?p nh?t thông tin c?a b?n"
+                <TextBlock Text="ThÃ´ng Tin CÃ¡ NhÃ¢n" FontSize="22" FontWeight="Bold" Foreground="#1E3A5F"/>
+                <TextBlock Text="Xem vÃ  cáº­p nháº­t thÃ´ng tin cá»§a báº¡n"
                            FontSize="13" Foreground="#64748B" Margin="0,4,0,0"/>
             </StackPanel>
 
@@ -54,23 +55,23 @@
                         <TextBlock Grid.Row="1" Grid.Column="0" Text="Ch?c v?:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
                         <TextBlock x:Name="TxtChucVu" Grid.Row="1" Grid.Column="1" Foreground="#64748B" VerticalAlignment="Center"/>
 
-                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Gi?i tính:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Gi?i tÃ­nh:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
                         <TextBlock x:Name="TxtGioiTinh" Grid.Row="2" Grid.Column="1" Foreground="#64748B" VerticalAlignment="Center"/>
 
-                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Ngày sinh:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Row="3" Grid.Column="0" Text="NgÃ y sinh:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
                         <TextBlock x:Name="TxtNgaySinh" Grid.Row="3" Grid.Column="1" Foreground="#64748B" VerticalAlignment="Center"/>
 
                         <TextBlock Grid.Row="4" Grid.Column="0" Text="??a ch?:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
                         <TextBlock x:Name="TxtDiaChi" Grid.Row="4" Grid.Column="1" Foreground="#64748B" VerticalAlignment="Center" TextWrapping="Wrap"/>
 
-                        <TextBlock Grid.Row="5" Grid.Column="0" Text="Tr?ng thái:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Row="5" Grid.Column="0" Text="Tr?ng thÃ¡i:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
                         <TextBlock x:Name="TxtTrangThai" Grid.Row="5" Grid.Column="1" Foreground="#059669" VerticalAlignment="Center" FontWeight="SemiBold"/>
                     </Grid>
 
                     <Separator Background="#E2E8F0" Margin="0,20"/>
 
                     <!-- Form cap nhat -->
-                    <TextBlock Text="C?p Nh?t Thông Tin" FontSize="14" FontWeight="Bold"
+                    <TextBlock Text="C?p Nh?t ThÃ´ng Tin" FontSize="14" FontWeight="Bold"
                                Foreground="#1E3A5F" Margin="0,0,0,16"/>
 
                     <TextBlock Text="S? ?i?n tho?i" FontSize="12" FontWeight="SemiBold"
