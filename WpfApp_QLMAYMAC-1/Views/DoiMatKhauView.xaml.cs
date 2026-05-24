@@ -22,24 +22,24 @@ namespace WpfApp_QLMAYMAC_1.Views
                 string.IsNullOrWhiteSpace(matKhauMoi) ||
                 string.IsNullOrWhiteSpace(xacNhanMatKhau))
             {
-                HienThiThongBao("Vui l�ng nh?p ??y ?? th�ng tin.", isError: true);
+                HienThiThongBao("Vui lòng nhập đầy đủ thông tin.", isError: true);
                 return;
             }
 
             if (matKhauMoi.Length < 6)
             {
-                HienThiThongBao("M?t kh?u m?i ph?i c� �t nh?t 6 k� t?.", isError: true);
+                HienThiThongBao("Mật khẩu mới phải có ít nhất 6 ký tự.", isError: true);
                 return;
             }
 
             if (matKhauMoi != xacNhanMatKhau)
             {
-                HienThiThongBao("M?t kh?u x�c nh?n kh�ng kh?p.", isError: true);
+                HienThiThongBao("Mật khẩu xác nhận không khớp.", isError: true);
                 return;
             }
 
-            // TODO: G?i API POST /api/auth/doimatkhau
-            HienThiThongBao("Ch?c n?ng ??i m?t kh?u (s? ph�t tri?n sau)", isError: false);
+            // TODO: Gọi API POST /api/auth/doimatkhau
+            HienThiThongBao("Chức năng đổi mật khẩu (sẽ phát triển sau)", isError: false);
         }
 
         private void HienThiThongBao(string thongBao, bool isError)

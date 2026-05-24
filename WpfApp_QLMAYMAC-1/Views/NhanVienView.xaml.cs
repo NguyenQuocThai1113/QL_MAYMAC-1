@@ -12,37 +12,37 @@ namespace WpfApp_QLMAYMAC_1.Views
 
         private void BtnThem_Click(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("Ch?c n?ng Th�m Nh�n Vi�n (s? ph�t tri?n sau)", "Th�ng b�o",
+            MessageBox.Show("Chức năng Thêm Nhân Viên (sẽ phát triển sau)", "Thông báo",
                 MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         private void BtnChiTiet_Click(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("Ch?c n?ng Xem Chi Ti?t Nh�n Vi�n (s? ph�t tri?n sau)", "Th�ng b�o",
+            MessageBox.Show("Chức năng Xem Chi Tiết Nhân Viên (sẽ phát triển sau)", "Thông báo",
                 MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         private void BtnSua_Click(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("Ch?c n?ng C?p Nh?t Nh�n Vi�n (s? ph�t tri?n sau)", "Th�ng b�o",
+            MessageBox.Show("Chức năng Cập Nhật Nhân Viên (sẽ phát triển sau)", "Thông báo",
                 MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         private void BtnKhoa_Click(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("Ch?c n?ng Kho� / M? Kho� T�i Kho?n (s? ph�t tri?n sau)", "Th�ng b�o",
+            MessageBox.Show("Chức năng Khoá / Mở Khoá Tài Khoản (sẽ phát triển sau)", "Thông báo",
                 MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         private void BtnResetMK_Click(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("Ch?c n?ng ??t L?i M?t Kh?u (s? ph�t tri?n sau)", "Th�ng b�o",
+            MessageBox.Show("Chức năng Đặt Lại Mật Khẩu (sẽ phát triển sau)", "Thông báo",
                 MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         private void BtnXoa_Click(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("Ch?c n?ng X�a Nh�n Vi�n (s? ph�t tri?n sau)", "Th�ng b�o",
+            MessageBox.Show("Chức năng Xóa Nhân Viên (sẽ phát triển sau)", "Thông báo",
                 MessageBoxButton.OK, MessageBoxImage.Information);
         }
     }

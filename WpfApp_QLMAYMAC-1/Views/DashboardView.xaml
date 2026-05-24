@@ -10,7 +10,7 @@
             <TextBlock FontSize="22" FontWeight="Bold" Foreground="#1E3A5F" Margin="0,0,0,6">
                 <Run Text="&#x1F3E0;  Dashboard"/>
             </TextBlock>
-            <TextBlock Text="Tong quan he thong quan ly may mac"
+            <TextBlock Text="Tổng quan hệ thống quản lý cty may"
                        FontSize="13" Foreground="#64748B" Margin="0,0,0,24"/>
 
             <!-- The thong ke -->
@@ -22,10 +22,10 @@
                         <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.08" Color="#000000"/>
                     </Border.Effect>
                     <StackPanel>
-                        <TextBlock Text="San Pham" FontSize="13" Foreground="#64748B" FontWeight="SemiBold"/>
+                        <TextBlock Text="Sản Phẩm" FontSize="13" Foreground="#64748B" FontWeight="SemiBold"/>
                         <TextBlock x:Name="TxtTongSanPham" Text="&#x2014;" FontSize="36" FontWeight="Bold"
                                    Foreground="#2563EB" Margin="0,8,0,4"/>
-                        <TextBlock Text="Tong so san pham" FontSize="12" Foreground="#94A3B8"/>
+                        <TextBlock Text="Tổng số sản phẩm" FontSize="12" Foreground="#94A3B8"/>
                     </StackPanel>
                 </Border>
 
@@ -35,10 +35,10 @@
                         <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.08" Color="#000000"/>
                     </Border.Effect>
                     <StackPanel>
-                        <TextBlock Text="Loai San Pham" FontSize="13" Foreground="#64748B" FontWeight="SemiBold"/>
+                        <TextBlock Text="Loại Sản Phẩm" FontSize="13" Foreground="#64748B" FontWeight="SemiBold"/>
                         <TextBlock x:Name="TxtTongLoai" Text="&#x2014;" FontSize="36" FontWeight="Bold"
                                    Foreground="#059669" Margin="0,8,0,4"/>
-                        <TextBlock Text="Tong so loai" FontSize="12" Foreground="#94A3B8"/>
+                        <TextBlock Text="Tổng số loại" FontSize="12" Foreground="#94A3B8"/>
                     </StackPanel>
                 </Border>
 
@@ -48,10 +48,10 @@
                         <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.08" Color="#000000"/>
                     </Border.Effect>
                     <StackPanel>
-                        <TextBlock Text="Nhan Vien" FontSize="13" Foreground="#64748B" FontWeight="SemiBold"/>
+                        <TextBlock Text="Nhân Viên" FontSize="13" Foreground="#64748B" FontWeight="SemiBold"/>
                         <TextBlock x:Name="TxtTongNhanVien" Text="&#x2014;" FontSize="36" FontWeight="Bold"
                                    Foreground="#D97706" Margin="0,8,0,4"/>
-                        <TextBlock Text="Tong so nhan vien" FontSize="12" Foreground="#94A3B8"/>
+                        <TextBlock Text="Tổng số nhân viên" FontSize="12" Foreground="#94A3B8"/>
                     </StackPanel>
                 </Border>
 
@@ -63,7 +63,7 @@
                     <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.08" Color="#000000"/>
                 </Border.Effect>
                 <StackPanel>
-                    <TextBlock Text="Thong Tin He Thong" FontSize="15" FontWeight="Bold"
+                    <TextBlock Text="Thông Tin Hệ Thống" FontSize="15" FontWeight="Bold"
                                Foreground="#1E3A5F" Margin="0,0,0,16"/>
                     <Separator Background="#E2E8F0" Margin="0,0,0,16"/>
 
@@ -78,13 +78,13 @@
                             <RowDefinition Height="32"/>
                         </Grid.RowDefinitions>
 
-                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Phien ban:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
-                        <TextBlock Grid.Row="0" Grid.Column="1" Text="1.0 - Thang 5/2025" Foreground="#64748B" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Phiên bản:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Row="0" Grid.Column="1" Text="1.0 - Tháng 5/2025" Foreground="#64748B" VerticalAlignment="Center"/>
 
-                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Chuc nang:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
-                        <TextBlock Grid.Row="1" Grid.Column="1" Text="Quan ly Tai khoan - San pham - Nhan vien" Foreground="#64748B" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Chức năng:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Row="1" Grid.Column="1" Text="Quản lý Tài khoản - Sản phẩm - Nhân viên" Foreground="#64748B" VerticalAlignment="Center"/>
 
-                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Dang nhap luc:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Đăng nhập lúc:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
                         <TextBlock x:Name="TxtThoiGianDangNhap" Grid.Row="2" Grid.Column="1" Foreground="#64748B" VerticalAlignment="Center"/>
                     </Grid>
                 </StackPanel>

@@ -23,7 +23,7 @@ namespace WebApp_QLMAYMAC_1.Data
         {
             base.OnModelCreating(modelBuilder);
 
-            // Composite PKs cho b?ng trung gian
+            // Composite PKs cho bảng trung gian
             modelBuilder.Entity<SanPham_MauSac>()
                 .HasKey(x => new { x.MaSanPham, x.MaMau });
 

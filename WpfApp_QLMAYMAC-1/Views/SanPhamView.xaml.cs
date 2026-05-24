@@ -9,7 +9,7 @@ namespace WpfApp_QLMAYMAC_1.Views
         {
             InitializeComponent();
 
-            // ?n n�t Th�m/S?a n?u kh�ng ph?i Admin
+            // ?n nút Thêm/S?a n?u không ph?i Admin
             string vaiTro = PhienLamViec.VaiTro?.Trim() ?? "";
             bool laAdmin = vaiTro == "Admin";
             BtnThem.Visibility = laAdmin ? Visibility.Visible : Visibility.Collapsed;
@@ -17,19 +17,19 @@ namespace WpfApp_QLMAYMAC_1.Views
 
         private void BtnThem_Click(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("Ch?c n?ng Th�m S?n Ph?m (s? ph�t tri?n sau)", "Th�ng b�o",
+            MessageBox.Show("Chức năng Thêm Sản Phẩm (sẽ phát triển sau)", "Thông báo",
                 MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         private void BtnChiTiet_Click(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("Ch?c n?ng Xem Chi Ti?t S?n Ph?m (s? ph�t tri?n sau)", "Th�ng b�o",
+            MessageBox.Show("Chức năng Xem Chi Tiết Sản Phẩm (sẽ phát triển sau)", "Thông báo",
                 MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         private void BtnSua_Click(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("Ch?c n?ng S?a S?n Ph?m (s? ph�t tri?n sau)", "Th�ng b�o",
+            MessageBox.Show("Chức năng Sửa Sản Phẩm (sẽ phát triển sau)", "Thông báo",
                 MessageBoxButton.OK, MessageBoxImage.Information);
         }
     }

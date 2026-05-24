@@ -12,19 +12,19 @@ namespace WpfApp_QLMAYMAC_1.Views
 
         private void BtnThem_Click(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("Ch?c n?ng Th�m M�u S?c (s? ph�t tri?n sau)", "Th�ng b�o",
+            MessageBox.Show("Chức năng Thêm Màu Sắc (sẽ phát triển sau)", "Thông báo",
                 MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         private void BtnSua_Click(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("Ch?c n?ng S?a M�u S?c (s? ph�t tri?n sau)", "Th�ng b�o",
+            MessageBox.Show("Chức năng Sửa Màu Sắc (sẽ phát triển sau)", "Thông báo",
                 MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         private void BtnXoa_Click(object sender, RoutedEventArgs e)
         {
-            MessageBox.Show("Ch?c n?ng X�a M�u S?c (s? ph�t tri?n sau)", "Th�ng b�o",
+            MessageBox.Show("Chức năng Xóa Màu Sắc (sẽ phát triển sau)", "Thông báo",
                 MessageBoxButton.OK, MessageBoxImage.Information);
         }
     }

@@ -68,7 +68,7 @@ namespace WpfApp_QLMAYMAC_1.Views
                     PhienLamViec.BoPhan      = result.BoPhan ?? "";
 
                     MessageBox.Show(
-                        $"? Đăng nhập thành công!\n\nXin chào: {result.HoTen}\nVai trò: {result.VaiTro}",
+                        $"Đăng nhập thành công!\n\nXin chào: {result.HoTen}\nVai trò: {result.VaiTro}",
                         "Thành Công",
                         MessageBoxButton.OK,
                         MessageBoxImage.Information);

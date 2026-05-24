@@ -12,22 +12,22 @@ namespace WpfApp_QLMAYMAC_1.Views
 
         private void BtnThem_Click(object sender, RoutedEventArgs e)
         {
-            // TODO: M? dialog th�m lo?i s?n ph?m
-            MessageBox.Show("Ch?c n?ng Th�m Lo?i S?n Ph?m (s? ph�t tri?n sau)", "Th�ng b�o",
+            // TODO: Mở dialog thêm loại sản phẩm
+            MessageBox.Show("Chức năng Thêm Loại Sản Phẩm (sẽ phát triển sau)", "Thông báo",
                 MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         private void BtnSua_Click(object sender, RoutedEventArgs e)
         {
-            // TODO: M? dialog s?a lo?i s?n ph?m
-            MessageBox.Show("Ch?c n?ng S?a Lo?i S?n Ph?m (s? ph�t tri?n sau)", "Th�ng b�o",
+            // TODO: Mở dialog sửa loại sản phẩm
+            MessageBox.Show("Chức năng Sửa Loại Sản Phẩm (sẽ phát triển sau)", "Thông báo",
                 MessageBoxButton.OK, MessageBoxImage.Information);
         }
 
         private void BtnXoa_Click(object sender, RoutedEventArgs e)
         {
-            // TODO: X�c nh?n v� x�a lo?i s?n ph?m
-            MessageBox.Show("Ch?c n?ng X�a Lo?i S?n Ph?m (s? ph�t tri?n sau)", "Th�ng b�o",
+            // TODO: Xác nhận và xóa loại sản phẩm
+            MessageBox.Show("Chức năng Xóa Loại Sản Phẩm (sẽ phát triển sau)", "Thông báo",
                 MessageBoxButton.OK, MessageBoxImage.Information);
         }
     }

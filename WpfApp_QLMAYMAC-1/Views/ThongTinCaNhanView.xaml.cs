@@ -17,13 +17,13 @@ namespace WpfApp_QLMAYMAC_1.Views
             TxtHoTen.Text    = PhienLamViec.HoTen;
             TxtVaiTro.Text   = $"??? {PhienLamViec.VaiTro}";
             TxtBoPhan.Text   = PhienLamViec.BoPhan;
-            // C�c tr??ng c�n l?i (ChucVu, GioiTinh...) s? load t? API sau
+            // Các tr??ng còn l?i (ChucVu, GioiTinh...) s? load t? API sau
         }
 
         private void BtnLuuThongTin_Click(object sender, RoutedEventArgs e)
         {
             // TODO: G?i API PUT /api/auth/thongtincanhan
-            HienThiThongBao("Ch?c n?ng c?p nh?t th�ng tin (s? ph�t tri?n sau)", isError: false);
+            HienThiThongBao("Chức năng cập nhật thông tin (sẽ phát triển sau)", isError: false);
         }
 
         private void HienThiThongBao(string thongBao, bool isError)

@@ -15,7 +15,7 @@ namespace WebApp_QLMAYMAC_1.Models
         public string TenDangNhap { get; set; } = string.Empty;
 
         [Required, MaxLength(256)]
-        public string MatKhau { get; set; } = string.Empty;   // L?u bcrypt hash
+        public string MatKhau { get; set; } = string.Empty;   // Lưu bcrypt hash
 
         public int MaVaiTro { get; set; }
 

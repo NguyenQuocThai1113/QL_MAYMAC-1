@@ -1,7 +1,7 @@
 ﻿<Window x:Class="WpfApp_QLMAYMAC_1.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Quản Lý May Mặc" Height="700" Width="1100"
+        Title="Quản Lý cty May" Height="700" Width="1100"
         WindowStartupLocation="CenterScreen"
         Background="#F0F4F8">
 
@@ -54,7 +54,7 @@
             <Grid Margin="20,0">
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="👗" FontSize="22" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                    <TextBlock Text="Hệ Thống Quản Lý May Mặc" FontSize="16" FontWeight="Bold"
+                    <TextBlock Text="Hệ Thống Quản Lý cty May" FontSize="16" FontWeight="Bold"
                                Foreground="White" VerticalAlignment="Center"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
