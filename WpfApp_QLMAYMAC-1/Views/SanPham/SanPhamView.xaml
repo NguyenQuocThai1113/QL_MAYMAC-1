@@ -8,6 +8,7 @@
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="Auto"/>
             <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
         </Grid.RowDefinitions>
 
         <!-- Tiêu đề -->
@@ -32,10 +33,14 @@
                 <Border Grid.Column="0" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="7"
                         Background="#F8FAFC" Padding="10,0" MaxWidth="300" HorizontalAlignment="Left">
                     <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Height="36">
-                        <TextBlock Text="🔍" FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                        <TextBlock Text="&#x1F50D;" FontSize="14" VerticalAlignment="Center" Margin="0,0,8,0"/>
                         <TextBox x:Name="TxtTimKiem" BorderThickness="0" Background="Transparent"
-                                 FontSize="13" Width="230" VerticalContentAlignment="Center"
-                                 ToolTip="Tìm theo tên sản phẩm"/>
+                                 FontSize="13" Width="200" VerticalContentAlignment="Center"
+                                 KeyDown="TxtTimKiem_KeyDown"
+                                 ToolTip="Tim theo ten san pham, Enter de tim"/>
+                        <Button Content="Tim" Click="BtnTimKiem_Click"
+                                Background="Transparent" BorderThickness="0"
+                                Foreground="#64748B" FontSize="12" Cursor="Hand" Padding="6,0"/>
                     </StackPanel>
                 </Border>
 
@@ -112,19 +117,54 @@
                     <DataGridTextColumn Header="Tên Sản Phẩm" Binding="{Binding TenSanPham}" Width="2*"/>
                     <DataGridTextColumn Header="Loại" Binding="{Binding Loai}" Width="130"/>
                     <DataGridTextColumn Header="Đơn Vị" Binding="{Binding DonViTinh}" Width="90"/>
-                    <DataGridTextColumn Header="Trạng Thái" Binding="{Binding TrangThai}" Width="150"/>
-                    <DataGridTemplateColumn Header="Thao Tác" Width="180" x:Name="ColThaoTac">
+                    <!-- Badge trang thai -->
+                    <DataGridTemplateColumn Header="Trang Thai" Width="150">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
-                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                                    <Button Content="🔍 Chi tiết" Tag="{Binding}" Click="BtnChiTiet_Click"
+                                <Border CornerRadius="5" Padding="6,2"
+                                        HorizontalAlignment="Center" Margin="0,6">
+                                    <Border.Style>
+                                        <Style TargetType="Border">
+                                            <Setter Property="Background" Value="#F0FDF4"/>
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding TrangThai}" Value="Ngung kinh doanh">
+                                                    <Setter Property="Background" Value="#FEF2F2"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </Border.Style>
+                                    <TextBlock Text="{Binding TrangThai}" FontSize="11" FontWeight="SemiBold">
+                                        <TextBlock.Style>
+                                            <Style TargetType="TextBlock">
+                                                <Setter Property="Foreground" Value="#059669"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding TrangThai}" Value="Ngung kinh doanh">
+                                                        <Setter Property="Foreground" Value="#DC2626"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </TextBlock.Style>
+                                    </TextBlock>
+                                </Border>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTemplateColumn Header="Thao Tac" Width="210" x:Name="ColThaoTac">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4">
+                                    <Button Content="Chi tiet" Tag="{Binding}" Click="BtnChiTiet_Click"
                                             Background="#F0FDF4" Foreground="#059669"
-                                            BorderThickness="0" Padding="10,4" Margin="0,0,6,0"
-                                            Cursor="Hand" FontSize="12"/>
-                                    <Button Content="✏️ Sửa" Tag="{Binding}" Click="BtnSua_Click"
+                                            BorderThickness="0" Padding="8,3" Margin="0,0,4,0"
+                                            Cursor="Hand" FontSize="11"/>
+                                    <Button Content="Sua" Tag="{Binding}" Click="BtnSua_Click"
                                             Background="#EFF6FF" Foreground="#2563EB"
-                                            BorderThickness="0" Padding="10,4" Margin="0,0,6,0"
-                                            Cursor="Hand" FontSize="12" x:Name="BtnSuaRow"/>
+                                            BorderThickness="0" Padding="8,3" Margin="0,0,4,0"
+                                            Cursor="Hand" FontSize="11" x:Name="BtnSuaRow"/>
+                                    <Button Content="Ngung KD" Tag="{Binding}" Click="BtnNgungKD_Click"
+                                            Background="#FFF7ED" Foreground="#D97706"
+                                            BorderThickness="0" Padding="8,3"
+                                            Cursor="Hand" FontSize="11" x:Name="BtnNgungKDRow"/>
                                 </StackPanel>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
@@ -132,5 +172,8 @@
                 </DataGrid.Columns>
             </DataGrid>
         </Border>
+        <!-- Thanh trang thai -->
+        <TextBlock x:Name="TxtTrangThai" Grid.Row="3"
+           FontSize="12" Foreground="Gray" Margin="4,8,0,0"/>
     </Grid>
 </UserControl>

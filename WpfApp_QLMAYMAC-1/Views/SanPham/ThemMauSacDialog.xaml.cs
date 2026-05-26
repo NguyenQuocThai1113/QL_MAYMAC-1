@@ -1,0 +1,94 @@
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text;
+using System.Text.Json;
+using System.Text.RegularExpressions;
+using System.Windows;
+using System.Windows.Media;
+
+namespace WpfApp_QLMAYMAC_1.Views.SanPham
+{
+    public partial class ThemMauSacDialog : Window
+    {
+        private readonly HttpClient _http;
+
+        public ThemMauSacDialog(HttpClient http)
+        {
+            InitializeComponent();
+            _http = http;
+        }
+
+        private void TxtMaHex_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
+            => CapNhatXemMau(TxtMaHex.Text.Trim());
+
+        private void CapNhatXemMau(string hex)
+        {
+            try
+            {
+                if (Regex.IsMatch(hex, @"^#([0-9A-Fa-f]{6})$"))
+                    BdrXemMau.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex));
+                else
+                    BdrXemMau.Background = Brushes.White;
+            }
+            catch { BdrXemMau.Background = Brushes.White; }
+        }
+
+        private async void BtnLuu_Click(object sender, RoutedEventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(TxtTenMau.Text))
+            { HienThiLoi("Tên màu không ???c ?? tr?ng."); return; }
+
+            PanelLoi.Visibility = Visibility.Collapsed;
+            BtnLuu.IsEnabled    = false;
+            BtnLuu.Content      = "Dang luu...";
+
+            try
+            {
+                _http.DefaultRequestHeaders.Authorization =
+                    new AuthenticationHeaderValue("Bearer", PhienLamViec.Token);
+
+                var req = new
+                {
+                    TenMau = TxtTenMau.Text.Trim(),
+                    MaHex  = string.IsNullOrWhiteSpace(TxtMaHex.Text) ? null : TxtMaHex.Text.Trim().ToUpper()
+                };
+
+                var json    = JsonSerializer.Serialize(req);
+                var content = new StringContent(json, Encoding.UTF8, "application/json");
+                var resp    = await _http.PostAsync("api/mausac", content);
+                var body    = await resp.Content.ReadFromJsonAsync<ApiResponse>();
+
+                if (resp.IsSuccessStatusCode && (body?.ThanhCong ?? false))
+                {
+                    MessageBox.Show(body.ThongBao, "Thanh cong",
+                        MessageBoxButton.OK, MessageBoxImage.Information);
+                    DialogResult = true;
+                }
+                else
+                {
+                    HienThiLoi(body?.ThongBao ?? "Loi khong xac dinh.");
+                }
+            }
+            catch (Exception ex)
+            {
+                HienThiLoi($"Loi ket noi: {ex.Message}");
+            }
+            finally
+            {
+                BtnLuu.IsEnabled = true;
+                BtnLuu.Content   = "Them Mau";
+            }
+        }
+
+        private void BtnHuy_Click(object sender, RoutedEventArgs e) => DialogResult = false;
+
+        private void HienThiLoi(string msg)
+        {
+            TxtLoi.Text = msg;
+            PanelLoi.Visibility = Visibility.Visible;
+        }
+
+        private record ApiResponse(bool ThanhCong, string ThongBao);
+    }
+}

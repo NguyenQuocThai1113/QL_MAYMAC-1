@@ -23,6 +23,16 @@ namespace WebApp_QLMAYMAC_1.Data
         {
             base.OnModelCreating(modelBuilder);
 
+            // Bảng NhanVien và TaiKhoan có trigger → EF Core không được dùng OUTPUT clause
+            modelBuilder.Entity<NhanVien>()
+                .ToTable(tb => tb.HasTrigger("trg_NhanVien"));
+
+            modelBuilder.Entity<TaiKhoan>()
+                .ToTable(tb => tb.HasTrigger("trg_TaiKhoan"));
+
+            modelBuilder.Entity<SanPham>()
+                .ToTable(tb => tb.HasTrigger("trg_SanPham"));
+
             // Composite PKs cho bảng trung gian
             modelBuilder.Entity<SanPham_MauSac>()
                 .HasKey(x => new { x.MaSanPham, x.MaMau });

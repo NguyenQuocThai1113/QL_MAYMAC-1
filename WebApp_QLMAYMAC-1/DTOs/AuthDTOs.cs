@@ -77,6 +77,44 @@ namespace WebApp_QLMAYMAC_1.DTOs
         public bool TrangThai { get; set; } = true;
     }
 
+    // ---- LoaiSanPham ----
+    public class ThemLoaiSanPhamRequest
+    {
+        public string TenLoai { get; set; } = string.Empty;
+        public string? MoTa { get; set; }
+    }
+
+    public class CapNhatLoaiSanPhamRequest
+    {
+        public string TenLoai { get; set; } = string.Empty;
+        public string? MoTa { get; set; }
+        public bool TrangThai { get; set; } = true;
+    }
+
+    // ---- MauSac ----
+    public class ThemMauSacRequest
+    {
+        public string TenMau { get; set; } = string.Empty;
+        public string? MaHex { get; set; }
+    }
+
+    public class CapNhatMauSacRequest
+    {
+        public string TenMau { get; set; } = string.Empty;
+        public string? MaHex { get; set; }
+    }
+
+    // ---- KichThuoc ----
+    public class ThemKichThuocRequest
+    {
+        public string TenSize { get; set; } = string.Empty;
+    }
+
+    public class CapNhatKichThuocRequest
+    {
+        public string TenSize { get; set; } = string.Empty;
+    }
+
     // ---- Chung ----
     public class ApiResponse
     {

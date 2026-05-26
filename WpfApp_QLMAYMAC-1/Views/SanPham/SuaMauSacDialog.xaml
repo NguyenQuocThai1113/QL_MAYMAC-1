@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Window x:Class="WpfApp_QLMAYMAC_1.Views.SanPham.SuaMauSacDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Sua Mau Sac"
+        Width="460" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="#F0F4F8">
+
+    <StackPanel Margin="28,24">
+
+        <TextBlock Text="&#x270F;  Sua Mau Sac" FontSize="18" FontWeight="Bold"
+                   Foreground="#1E3A5F" Margin="0,0,0,20"/>
+
+        <Border Background="White" CornerRadius="10" Padding="24">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="10" ShadowDepth="1" Opacity="0.08" Color="#000000"/>
+            </Border.Effect>
+            <StackPanel>
+
+                <!-- Ten mau -->
+                <TextBlock Text="Ten mau *" FontSize="12" FontWeight="SemiBold"
+                           Foreground="#374151" Margin="0,0,0,6"/>
+                <Border BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="7"
+                        Background="#F8FAFC" Margin="0,0,0,16">
+                    <TextBox x:Name="TxtTenMau" BorderThickness="0" Background="Transparent"
+                             FontSize="13" Padding="10,9"/>
+                </Border>
+
+                <!-- Ma Hex -->
+                <TextBlock Text="Ma Hex (vi du: #FF5733)" FontSize="12" FontWeight="SemiBold"
+                           Foreground="#374151" Margin="0,0,0,6"/>
+                <Grid Margin="0,0,0,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="44"/>
+                    </Grid.ColumnDefinitions>
+                    <Border Grid.Column="0" BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="7" Background="#F8FAFC">
+                        <TextBox x:Name="TxtMaHex" BorderThickness="0" Background="Transparent"
+                                 FontSize="13" Padding="10,9"
+                                 TextChanged="TxtMaHex_TextChanged"
+                                 MaxLength="7"/>
+                    </Border>
+                    <Border x:Name="BdrXemMau" Grid.Column="2"
+                            Width="44" Height="38"
+                            CornerRadius="7" BorderBrush="#CBD5E1" BorderThickness="1"
+                            Background="#FFFFFF"/>
+                </Grid>
+                <TextBlock Text="De trong neu khong co ma mau." FontSize="11"
+                           Foreground="#94A3B8" Margin="0,0,0,4"/>
+
+                <!-- Thong bao loi -->
+                <Border x:Name="PanelLoi" CornerRadius="6" Padding="10,8" Margin="0,12,0,0"
+                        Background="#FEF2F2" Visibility="Collapsed">
+                    <TextBlock x:Name="TxtLoi" FontSize="12" Foreground="#DC2626" TextWrapping="Wrap"/>
+                </Border>
+
+            </StackPanel>
+        </Border>
+
+        <!-- Nut hanh dong -->
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="Huy" Click="BtnHuy_Click"
+                    Background="#F1F5F9" Foreground="#374151" BorderThickness="0"
+                    Height="38" Padding="20,0" Margin="0,0,10,0" Cursor="Hand">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="7" Padding="20,0">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#E2E8F0"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+            <Button x:Name="BtnLuu" Content="Luu thay doi" Click="BtnLuu_Click"
+                    Background="#2563EB" Foreground="White" BorderThickness="0"
+                    Height="38" Padding="20,0" Cursor="Hand">
+                <Button.Template>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="7" Padding="20,0">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Background" Value="#1D4ED8"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Button.Template>
+            </Button>
+        </StackPanel>
+
+    </StackPanel>
+</Window>

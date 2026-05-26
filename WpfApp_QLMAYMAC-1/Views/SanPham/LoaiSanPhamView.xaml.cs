@@ -1,0 +1,122 @@
+using System.Net.Http;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Windows;
+using System.Windows.Controls;
+using WpfApp_QLMAYMAC_1.Views.SanPham;
+
+namespace WpfApp_QLMAYMAC_1.Views
+{
+    public partial class LoaiSanPhamView : UserControl
+    {
+        private static readonly HttpClient _http = new HttpClient(
+            new HttpClientHandler
+            {
+                ServerCertificateCustomValidationCallback = (_, _, _, _) => true
+            })
+        {
+            BaseAddress = new Uri("https://localhost:7016/"),
+            Timeout = TimeSpan.FromSeconds(15)
+        };
+
+        private List<LoaiSanPhamItem> _danhSachGoc = new();
+
+        public LoaiSanPhamView()
+        {
+            InitializeComponent();
+            Loaded += async (_, _) => await TaiDuLieuAsync();
+            TxtTimKiem.TextChanged += (_, _) => LocDuLieu();
+        }
+
+        private async Task TaiDuLieuAsync()
+        {
+            try
+            {
+                _http.DefaultRequestHeaders.Authorization =
+                    new AuthenticationHeaderValue("Bearer", PhienLamViec.Token);
+
+                var ds = await _http.GetFromJsonAsync<List<LoaiSanPhamItem>>("api/loaisanpham");
+                _danhSachGoc          = ds ?? new();
+                DgLoaiSanPham.ItemsSource = _danhSachGoc;
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Lỗi tải dữ liệu: {ex.Message}", "Lỗi",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private void LocDuLieu()
+        {
+            var tuKhoa = TxtTimKiem.Text.Trim().ToLower();
+            if (string.IsNullOrEmpty(tuKhoa))
+                DgLoaiSanPham.ItemsSource = _danhSachGoc;
+            else
+                DgLoaiSanPham.ItemsSource = _danhSachGoc
+                    .Where(l => l.TenLoai.ToLower().Contains(tuKhoa) ||
+                                (l.MoTa?.ToLower().Contains(tuKhoa) ?? false))
+                    .ToList();
+        }
+
+        private async void BtnThem_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new ThemLoaiSanPhamDialog(_http) { Owner = Window.GetWindow(this) };
+            if (dialog.ShowDialog() == true)
+                await TaiDuLieuAsync();
+        }
+
+        private async void BtnSua_Click(object sender, RoutedEventArgs e)
+        {
+            if ((sender as Button)?.Tag is not LoaiSanPhamItem loai) return;
+
+            var dialog = new SuaLoaiSanPhamDialog(_http, loai.MaLoai, loai.TenLoai, loai.MoTa, loai.TrangThai)
+            {
+                Owner = Window.GetWindow(this)
+            };
+            if (dialog.ShowDialog() == true)
+                await TaiDuLieuAsync();
+        }
+
+        private async void BtnXoa_Click(object sender, RoutedEventArgs e)
+        {
+            if ((sender as Button)?.Tag is not LoaiSanPhamItem loai) return;
+
+            var xacNhan = MessageBox.Show(
+                $"Bạn có chắc muốn xóa loại \"{loai.TenLoai}\"?\nThao tác này không thể hoàn tác.",
+                "Xác nhận xóa", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            if (xacNhan != MessageBoxResult.Yes) return;
+
+            try
+            {
+                _http.DefaultRequestHeaders.Authorization =
+                    new AuthenticationHeaderValue("Bearer", PhienLamViec.Token);
+
+                var resp = await _http.DeleteAsync($"api/loaisanpham/{loai.MaLoai}");
+                var body = await resp.Content.ReadFromJsonAsync<ApiResponse>();
+
+                MessageBox.Show(body?.ThongBao ?? (resp.IsSuccessStatusCode ? "Xóa thành công." : "Lỗi."),
+                    resp.IsSuccessStatusCode ? "Thành công" : "Lỗi",
+                    MessageBoxButton.OK,
+                    resp.IsSuccessStatusCode ? MessageBoxImage.Information : MessageBoxImage.Error);
+
+                if (resp.IsSuccessStatusCode)
+                    await TaiDuLieuAsync();
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Lỗi kết nối: {ex.Message}", "Lỗi",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }
+
+        private class LoaiSanPhamItem
+        {
+            public int     MaLoai   { get; set; }
+            public string  TenLoai  { get; set; } = "";
+            public string? MoTa     { get; set; }
+            public bool    TrangThai { get; set; }
+        }
+
+        private record ApiResponse(bool ThanhCong, string ThongBao);
+    }
+}
