@@ -129,5 +129,23 @@ namespace WebApp_QLMAYMAC_1.Controllers
 
             return result == null ? NotFound() : Ok(result);
         }
+
+        // PUT api/auth/capnhatthongtin  (cập nhật SĐT / Email của chính mình)
+        [HttpPut("capnhatthongtin")]
+        [Authorize]
+        public async Task<IActionResult> CapNhatThongTin([FromBody] CapNhatThongTinRequest req)
+        {
+            var maNhanVien = int.Parse(User.FindFirstValue("MaNhanVien")!);
+
+            var nhanVien = await _db.NhanViens.FindAsync(maNhanVien);
+            if (nhanVien == null)
+                return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy nhân viên." });
+
+            nhanVien.SoDienThoai = string.IsNullOrWhiteSpace(req.SoDienThoai) ? null : req.SoDienThoai.Trim();
+            nhanVien.Email       = string.IsNullOrWhiteSpace(req.Email)       ? null : req.Email.Trim();
+            await _db.SaveChangesAsync();
+
+            return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Cập nhật thông tin thành công." });
+        }
     }
 }

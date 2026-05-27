@@ -38,16 +38,16 @@ namespace WpfApp_QLMAYMAC_1.Views.SanPham
 
                 string trangThai = GetStr(json, "trangThai") ?? "";
                 LblTrangThai.Text       = trangThai;
-                LblTrangThai.Foreground = trangThai == "Dang kinh doanh"
+                LblTrangThai.Foreground = trangThai == "Đang kinh doanh"
                     ? new SolidColorBrush(Color.FromRgb(5, 150, 105))
                     : new SolidColorBrush(Color.FromRgb(220, 38, 38));
 
                 if (json.TryGetProperty("ngayTao", out var ngayTao))
                     LblNgayTao.Text = ngayTao.GetString() ?? "";
 
-                Title = $"Chi tiet - {LblTenSP.Text}";
+                Title = $"Chi tiết - {LblTenSP.Text}";
 
-                // M�u s?c � hi?n th? d??i d?ng badge
+                // Màu sắc — hiển thị dưới dạng badge
                 PanelMauSac.Children.Clear();
                 if (json.TryGetProperty("danhSachMau", out var dsMau))
                 {
@@ -84,7 +84,7 @@ namespace WpfApp_QLMAYMAC_1.Views.SanPham
                         Foreground = Brushes.Gray, FontSize = 12
                     });
 
-                // K�ch th??c � badge ??n gi?n
+                // Kích th??c — badge ??n gi?n
                 PanelKichThuoc.Children.Clear();
                 if (json.TryGetProperty("danhSachSize", out var dsSize))
                 {
@@ -113,13 +113,13 @@ namespace WpfApp_QLMAYMAC_1.Views.SanPham
                 if (PanelKichThuoc.Children.Count == 0)
                     PanelKichThuoc.Children.Add(new TextBlock
                     {
-                        Text = "(Chua co kich thuoc)",
+                        Text = "(Chưa có kích thước)",
                         Foreground = Brushes.Gray, FontSize = 12
                     });
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Khong the tai thong tin: {ex.Message}", "Loi",
+                MessageBox.Show($"Không thể tải thông tin: {ex.Message}", "Lỗi",
                     MessageBoxButton.OK, MessageBoxImage.Error);
                 Close();
             }

@@ -38,20 +38,20 @@ namespace WpfApp_QLMAYMAC_1.Views.SanPham
             }
             catch (Exception ex)
             {
-                HienThiLoi($"Khong tai duoc danh sach: {ex.Message}");
+                HienThiLoi($"Không tải được danh sách: {ex.Message}");
             }
         }
 
         private async void BtnLuu_Click(object sender, RoutedEventArgs e)
         {
             if (string.IsNullOrWhiteSpace(TxtTenSanPham.Text))
-            { HienThiLoi("Ten san pham khong duoc de trong."); return; }
+            { HienThiLoi("Tên sản phẩm không được để trống."); return; }
             if (CboLoai.SelectedValue == null)
-            { HienThiLoi("Vui long chon loai san pham."); return; }
+            { HienThiLoi("Vui lòng chọn loại sản phẩm."); return; }
 
             PanelLoi.Visibility = Visibility.Collapsed;
             BtnLuu.IsEnabled    = false;
-            BtnLuu.Content      = "Dang luu...";
+            BtnLuu.Content      = "Đang lưu...";
 
             try
             {
@@ -59,7 +59,7 @@ namespace WpfApp_QLMAYMAC_1.Views.SanPham
                                               .Select(m => m.MaMau).ToList();
                 var danhSachMaSize = LstKichThuoc.SelectedItems.Cast<SizeItem>()
                                                  .Select(s => s.MaSize).ToList();
-                var donViTinh = (CboDonVi.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Cai";
+                var donViTinh = (CboDonVi.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Cái";
 
                 var req = new
                 {
@@ -81,23 +81,23 @@ namespace WpfApp_QLMAYMAC_1.Views.SanPham
 
                 if (resp.IsSuccessStatusCode && (body?.ThanhCong ?? false))
                 {
-                    MessageBox.Show(body.ThongBao, "Thanh cong",
+                    MessageBox.Show(body.ThongBao, "Thành công",
                         MessageBoxButton.OK, MessageBoxImage.Information);
                     DialogResult = true;
                 }
                 else
                 {
-                    HienThiLoi(body?.ThongBao ?? "Loi khong xac dinh.");
+                    HienThiLoi(body?.ThongBao ?? "Lỗi không xác định.");
                 }
             }
             catch (Exception ex)
             {
-                HienThiLoi($"Loi ket noi: {ex.Message}");
+                HienThiLoi($"Lỗi kết nối: {ex.Message}");
             }
             finally
             {
                 BtnLuu.IsEnabled = true;
-                BtnLuu.Content   = "Them San Pham";
+                BtnLuu.Content   = "Thêm Sản Phẩm";
             }
         }
 
@@ -109,7 +109,7 @@ namespace WpfApp_QLMAYMAC_1.Views.SanPham
             PanelLoi.Visibility = Visibility.Visible;
         }
 
-        // ?? DTOs n?i b? ??????????????????????????????????????????????????
+        // DTOs nội bộ
         private record LoaiItem(int MaLoai, string TenLoai);
         private record MauItem(int MaMau, string TenMau, string? MaHex);
         private record SizeItem(int MaSize, string TenSize);

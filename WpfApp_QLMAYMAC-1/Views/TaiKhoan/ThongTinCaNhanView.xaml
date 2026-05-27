@@ -14,14 +14,14 @@
                            FontSize="13" Foreground="#64748B" Margin="0,4,0,0"/>
             </StackPanel>
 
-            <!-- Card thong tin -->
+            <!-- Card thông tin -->
             <Border Background="White" CornerRadius="12" Padding="28">
                 <Border.Effect>
                     <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.08" Color="#000000"/>
                 </Border.Effect>
                 <StackPanel>
 
-                    <!-- Avatar / ten -->
+                    <!-- Avatar / tên -->
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,24">
                         <Border Width="60" Height="60" CornerRadius="30" Background="#EFF6FF">
                             <TextBlock Text="&#x1F464;" FontSize="28" HorizontalAlignment="Center" VerticalAlignment="Center"/>
@@ -49,32 +49,32 @@
                             <RowDefinition Height="36"/>
                         </Grid.RowDefinitions>
 
-                        <TextBlock Grid.Row="0" Grid.Column="0" Text="B? ph?n:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Bộ phận:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
                         <TextBlock x:Name="TxtBoPhan" Grid.Row="0" Grid.Column="1" Foreground="#64748B" VerticalAlignment="Center"/>
 
-                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Ch?c v?:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Chức vụ:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
                         <TextBlock x:Name="TxtChucVu" Grid.Row="1" Grid.Column="1" Foreground="#64748B" VerticalAlignment="Center"/>
 
-                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Gi?i tính:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Giới tính:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
                         <TextBlock x:Name="TxtGioiTinh" Grid.Row="2" Grid.Column="1" Foreground="#64748B" VerticalAlignment="Center"/>
 
                         <TextBlock Grid.Row="3" Grid.Column="0" Text="Ngày sinh:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
                         <TextBlock x:Name="TxtNgaySinh" Grid.Row="3" Grid.Column="1" Foreground="#64748B" VerticalAlignment="Center"/>
 
-                        <TextBlock Grid.Row="4" Grid.Column="0" Text="??a ch?:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Row="4" Grid.Column="0" Text="Địa chỉ:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
                         <TextBlock x:Name="TxtDiaChi" Grid.Row="4" Grid.Column="1" Foreground="#64748B" VerticalAlignment="Center" TextWrapping="Wrap"/>
 
-                        <TextBlock Grid.Row="5" Grid.Column="0" Text="Tr?ng thái:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
+                        <TextBlock Grid.Row="5" Grid.Column="0" Text="Trạng thái:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
                         <TextBlock x:Name="TxtTrangThai" Grid.Row="5" Grid.Column="1" Foreground="#059669" VerticalAlignment="Center" FontWeight="SemiBold"/>
                     </Grid>
 
                     <Separator Background="#E2E8F0" Margin="0,20"/>
 
-                    <!-- Form cap nhat -->
-                    <TextBlock Text="C?p Nh?t Thông Tin" FontSize="14" FontWeight="Bold"
+                    <!-- Form cập nhật -->
+                    <TextBlock Text="Cập Nhật Thông Tin" FontSize="14" FontWeight="Bold"
                                Foreground="#1E3A5F" Margin="0,0,0,16"/>
 
-                    <TextBlock Text="S? ?i?n tho?i" FontSize="12" FontWeight="SemiBold"
+                    <TextBlock Text="Số điện thoại" FontSize="12" FontWeight="SemiBold"
                                Foreground="#374151" Margin="0,0,0,6"/>
                     <Border BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="7" Background="#F8FAFC">
                         <TextBox x:Name="TxtSoDienThoai" BorderThickness="0" Background="Transparent"
@@ -94,7 +94,7 @@
                         <TextBlock x:Name="TxtThongBao" FontSize="12" TextWrapping="Wrap"/>
                     </Border>
 
-                    <Button x:Name="BtnLuuThongTin" Content="Luu Thay Doi"
+                    <Button x:Name="BtnLuuThongTin" Content="Lưu Thay Đổi"
                             Click="BtnLuuThongTin_Click"
                             Background="#2563EB" Foreground="White" BorderThickness="0"
                             Height="40" Margin="0,16,0,0" Cursor="Hand">

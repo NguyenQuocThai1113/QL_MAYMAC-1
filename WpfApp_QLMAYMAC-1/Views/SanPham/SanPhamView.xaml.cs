@@ -67,7 +67,7 @@ namespace WpfApp_QLMAYMAC_1.Views
         // ── Gọi API lấy danh sách sản phẩm ─────────────────────────────
         private async Task TaiDuLieuAsync(string? tuKhoa = null)
         {
-            TxtTrangThai.Text       = "Dang tai du lieu...";
+            TxtTrangThai.Text       = "Đang tải dữ liệu...";
             TxtTrangThai.Foreground = System.Windows.Media.Brushes.Gray;
             DgSanPham.ItemsSource   = null;
 
@@ -88,7 +88,7 @@ namespace WpfApp_QLMAYMAC_1.Views
                 var danhSach = await _http.GetFromJsonAsync<List<SanPhamItem>>(url);
 
                 DgSanPham.ItemsSource = danhSach ?? new List<SanPhamItem>();
-                TxtTrangThai.Text     = $"Tong: {danhSach?.Count ?? 0} san pham";
+                TxtTrangThai.Text     = $"Tổng: {danhSach?.Count ?? 0} sản phẩm";
 
                 // Ẩn nút Sửa / Ngừng KD với người không phải Admin
                 ColThaoTac.Visibility = Visibility.Visible;
@@ -96,12 +96,12 @@ namespace WpfApp_QLMAYMAC_1.Views
             catch (HttpRequestException ex)
             {
                 TxtTrangThai.Foreground = System.Windows.Media.Brushes.Red;
-                TxtTrangThai.Text       = $"Khong ket noi duoc may chu: {ex.Message}";
+                TxtTrangThai.Text       = $"Không kết nối được máy chủ: {ex.Message}";
             }
             catch (Exception ex)
             {
                 TxtTrangThai.Foreground = System.Windows.Media.Brushes.Red;
-                TxtTrangThai.Text       = $"Loi: {ex.Message}";
+                TxtTrangThai.Text       = $"Lỗi: {ex.Message}";
             }
         }
 
@@ -139,7 +139,7 @@ namespace WpfApp_QLMAYMAC_1.Views
         {
             if ((sender as Button)?.Tag is not SanPhamItem sp) return;
 
-            bool dangKinhDoanh = sp.TrangThai == "Dang kinh doanh";
+            bool dangKinhDoanh = sp.TrangThai == "Đang kinh doanh";
             var dialog = new SuaSanPhamDialog(_http, sp.MaSanPham,
                                               sp.TenSanPham, sp.MaLoai,
                                               sp.DonViTinh, sp.MoTa, dangKinhDoanh)
@@ -155,10 +155,10 @@ namespace WpfApp_QLMAYMAC_1.Views
         {
             if ((sender as Button)?.Tag is not SanPhamItem sp) return;
 
-            string hanhDong = sp.TrangThai == "Dang kinh doanh" ? "ngung kinh doanh" : "khoi phuc kinh doanh";
+            string hanhDong = sp.TrangThai == "Đang kinh doanh" ? "ngừng kinh doanh" : "khôi phục kinh doanh";
             var ketQua = MessageBox.Show(
-                $"Ban co chac muon {hanhDong} san pham \"{sp.TenSanPham}\"?",
-                "Xac nhan", MessageBoxButton.YesNo, MessageBoxImage.Question);
+                $"Bạn có chắc muốn {hanhDong} sản phẩm \"{sp.TenSanPham}\"?",
+                "Xác nhận", MessageBoxButton.YesNo, MessageBoxImage.Question);
             if (ketQua != MessageBoxResult.Yes) return;
 
             try
@@ -168,13 +168,13 @@ namespace WpfApp_QLMAYMAC_1.Views
 
                 // Dùng PUT để cập nhật trạng thái (API DELETE chỉ set TrangThai = false)
                 // Ta gọi PUT với TrangThai đảo ngược
-                bool trangThaiMoi = sp.TrangThai != "Dang kinh doanh";
+                bool trangThaiMoi = sp.TrangThai != "Đang kinh doanh";
                 var req = new
                 {
                     TenSanPham = sp.TenSanPham,
                     MaLoai     = sp.MaLoai,
                     MoTa       = sp.MoTa,
-                    DonViTinh  = sp.DonViTinh ?? "Cai",
+                    DonViTinh  = sp.DonViTinh ?? "Cái",
                     TrangThai  = trangThaiMoi
                 };
 
@@ -183,8 +183,8 @@ namespace WpfApp_QLMAYMAC_1.Views
                 var resp    = await _http.PutAsync($"api/sanpham/{sp.MaSanPham}", content);
                 var body    = await resp.Content.ReadFromJsonAsync<ApiResponse>();
 
-                MessageBox.Show(body?.ThongBao ?? (resp.IsSuccessStatusCode ? "Thanh cong." : "Loi."),
-                    resp.IsSuccessStatusCode ? "Thanh cong" : "Loi",
+                MessageBox.Show(body?.ThongBao ?? (resp.IsSuccessStatusCode ? "Thành công." : "Lỗi."),
+                    resp.IsSuccessStatusCode ? "Thành công" : "Lỗi",
                     MessageBoxButton.OK,
                     resp.IsSuccessStatusCode ? MessageBoxImage.Information : MessageBoxImage.Error);
 
@@ -193,7 +193,7 @@ namespace WpfApp_QLMAYMAC_1.Views
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Loi ket noi: {ex.Message}", "Loi",
+                MessageBox.Show($"Lỗi kết nối: {ex.Message}", "Lỗi",
                     MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }

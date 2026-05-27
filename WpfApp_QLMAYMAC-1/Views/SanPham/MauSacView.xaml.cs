@@ -42,7 +42,7 @@ namespace WpfApp_QLMAYMAC_1.Views
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Loi tai du lieu: {ex.Message}", "Loi",
+                MessageBox.Show($"Lỗi tải dữ liệu: {ex.Message}", "Lỗi",
                     MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }
@@ -79,8 +79,8 @@ namespace WpfApp_QLMAYMAC_1.Views
             if ((sender as Button)?.Tag is not MauSacItem mau) return;
 
             var xacNhan = MessageBox.Show(
-                $"Ban co chac muon xoa mau \"{mau.TenMau}\"?\nThao tac nay khong the hoan tac.",
-                "Xac nhan xoa", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+                $"Bạn có chắc muốn xóa màu \"{mau.TenMau}\"?\nThao tác này không thể hoàn tác.",
+                "Xác nhận xóa", MessageBoxButton.YesNo, MessageBoxImage.Warning);
             if (xacNhan != MessageBoxResult.Yes) return;
 
             try
@@ -91,8 +91,8 @@ namespace WpfApp_QLMAYMAC_1.Views
                 var resp = await _http.DeleteAsync($"api/mausac/{mau.MaMau}");
                 var body = await resp.Content.ReadFromJsonAsync<ApiResponse>();
 
-                MessageBox.Show(body?.ThongBao ?? (resp.IsSuccessStatusCode ? "Xoa thanh cong." : "Loi."),
-                    resp.IsSuccessStatusCode ? "Thanh cong" : "Loi",
+                MessageBox.Show(body?.ThongBao ?? (resp.IsSuccessStatusCode ? "Xóa thành công." : "Lỗi."),
+                    resp.IsSuccessStatusCode ? "Thành công" : "Lỗi",
                     MessageBoxButton.OK,
                     resp.IsSuccessStatusCode ? MessageBoxImage.Information : MessageBoxImage.Error);
 
@@ -101,7 +101,7 @@ namespace WpfApp_QLMAYMAC_1.Views
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Loi ket noi: {ex.Message}", "Loi",
+                MessageBox.Show($"Lỗi kết nối: {ex.Message}", "Lỗi",
                     MessageBoxButton.OK, MessageBoxImage.Error);
             }
         }

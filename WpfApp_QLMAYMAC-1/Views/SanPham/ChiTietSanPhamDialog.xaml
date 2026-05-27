@@ -34,26 +34,26 @@
                         <RowDefinition Height="34"/>
                     </Grid.RowDefinitions>
 
-                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Ma SP:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="0" Grid.Column="0" Text="Mã SP:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
                     <TextBlock x:Name="LblMaSP" Grid.Row="0" Grid.Column="1" Foreground="#64748B" VerticalAlignment="Center"/>
 
-                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Ten SP:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="1" Grid.Column="0" Text="Tên SP:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
                     <TextBlock x:Name="LblTenSP" Grid.Row="1" Grid.Column="1" Foreground="#1E3A5F" FontWeight="SemiBold" VerticalAlignment="Center" TextWrapping="Wrap"/>
 
-                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Loai:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="2" Grid.Column="0" Text="Loại:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
                     <TextBlock x:Name="LblLoai" Grid.Row="2" Grid.Column="1" Foreground="#64748B" VerticalAlignment="Center"/>
 
-                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Don vi tinh:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="3" Grid.Column="0" Text="Đơn vị tính:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
                     <TextBlock x:Name="LblDonVi" Grid.Row="3" Grid.Column="1" Foreground="#64748B" VerticalAlignment="Center"/>
 
-                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Mo ta:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Top" Margin="0,6,0,0"/>
+                    <TextBlock Grid.Row="4" Grid.Column="0" Text="Mô tả:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Top" Margin="0,6,0,0"/>
                     <TextBlock x:Name="LblMoTa" Grid.Row="4" Grid.Column="1" Foreground="#64748B"
                                TextWrapping="Wrap" Margin="0,6,0,6"/>
 
-                    <TextBlock Grid.Row="5" Grid.Column="0" Text="Trang thai:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="5" Grid.Column="0" Text="Trạng thái:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
                     <TextBlock x:Name="LblTrangThai" Grid.Row="5" Grid.Column="1" VerticalAlignment="Center" FontWeight="SemiBold"/>
 
-                    <TextBlock Grid.Row="6" Grid.Column="0" Text="Ngay tao:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
+                    <TextBlock Grid.Row="6" Grid.Column="0" Text="Ngày tạo:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
                     <TextBlock x:Name="LblNgayTao" Grid.Row="6" Grid.Column="1" Foreground="#64748B" VerticalAlignment="Center"/>
                 </Grid>
             </Border>
@@ -65,15 +65,15 @@
                 </Border.Effect>
                 <StackPanel>
 
-                    <!-- Mau sac -->
-                    <TextBlock Text="Mau sac" FontSize="13" FontWeight="Bold"
+                    <!-- Màu sắc -->
+                    <TextBlock Text="Màu sắc" FontSize="13" FontWeight="Bold"
                                Foreground="#1E3A5F" Margin="0,0,0,10"/>
                     <WrapPanel x:Name="PanelMauSac" Margin="0,0,0,16"/>
 
                     <Separator Background="#E2E8F0" Margin="0,0,0,16"/>
 
-                    <!-- Kich thuoc -->
-                    <TextBlock Text="Kich thuoc / Size" FontSize="13" FontWeight="Bold"
+                    <!-- Kích thước -->
+                    <TextBlock Text="Kích thước / Size" FontSize="13" FontWeight="Bold"
                                Foreground="#1E3A5F" Margin="0,0,0,10"/>
                     <WrapPanel x:Name="PanelKichThuoc"/>
 
@@ -81,7 +81,7 @@
             </Border>
 
             <!-- Nut dong -->
-            <Button Content="Dong" Click="BtnDong_Click"
+            <Button Content="Đóng" Click="BtnDong_Click"
                     Background="#F1F5F9" Foreground="#374151" BorderThickness="0"
                     Height="38" Padding="24,0" HorizontalAlignment="Right" Margin="0,16,0,0" Cursor="Hand">
                 <Button.Template>

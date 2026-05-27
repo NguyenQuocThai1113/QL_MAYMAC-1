@@ -43,11 +43,11 @@ namespace WpfApp_QLMAYMAC_1.Views.SanPham
         private async void BtnLuu_Click(object sender, RoutedEventArgs e)
         {
             if (string.IsNullOrWhiteSpace(TxtTenMau.Text))
-            { HienThiLoi("Ten mau khong duoc de trong."); return; }
+            { HienThiLoi("Tên màu không được để trống."); return; }
 
             PanelLoi.Visibility = Visibility.Collapsed;
             BtnLuu.IsEnabled    = false;
-            BtnLuu.Content      = "Dang luu...";
+            BtnLuu.Content      = "Đang lưu...";
 
             try
             {
@@ -67,23 +67,23 @@ namespace WpfApp_QLMAYMAC_1.Views.SanPham
 
                 if (resp.IsSuccessStatusCode && (body?.ThanhCong ?? false))
                 {
-                    MessageBox.Show(body.ThongBao, "Thanh cong",
+                    MessageBox.Show(body.ThongBao, "Thành công",
                         MessageBoxButton.OK, MessageBoxImage.Information);
                     DialogResult = true;
                 }
                 else
                 {
-                    HienThiLoi(body?.ThongBao ?? "Loi khong xac dinh.");
+                    HienThiLoi(body?.ThongBao ?? "Lỗi không xác định.");
                 }
             }
             catch (Exception ex)
             {
-                HienThiLoi($"Loi ket noi: {ex.Message}");
+                HienThiLoi($"Lỗi kết nối: {ex.Message}");
             }
             finally
             {
                 BtnLuu.IsEnabled = true;
-                BtnLuu.Content   = "Luu thay doi";
+                BtnLuu.Content   = "Lưu thay đổi";
             }
         }
 
