@@ -51,7 +51,18 @@ namespace WpfApp_QLMAYMAC_1.Views
 
                 // Điền sẵn vào form cập nhật
                 TxtSoDienThoai.Text = info.SoDienThoai ?? "";
-                TxtEmail.Text       = info.Email       ?? "";
+                TxtEmail.Text       = info.Email        ?? "";
+                TxtDiaChi_Edit.Text = info.DiaChi       ?? "";
+
+                if (!string.IsNullOrWhiteSpace(info.GioiTinh))
+                {
+                    foreach (ComboBoxItem item in CboGioiTinh.Items)
+                        if (item.Content?.ToString() == info.GioiTinh)
+                        { CboGioiTinh.SelectedItem = item; break; }
+                }
+
+                if (info.NgaySinh.HasValue)
+                    DpkNgaySinh.SelectedDate = info.NgaySinh.Value.ToDateTime(TimeOnly.MinValue);
             }
             catch (Exception ex)
             {
@@ -70,10 +81,18 @@ namespace WpfApp_QLMAYMAC_1.Views
                 _http.DefaultRequestHeaders.Authorization =
                     new AuthenticationHeaderValue("Bearer", PhienLamViec.Token);
 
+                var gioiTinh = (CboGioiTinh.SelectedItem as ComboBoxItem)?.Content?.ToString();
+                var ngaySinh = DpkNgaySinh.SelectedDate.HasValue
+                    ? (object?)DpkNgaySinh.SelectedDate.Value.ToString("yyyy-MM-dd")
+                    : null;
+
                 var req = new
                 {
-                    SoDienThoai = string.IsNullOrWhiteSpace(TxtSoDienThoai.Text) ? null : TxtSoDienThoai.Text.Trim(),
-                    Email       = string.IsNullOrWhiteSpace(TxtEmail.Text)       ? null : TxtEmail.Text.Trim()
+                    GioiTinh    = string.IsNullOrWhiteSpace(gioiTinh)              ? null : gioiTinh,
+                    NgaySinh    = ngaySinh,
+                    DiaChi      = string.IsNullOrWhiteSpace(TxtDiaChi_Edit.Text)   ? null : TxtDiaChi_Edit.Text.Trim(),
+                    SoDienThoai = string.IsNullOrWhiteSpace(TxtSoDienThoai.Text)   ? null : TxtSoDienThoai.Text.Trim(),
+                    Email       = string.IsNullOrWhiteSpace(TxtEmail.Text)         ? null : TxtEmail.Text.Trim()
                 };
 
                 var json    = JsonSerializer.Serialize(req);
@@ -83,6 +102,9 @@ namespace WpfApp_QLMAYMAC_1.Views
 
                 HienThiThongBao(body?.ThongBao ?? (resp.IsSuccessStatusCode ? "Thành công." : "Lỗi."),
                     isError: !resp.IsSuccessStatusCode);
+
+                if (resp.IsSuccessStatusCode)
+                    await TaiThongTinAsync();
             }
             catch (Exception ex)
             {

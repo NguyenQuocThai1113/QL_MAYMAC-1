@@ -178,10 +178,24 @@
                                             Background="#EFF6FF" Foreground="#2563EB"
                                             BorderThickness="0" Padding="8,3" Margin="0,0,4,0"
                                             Cursor="Hand" FontSize="11"/>
-                                    <Button Content="Khóa" Tag="{Binding}" Click="BtnKhoa_Click"
-                                            Background="#FFF7ED" Foreground="#D97706"
+                                    <Button Tag="{Binding}" Click="BtnKhoa_Click"
                                             BorderThickness="0" Padding="8,3" Margin="0,0,4,0"
-                                            Cursor="Hand" FontSize="11"/>
+                                            Cursor="Hand" FontSize="11">
+                                        <Button.Style>
+                                            <Style TargetType="Button">
+                                                <Setter Property="Content"    Value="Khóa"/>
+                                                <Setter Property="Background" Value="#FFF7ED"/>
+                                                <Setter Property="Foreground" Value="#D97706"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding TrangThaiTK}" Value="Bị khoá">
+                                                        <Setter Property="Content"    Value="Mở Khoá"/>
+                                                        <Setter Property="Background" Value="#F0FDF4"/>
+                                                        <Setter Property="Foreground" Value="#059669"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
                                     <Button Content="Reset MK" Tag="{Binding}" Click="BtnResetMK_Click"
                                             Background="#F0FDF4" Foreground="#059669"
                                             BorderThickness="0" Padding="8,3" Margin="0,0,4,0"

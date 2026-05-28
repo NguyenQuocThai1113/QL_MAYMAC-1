@@ -44,7 +44,6 @@
                                           FontSize="13" Padding="8,8">
                                     <ComboBoxItem Content="Nam"/>
                                     <ComboBoxItem Content="Nữ"/>
-                                    <ComboBoxItem Content="Khác"/>
                                 </ComboBox>
                             </Border>
                         </StackPanel>

@@ -13,104 +13,143 @@ namespace WpfApp_QLMAYMAC_1.Views.SanPham
         private readonly HttpClient _http;
         private readonly int        _maSanPham;
 
-        // Dữ liệu ban đầu từ danh sách (truyền vào để điền form nhanh)
-        public SuaSanPhamDialog(HttpClient http, int maSanPham,
-                                 string tenSanPham, int maLoai, string? donViTinh,
-                                 string? moTa, bool dangKinhDoanh)
+        public SuaSanPhamDialog(HttpClient http, int maSanPham)
         {
             InitializeComponent();
             _http      = http;
             _maSanPham = maSanPham;
-
-            TxtTenSanPham.Text     = tenSanPham;
-            TxtMoTa.Text           = moTa ?? "";
-            ChkTrangThai.IsChecked = dangKinhDoanh;
-
-            Loaded += async (_, _) => await TaiLoaiAsync(maLoai, donViTinh);
+            Loaded += async (_, _) => await TaiDuLieuAsync();
         }
 
-        private async Task TaiLoaiAsync(int maLoaiHienTai, string? donViHienTai)
+        // ── Tải đầy đủ thông tin sản phẩm + danh sách màu/size từ API ──
+        private async Task TaiDuLieuAsync()
         {
             try
             {
                 _http.DefaultRequestHeaders.Authorization =
                     new AuthenticationHeaderValue("Bearer", PhienLamViec.Token);
 
-                var danhSach = await _http.GetFromJsonAsync<List<LoaiItem>>("api/loaisanpham");
-                CboLoai.ItemsSource   = danhSach ?? new();
-                CboLoai.SelectedValue = maLoaiHienTai;
+                // Gọi song song: chi tiết SP + danh sách màu + danh sách size + danh sách loại
+                var spTask    = _http.GetFromJsonAsync<JsonElement>($"api/sanpham/{_maSanPham}");
+                var mauTask   = _http.GetFromJsonAsync<List<MauItem>>("api/mausac");
+                var sizeTask  = _http.GetFromJsonAsync<List<SizeItem>>("api/kichthuoc");
+                var loaiTask  = _http.GetFromJsonAsync<List<LoaiItem>>("api/loaisanpham");
 
-                // Ch?n ?úng ??n v? hi?n t?i
-                if (!string.IsNullOrWhiteSpace(donViHienTai))
+                await Task.WhenAll(spTask, mauTask, sizeTask, loaiTask);
+
+                var sp       = spTask.Result;
+                var dsMau    = mauTask.Result  ?? new();
+                var dsSize   = sizeTask.Result ?? new();
+                var dsLoai   = loaiTask.Result ?? new();
+
+                // ── Điền thông tin cơ bản ──────────────────────────────
+                TxtMaSanPham.Text      = sp.GetProperty("maSanPham").GetInt32().ToString();
+                TxtTenSanPham.Text     = GetStr(sp, "tenSanPham") ?? "";
+                TxtMoTa.Text           = GetStr(sp, "moTa")       ?? "";
+                ChkTrangThai.IsChecked = GetStr(sp, "trangThai") == "Đang kinh doanh";
+
+                // ── Loại sản phẩm ─────────────────────────────────────
+                CboLoai.ItemsSource   = dsLoai;
+                int maLoai = sp.GetProperty("maLoai").GetInt32();
+                CboLoai.SelectedValue = maLoai;
+
+                // ── Đơn vị tính ───────────────────────────────────────
+                string donVi = GetStr(sp, "donViTinh") ?? "Cai";
+                foreach (ComboBoxItem item in CboDonVi.Items)
                 {
-                    foreach (ComboBoxItem item in CboDonVi.Items)
-                    {
-                        if (item.Content?.ToString() == donViHienTai)
-                        {
-                            CboDonVi.SelectedItem = item;
-                            break;
-                        }
-                    }
+                    if (item.Content?.ToString() == donVi)
+                    { CboDonVi.SelectedItem = item; break; }
                 }
-                if (CboDonVi.SelectedItem == null)
-                    CboDonVi.SelectedIndex = 0;
+                if (CboDonVi.SelectedItem == null) CboDonVi.SelectedIndex = 0;
+
+                // ── Màu sắc: bind toàn bộ, chọn những cái SP đang có ─
+                LstMauSac.ItemsSource = dsMau;
+
+                HashSet<int> maMauHienTai = new();
+                if (sp.TryGetProperty("danhSachMau", out var dsMauJson))
+                    foreach (var m in dsMauJson.EnumerateArray())
+                        maMauHienTai.Add(m.GetProperty("maMau").GetInt32());
+
+                foreach (MauItem mau in dsMau)
+                    if (maMauHienTai.Contains(mau.MaMau))
+                        LstMauSac.SelectedItems.Add(mau);
+
+                // ── Kích thước: bind toàn bộ, chọn những cái SP đang có
+                LstKichThuoc.ItemsSource = dsSize;
+
+                HashSet<int> maSizeHienTai = new();
+                if (sp.TryGetProperty("danhSachSize", out var dsSizeJson))
+                    foreach (var s in dsSizeJson.EnumerateArray())
+                        maSizeHienTai.Add(s.GetProperty("maSize").GetInt32());
+
+                foreach (SizeItem size in dsSize)
+                    if (maSizeHienTai.Contains(size.MaSize))
+                        LstKichThuoc.SelectedItems.Add(size);
             }
             catch (Exception ex)
             {
-                HienThiLoi($"Không tải được danh sách loại: {ex.Message}");
+                HienThiLoi($"Loi tai du lieu: {ex.Message}");
             }
         }
 
+        // ── Lưu thay đổi ─────────────────────────────────────────────────
         private async void BtnLuu_Click(object sender, RoutedEventArgs e)
         {
             if (string.IsNullOrWhiteSpace(TxtTenSanPham.Text))
-            { HienThiLoi("Tên sản phẩm không được để trống."); return; }
+            { HienThiLoi("Ten san pham khong duoc de trong."); return; }
             if (CboLoai.SelectedValue == null)
-            { HienThiLoi("Vui lòng chọn loại sản phẩm."); return; }
+            { HienThiLoi("Vui long chon loai san pham."); return; }
 
             PanelLoi.Visibility = Visibility.Collapsed;
             BtnLuu.IsEnabled    = false;
-            BtnLuu.Content      = "Đang lưu...";
+            BtnLuu.Content      = "Dang luu...";
 
             try
             {
-                var donViTinh = (CboDonVi.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Cái";
+                _http.DefaultRequestHeaders.Authorization =
+                    new AuthenticationHeaderValue("Bearer", PhienLamViec.Token);
+
+                var danhSachMaMau  = LstMauSac.SelectedItems.Cast<MauItem>()
+                                               .Select(m => m.MaMau).ToList();
+                var danhSachMaSize = LstKichThuoc.SelectedItems.Cast<SizeItem>()
+                                                  .Select(s => s.MaSize).ToList();
+                var donViTinh = (CboDonVi.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Cai";
+
                 var req = new
                 {
-                    TenSanPham = TxtTenSanPham.Text.Trim(),
-                    MaLoai     = (int)CboLoai.SelectedValue!,
-                    MoTa       = string.IsNullOrWhiteSpace(TxtMoTa.Text) ? null : TxtMoTa.Text.Trim(),
-                    DonViTinh  = donViTinh,
-                    TrangThai  = ChkTrangThai.IsChecked == true
+                    TenSanPham     = TxtTenSanPham.Text.Trim(),
+                    MaLoai         = (int)CboLoai.SelectedValue!,
+                    MoTa           = string.IsNullOrWhiteSpace(TxtMoTa.Text) ? null : TxtMoTa.Text.Trim(),
+                    DonViTinh      = donViTinh,
+                    TrangThai      = ChkTrangThai.IsChecked == true,
+                    DanhSachMaMau  = danhSachMaMau,
+                    DanhSachMaSize = danhSachMaSize
                 };
 
                 var json    = JsonSerializer.Serialize(req);
                 var content = new StringContent(json, Encoding.UTF8, "application/json");
-                _http.DefaultRequestHeaders.Authorization =
-                    new AuthenticationHeaderValue("Bearer", PhienLamViec.Token);
-
-                var resp = await _http.PutAsync($"api/sanpham/{_maSanPham}", content);
-                var body = await resp.Content.ReadFromJsonAsync<ApiResponse>();
+                var resp    = await _http.PutAsync($"api/sanpham/{_maSanPham}", content);
+                var body    = await resp.Content.ReadFromJsonAsync<ApiResponse>();
 
                 if (resp.IsSuccessStatusCode && (body?.ThanhCong ?? false))
                 {
-                    MessageBox.Show(body.ThongBao, "Thành công",
+                    MessageBox.Show(body.ThongBao, "Thanh cong",
                         MessageBoxButton.OK, MessageBoxImage.Information);
                     DialogResult = true;
                 }
                 else
                 {
-                    HienThiLoi(body?.ThongBao ?? "Lỗi không xác định.");
+                    HienThiLoi(body?.ThongBao ?? "Loi khong xac dinh.");
                 }
             }
             catch (Exception ex)
             {
-                HienThiLoi($"Lỗi kết nối: {ex.Message}");
+                HienThiLoi($"Loi ket noi: {ex.Message}");
             }
             finally
             {
                 BtnLuu.IsEnabled = true;
-                BtnLuu.Content   = "Lưu Thay Đổi";
+                BtnLuu.Content   = "Luu Thay Doi";
             }
         }
 
@@ -122,7 +161,14 @@ namespace WpfApp_QLMAYMAC_1.Views.SanPham
             PanelLoi.Visibility = Visibility.Visible;
         }
 
-        private record LoaiItem(int MaLoai, string TenLoai);
+        private static string? GetStr(JsonElement el, string prop)
+            => el.TryGetProperty(prop, out var v) && v.ValueKind == JsonValueKind.String
+               ? v.GetString() : null;
+
+        // ── DTOs nội bộ ───────────────────────────────────────────────────
+        private class LoaiItem { public int MaLoai { get; set; } public string TenLoai { get; set; } = ""; }
+        private class MauItem  { public int MaMau  { get; set; } public string TenMau  { get; set; } = ""; }
+        private class SizeItem { public int MaSize { get; set; } public string TenSize { get; set; } = ""; }
         private record ApiResponse(bool ThanhCong, string ThongBao);
     }
 }

@@ -48,8 +48,24 @@ namespace WebApp_QLMAYMAC_1.DTOs
 
     public class CapNhatThongTinRequest
     {
+        public string? GioiTinh    { get; set; }
+        public DateOnly? NgaySinh  { get; set; }
+        public string? DiaChi      { get; set; }
         public string? SoDienThoai { get; set; }
-        public string? Email { get; set; }
+        public string? Email       { get; set; }
+    }
+
+    public class CapNhatThongTinAdminRequest
+    {
+        public string   HoTen       { get; set; } = string.Empty;
+        public string?  GioiTinh    { get; set; }
+        public DateOnly? NgaySinh   { get; set; }
+        public string?  DiaChi      { get; set; }
+        public string?  SoDienThoai { get; set; }
+        public string?  Email       { get; set; }
+        public int?     MaBoPhan    { get; set; }
+        public int?     MaChucVu    { get; set; }
+        public bool     TrangThai   { get; set; } = true;
     }
 
     public class DoiTrangThaiTaiKhoanRequest
@@ -75,6 +91,8 @@ namespace WebApp_QLMAYMAC_1.DTOs
         public string? MoTa { get; set; }
         public string DonViTinh { get; set; } = "Cái";
         public bool TrangThai { get; set; } = true;
+        public List<int> DanhSachMaMau  { get; set; } = new();
+        public List<int> DanhSachMaSize { get; set; } = new();
     }
 
     // ---- LoaiSanPham ----

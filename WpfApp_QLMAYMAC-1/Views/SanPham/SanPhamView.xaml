@@ -149,22 +149,46 @@
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
-                    <DataGridTemplateColumn Header="Thao Tac" Width="210" x:Name="ColThaoTac">
+                    <!-- Cot Chi tiet: tat ca vai tro xem duoc -->
+                    <DataGridTemplateColumn Header="Chi Tiet" Width="90">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4">
                                     <Button Content="Chi tiet" Tag="{Binding}" Click="BtnChiTiet_Click"
                                             Background="#F0FDF4" Foreground="#059669"
-                                            BorderThickness="0" Padding="8,3" Margin="0,0,4,0"
+                                            BorderThickness="0" Padding="8,3"
                                             Cursor="Hand" FontSize="11"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <!-- Cot quan ly: chi Admin thay -->
+                    <DataGridTemplateColumn Header="Quan Ly" Width="140" x:Name="ColThaoTac">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4">
                                     <Button Content="Sua" Tag="{Binding}" Click="BtnSua_Click"
                                             Background="#EFF6FF" Foreground="#2563EB"
                                             BorderThickness="0" Padding="8,3" Margin="0,0,4,0"
-                                            Cursor="Hand" FontSize="11" x:Name="BtnSuaRow"/>
-                                    <Button Content="Ngung KD" Tag="{Binding}" Click="BtnNgungKD_Click"
-                                            Background="#FFF7ED" Foreground="#D97706"
+                                            Cursor="Hand" FontSize="11"/>
+                                    <Button Tag="{Binding}" Click="BtnNgungKD_Click"
                                             BorderThickness="0" Padding="8,3"
-                                            Cursor="Hand" FontSize="11" x:Name="BtnNgungKDRow"/>
+                                            Cursor="Hand" FontSize="11">
+                                        <Button.Style>
+                                            <Style TargetType="Button">
+                                                <Setter Property="Content"    Value="Ngừng KD"/>
+                                                <Setter Property="Background" Value="#FFF7ED"/>
+                                                <Setter Property="Foreground" Value="#D97706"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding TrangThai}" Value="Ngừng kinh doanh">
+                                                        <Setter Property="Content"    Value="Tiếp tục KD"/>
+                                                        <Setter Property="Background" Value="#F0FDF4"/>
+                                                        <Setter Property="Foreground" Value="#059669"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                    </Button>
                                 </StackPanel>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>

@@ -38,7 +38,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
             if (maChucVu.HasValue)
                 query = query.Where(nv => nv.MaChucVu == maChucVu);
 
-            var result = await query.OrderBy(nv => nv.HoTen).Select(nv => new
+            var result = await query.OrderBy(nv => nv.MaNhanVien).Select(nv => new
             {
                 nv.MaNhanVien,
                 nv.HoTen,
@@ -80,6 +80,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
                     MaChucVu    = nv.MaChucVu,
                     ChucVu      = nv.ChucVu != null ? nv.ChucVu.TenChucVu : "(Chưa phân công)",
                     TrangThaiNV = nv.TrangThai ? "Đang làm việc" : "Đã nghỉ",
+                    TrangThai   = nv.TrangThai,
                     TaiKhoan    = nv.TaiKhoan == null ? null : (object)new
                     {
                         nv.TaiKhoan.MaTaiKhoan,
@@ -166,17 +167,26 @@ namespace WebApp_QLMAYMAC_1.Controllers
 
         // PUT api/nhanvien/{id}/thongtin — cập nhật thông tin nhân viên (Admin)
         [HttpPut("{id}/thongtin")]
-        public async Task<IActionResult> CapNhatThongTin(int id, [FromBody] CapNhatThongTinRequest req)
+        public async Task<IActionResult> CapNhatThongTin(int id, [FromBody] CapNhatThongTinAdminRequest req)
         {
             var nv = await _db.NhanViens.FindAsync(id);
             if (nv == null)
                 return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Nhân viên không tồn tại." });
 
-            if (req.Email != null && await _db.NhanViens.AnyAsync(x => x.Email == req.Email && x.MaNhanVien != id))
+            if (!string.IsNullOrWhiteSpace(req.Email) && await _db.NhanViens.AnyAsync(x => x.Email == req.Email && x.MaNhanVien != id))
                 return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Email đã được sử dụng." });
 
-            if (req.SoDienThoai != null) nv.SoDienThoai = req.SoDienThoai;
-            if (req.Email       != null) nv.Email        = req.Email;
+            if (!string.IsNullOrWhiteSpace(req.HoTen))    nv.HoTen       = req.HoTen.Trim();
+            nv.GioiTinh    = string.IsNullOrWhiteSpace(req.GioiTinh)    ? nv.GioiTinh    : req.GioiTinh.Trim();
+            nv.NgaySinh    = req.NgaySinh    ?? nv.NgaySinh;
+            nv.DiaChi      = string.IsNullOrWhiteSpace(req.DiaChi)      ? nv.DiaChi      : req.DiaChi.Trim();
+            nv.SoDienThoai = string.IsNullOrWhiteSpace(req.SoDienThoai) ? nv.SoDienThoai : req.SoDienThoai.Trim();
+            nv.Email       = string.IsNullOrWhiteSpace(req.Email)       ? nv.Email       : req.Email.Trim();
+            nv.MaBoPhan    = req.MaBoPhan ?? nv.MaBoPhan;
+            nv.MaChucVu    = req.MaChucVu ?? nv.MaChucVu;
+            nv.TrangThai   = req.TrangThai;
+            nv.NgayCapNhat = DateTime.Now;
+
             await _db.SaveChangesAsync();
 
             return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Cập nhật thành công." });

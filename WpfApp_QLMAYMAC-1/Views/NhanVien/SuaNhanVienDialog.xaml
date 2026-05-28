@@ -1,15 +1,16 @@
 <Window x:Class="WpfApp_QLMAYMAC_1.Views.NhanVien.SuaNhanVienDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Cap Nhat Thong Tin Nhan Vien"
-        Width="460" SizeToContent="Height"
+        Title="Cập Nhật Thông Tin Nhân Viên"
+        Width="500" SizeToContent="Height"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
         Background="#F0F4F8">
 
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
     <StackPanel Margin="28,24">
 
-        <TextBlock Text="Cập Nhật Thông Tin" FontSize="18" FontWeight="Bold"
+        <TextBlock Text="Cập Nhật Thông Tin Nhân Viên" FontSize="18" FontWeight="Bold"
                    Foreground="#1E3A5F" Margin="0,0,0,20"/>
 
         <Border Background="White" CornerRadius="10" Padding="24">
@@ -18,13 +19,53 @@
             </Border.Effect>
             <StackPanel>
 
-                <TextBlock x:Name="TxtTenNhanVien" FontSize="15" FontWeight="Bold"
-                           Foreground="#1E3A5F" Margin="0,0,0,16"/>
+                <!-- Họ tên -->
+                <TextBlock Text="Họ và tên *" FontSize="12" FontWeight="SemiBold"
+                           Foreground="#374151" Margin="0,0,0,6"/>
+                <Border BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="7"
+                        Background="#F8FAFC" Margin="0,0,0,14">
+                    <TextBox x:Name="TxtHoTen" BorderThickness="0" Background="Transparent"
+                             FontSize="13" Padding="10,9"/>
+                </Border>
 
-                <TextBlock Text="Ghi chú: Chỉ có thể cập nhật số điện thoại và email."
-                           FontSize="11" Foreground="#64748B" Margin="0,0,0,16"
-                           TextWrapping="Wrap"/>
+                <!-- Giới tính + Ngày sinh (cùng hàng) -->
+                <Grid Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Giới tính" FontSize="12" FontWeight="SemiBold"
+                                   Foreground="#374151" Margin="0,0,0,6"/>
+                        <Border BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="7" Background="#F8FAFC">
+                            <ComboBox x:Name="CboGioiTinh" BorderThickness="0" Background="Transparent"
+                                      FontSize="13" Padding="8,8">
+                                <ComboBoxItem Content="Nam"/>
+                                <ComboBoxItem Content="Nữ"/>
+                            </ComboBox>
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Ngày sinh" FontSize="12" FontWeight="SemiBold"
+                                   Foreground="#374151" Margin="0,0,0,6"/>
+                        <Border BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="7" Background="#F8FAFC">
+                            <DatePicker x:Name="DpkNgaySinh" BorderThickness="0" Background="Transparent"
+                                        FontSize="13" Padding="4,6"/>
+                        </Border>
+                    </StackPanel>
+                </Grid>
 
+                <!-- Địa chỉ -->
+                <TextBlock Text="Địa chỉ" FontSize="12" FontWeight="SemiBold"
+                           Foreground="#374151" Margin="0,0,0,6"/>
+                <Border BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="7"
+                        Background="#F8FAFC" Margin="0,0,0,14">
+                    <TextBox x:Name="TxtDiaChi" BorderThickness="0" Background="Transparent"
+                             FontSize="13" Padding="10,9" TextWrapping="Wrap" AcceptsReturn="False"/>
+                </Border>
+
+                <!-- Số điện thoại -->
                 <TextBlock Text="Số điện thoại" FontSize="12" FontWeight="SemiBold"
                            Foreground="#374151" Margin="0,0,0,6"/>
                 <Border BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="7"
@@ -33,16 +74,56 @@
                              FontSize="13" Padding="10,9"/>
                 </Border>
 
+                <!-- Email -->
                 <TextBlock Text="Email" FontSize="12" FontWeight="SemiBold"
                            Foreground="#374151" Margin="0,0,0,6"/>
                 <Border BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="7"
-                        Background="#F8FAFC" Margin="0,0,0,6">
+                        Background="#F8FAFC" Margin="0,0,0,14">
                     <TextBox x:Name="TxtEmail" BorderThickness="0" Background="Transparent"
                              FontSize="13" Padding="10,9"/>
                 </Border>
 
-                <!-- Thông báo -->
-                <Border x:Name="PanelLoi" CornerRadius="6" Padding="10,8" Margin="0,12,0,0"
+                <!-- Bộ phận + Chức vụ (cùng hàng) -->
+                <Grid Margin="0,0,0,14">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Bộ phận" FontSize="12" FontWeight="SemiBold"
+                                   Foreground="#374151" Margin="0,0,0,6"/>
+                        <Border BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="7" Background="#F8FAFC">
+                            <ComboBox x:Name="CboBoPhan" BorderThickness="0" Background="Transparent"
+                                      FontSize="13" Padding="8,8"
+                                      DisplayMemberPath="TenBoPhan" SelectedValuePath="MaBoPhan"/>
+                        </Border>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Chức vụ" FontSize="12" FontWeight="SemiBold"
+                                   Foreground="#374151" Margin="0,0,0,6"/>
+                        <Border BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="7" Background="#F8FAFC">
+                            <ComboBox x:Name="CboChucVu" BorderThickness="0" Background="Transparent"
+                                      FontSize="13" Padding="8,8"
+                                      DisplayMemberPath="TenChucVu" SelectedValuePath="MaChucVu"/>
+                        </Border>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Trạng thái -->
+                <TextBlock Text="Trạng thái nhân viên" FontSize="12" FontWeight="SemiBold"
+                           Foreground="#374151" Margin="0,0,0,8"/>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                    <RadioButton x:Name="RbDangLamViec" Content="Đang làm việc"
+                                 GroupName="TrangThai" IsChecked="True"
+                                 FontSize="13" Margin="0,0,20,0" VerticalAlignment="Center"/>
+                    <RadioButton x:Name="RbDaNghi" Content="Đã nghỉ"
+                                 GroupName="TrangThai"
+                                 FontSize="13" VerticalAlignment="Center"/>
+                </StackPanel>
+
+                <!-- Thông báo lỗi -->
+                <Border x:Name="PanelLoi" CornerRadius="6" Padding="10,8" Margin="0,4,0,0"
                         Background="#FEF2F2" Visibility="Collapsed">
                     <TextBlock x:Name="TxtLoi" FontSize="12" Foreground="#DC2626" TextWrapping="Wrap"/>
                 </Border>
@@ -86,4 +167,5 @@
         </StackPanel>
 
     </StackPanel>
+    </ScrollViewer>
 </Window>

@@ -130,7 +130,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
             return result == null ? NotFound() : Ok(result);
         }
 
-        // PUT api/auth/capnhatthongtin  (cập nhật SĐT / Email của chính mình)
+        // PUT api/auth/capnhatthongtin  (cập nhật thông tin cá nhân của chính mình)
         [HttpPut("capnhatthongtin")]
         [Authorize]
         public async Task<IActionResult> CapNhatThongTin([FromBody] CapNhatThongTinRequest req)
@@ -141,8 +141,11 @@ namespace WebApp_QLMAYMAC_1.Controllers
             if (nhanVien == null)
                 return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy nhân viên." });
 
-            nhanVien.SoDienThoai = string.IsNullOrWhiteSpace(req.SoDienThoai) ? null : req.SoDienThoai.Trim();
-            nhanVien.Email       = string.IsNullOrWhiteSpace(req.Email)       ? null : req.Email.Trim();
+            nhanVien.GioiTinh    = string.IsNullOrWhiteSpace(req.GioiTinh)    ? nhanVien.GioiTinh    : req.GioiTinh.Trim();
+            nhanVien.NgaySinh    = req.NgaySinh    ?? nhanVien.NgaySinh;
+            nhanVien.DiaChi      = string.IsNullOrWhiteSpace(req.DiaChi)      ? nhanVien.DiaChi      : req.DiaChi.Trim();
+            nhanVien.SoDienThoai = string.IsNullOrWhiteSpace(req.SoDienThoai) ? nhanVien.SoDienThoai : req.SoDienThoai.Trim();
+            nhanVien.Email       = string.IsNullOrWhiteSpace(req.Email)       ? nhanVien.Email       : req.Email.Trim();
             await _db.SaveChangesAsync();
 
             return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Cập nhật thông tin thành công." });

@@ -34,8 +34,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 query = query.Where(sp => sp.MaLoai == maLoai);
 
             var result = await query
-                .OrderBy(sp => sp.LoaiSanPham!.TenLoai)
-                .ThenBy(sp => sp.TenSanPham)
+                .OrderBy(sp => sp.MaSanPham)
                 .Select(sp => new
                 {
                     sp.MaSanPham,
@@ -136,17 +135,33 @@ namespace WebApp_QLMAYMAC_1.Controllers
         [Authorize(Roles = "Admin")]
         public async Task<IActionResult> CapNhat(int id, [FromBody] CapNhatSanPhamRequest req)
         {
-            var sp = await _db.SanPhams.FindAsync(id);
+            var sp = await _db.SanPhams
+                .Include(x => x.SanPham_MauSacs)
+                .Include(x => x.SanPham_KichThuocs)
+                .FirstOrDefaultAsync(x => x.MaSanPham == id);
             if (sp == null)
                 return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy sản phẩm." });
 
-            sp.TenSanPham = req.TenSanPham;
-            sp.MaLoai     = req.MaLoai;
-            sp.MoTa       = req.MoTa;
-            sp.DonViTinh  = req.DonViTinh;
-            sp.TrangThai  = req.TrangThai;
-            await _db.SaveChangesAsync();
+            sp.TenSanPham  = req.TenSanPham;
+            sp.MaLoai      = req.MaLoai;
+            sp.MoTa        = req.MoTa;
+            sp.DonViTinh   = req.DonViTinh;
+            sp.TrangThai   = req.TrangThai;
+            sp.NgayCapNhat = DateTime.Now;
 
+            // Cập nhật màu sắc: xóa cũ, thêm mới
+            _db.SanPham_MauSacs.RemoveRange(sp.SanPham_MauSacs);
+            if (req.DanhSachMaMau.Any())
+                _db.SanPham_MauSacs.AddRange(
+                    req.DanhSachMaMau.Select(maMau => new SanPham_MauSac { MaSanPham = id, MaMau = maMau }));
+
+            // Cập nhật kích thước: xóa cũ, thêm mới
+            _db.SanPham_KichThuocs.RemoveRange(sp.SanPham_KichThuocs);
+            if (req.DanhSachMaSize.Any())
+                _db.SanPham_KichThuocs.AddRange(
+                    req.DanhSachMaSize.Select(maSize => new SanPham_KichThuoc { MaSanPham = id, MaSize = maSize }));
+
+            await _db.SaveChangesAsync();
             return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Cập nhật sản phẩm thành công." });
         }
 

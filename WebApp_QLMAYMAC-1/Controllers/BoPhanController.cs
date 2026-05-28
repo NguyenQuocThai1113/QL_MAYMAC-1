@@ -17,7 +17,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
         public async Task<IActionResult> DanhSach()
         {
             var result = await _db.BoPhan
-                .OrderBy(b => b.TenBoPhan)
+                .OrderBy(b => b.MaBoPhan)
                 .Select(b => new { b.MaBoPhan, b.TenBoPhan, b.MoTa })
                 .ToListAsync();
             return Ok(result);

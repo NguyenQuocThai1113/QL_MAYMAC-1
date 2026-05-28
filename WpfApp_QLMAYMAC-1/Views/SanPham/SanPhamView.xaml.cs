@@ -29,7 +29,10 @@ namespace WpfApp_QLMAYMAC_1.Views
             InitializeComponent();
 
             _laAdmin = (PhienLamViec.VaiTro?.Trim() ?? "") == "Admin";
-            BtnThem.Visibility = _laAdmin ? Visibility.Visible : Visibility.Collapsed;
+
+            // Ẩn nút Thêm và cột Quản Lý với người không phải Admin
+            BtnThem.Visibility    = _laAdmin ? Visibility.Visible   : Visibility.Collapsed;
+            ColThaoTac.Visibility = _laAdmin ? Visibility.Visible   : Visibility.Collapsed;
 
             Loaded += async (_, _) =>
             {
@@ -76,8 +79,8 @@ namespace WpfApp_QLMAYMAC_1.Views
                 _http.DefaultRequestHeaders.Authorization =
                     new AuthenticationHeaderValue("Bearer", PhienLamViec.Token);
 
-                string url         = "api/sanpham";
-                var    queryParts  = new List<string>();
+                string url        = "api/sanpham";
+                var    queryParts = new List<string>();
                 if (!string.IsNullOrWhiteSpace(tuKhoa))
                     queryParts.Add($"tuKhoa={Uri.EscapeDataString(tuKhoa)}");
                 if (CboLoai.SelectedValue is int maLoai && maLoai > 0)
@@ -89,9 +92,7 @@ namespace WpfApp_QLMAYMAC_1.Views
 
                 DgSanPham.ItemsSource = danhSach ?? new List<SanPhamItem>();
                 TxtTrangThai.Text     = $"Tổng: {danhSach?.Count ?? 0} sản phẩm";
-
-                // Ẩn nút Sửa / Ngừng KD với người không phải Admin
-                ColThaoTac.Visibility = Visibility.Visible;
+                // ColThaoTac đã được set đúng trong constructor, không ghi đè ở đây
             }
             catch (HttpRequestException ex)
             {
@@ -139,10 +140,7 @@ namespace WpfApp_QLMAYMAC_1.Views
         {
             if ((sender as Button)?.Tag is not SanPhamItem sp) return;
 
-            bool dangKinhDoanh = sp.TrangThai == "Đang kinh doanh";
-            var dialog = new SuaSanPhamDialog(_http, sp.MaSanPham,
-                                              sp.TenSanPham, sp.MaLoai,
-                                              sp.DonViTinh, sp.MoTa, dangKinhDoanh)
+            var dialog = new SuaSanPhamDialog(_http, sp.MaSanPham)
             {
                 Owner = Window.GetWindow(this)
             };

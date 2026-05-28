@@ -47,32 +47,27 @@ namespace WpfApp_QLMAYMAC_1.Views.SanPham
 
                 Title = $"Chi tiết - {LblTenSP.Text}";
 
-                // Màu sắc — hiển thị dưới dạng badge
+                // Màu sắc — chỉ hiển thị tên màu dạng badge đồng nhất
                 PanelMauSac.Children.Clear();
                 if (json.TryGetProperty("danhSachMau", out var dsMau))
                 {
                     foreach (var mau in dsMau.EnumerateArray())
                     {
                         string tenMau = GetStr(mau, "tenMau") ?? "";
-                        string? maHex = GetStr(mau, "maHex");
-
                         var badge = new Border
                         {
-                            CornerRadius = new CornerRadius(5),
-                            Padding      = new Thickness(10, 4, 10, 4),
-                            Margin       = new Thickness(0, 0, 6, 6),
-                            Background   = maHex != null
-                                ? (Brush)new SolidColorBrush(
-                                    (Color)ColorConverter.ConvertFromString(maHex))
-                                : new SolidColorBrush(Color.FromRgb(226, 232, 240))
+                            CornerRadius    = new CornerRadius(5),
+                            Padding         = new Thickness(10, 4, 10, 4),
+                            Margin          = new Thickness(0, 0, 6, 6),
+                            Background      = new SolidColorBrush(Color.FromRgb(239, 246, 255)),
+                            BorderBrush     = new SolidColorBrush(Color.FromRgb(147, 197, 253)),
+                            BorderThickness = new Thickness(1)
                         };
                         badge.Child = new TextBlock
                         {
                             Text       = tenMau,
                             FontSize   = 12,
-                            Foreground = maHex != null
-                                ? Brushes.White
-                                : new SolidColorBrush(Color.FromRgb(55, 65, 81))
+                            Foreground = new SolidColorBrush(Color.FromRgb(37, 99, 235))
                         };
                         PanelMauSac.Children.Add(badge);
                     }
