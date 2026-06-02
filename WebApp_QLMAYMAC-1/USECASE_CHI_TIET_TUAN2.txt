@@ -11,43 +11,112 @@ Actor: Tất cả người dùng
 ==========================================================
 
 Usecase chi tiết quản lí Sản phẩm
-Actor: Admin
+Actor: Admin  [có quyền override tất cả nghiệp vụ bên dưới]
 -Quản lí Sản phẩm
 	+ Quản lí Loại sản phẩm
 		. <<extend>> Thêm loại sản phẩm
 		. <<include>> Xem ds loại sản phẩm
 		. <<extend>> Sửa loại sản phẩm
-		. <<extend>> Xoá loại sản phẩm
+		. <<extend>> Ngưng kinh doanh (soft delete - KHÔNG xóa cứng)
 	+ Quản lí Sản phẩm
 		. <<extend>> Thêm sản phẩm
 		. <<include>> Xem ds sản phẩm
 		. <<extend>> Sửa sản phẩm
-		. <<extend>> Xoá sản phẩm
+		. <<extend>> Xoá sản phẩm (soft delete → "Ngưng kinh doanh")
 		. <<extend>> Tìm kiếm sản phẩm
 	+ Quản lí Màu sắc
 		. <<extend>> Thêm màu sắc
 		. <<include>> Xem ds màu sắc
 		. <<extend>> Sửa màu sắc
 		. <<extend>> Xoá màu sắc
-		. <<extend>> Gán màu sắc cho sản phẩm
+		  [Điều kiện: màu chưa được dùng trong bất kỳ lô SanPhamChiTiet nào]
+		. <<extend>> Tìm màu sắc
 	+ Quản lí Kích thước (Size)
 		. <<extend>> Thêm size
 		. <<include>> Xem ds size
 		. <<extend>> Sửa size
 		. <<extend>> Xoá size
-		. <<extend>> Gán size cho sản phẩm
+		  [Điều kiện: size chưa được dùng trong bất kỳ lô SanPhamChiTiet nào]
+		. <<extend>> Tìm size
+	+ Quản lí Sản Phẩm Chi Tiết (Lô sản xuất)  [Admin override]
+		. <<include>> Xem ds lô sản xuất
+		. <<extend>> Xem chi tiết lô sản xuất
+		  [Hiển thị: NguoiSanXuat, NguoiKiemDinh, NguoiSuaLoi (nếu có)]
+		. <<extend>> Tạo lô sản xuất mới  [override QL SX]
+		. <<extend>> Nhập kết quả kiểm định  [override QL KĐ]
+		. <<extend>> Lập Phiếu Nhập Kho "Nhập sản xuất"  [override QL SX]
+		. <<extend>> Lập Phiếu Xuất Kho "Xuất sửa lỗi"  [override QL SX]
+		. <<extend>> Lập Phiếu Nhập Kho "Nhập sau sửa lỗi"  [override QL SX]
+		. <<extend>> Tìm kiếm lô sản xuất
+	+ Quản lí Kho  [Admin override]
+		. <<include>> Xem tồn kho (SoLuongTon theo SP + Màu + Size)
+		. <<include>> Xem ds phiếu nhập/xuất kho
+		. <<extend>> Tìm kiếm / lọc phiếu (theo loại, ngày, sản phẩm)
+
 Actor: Quản lí Sản xuất
 -Quản lí Sản phẩm
 	+ <<include>> Xem ds sản phẩm
 	+ <<extend>> Tìm kiếm sản phẩm
+-Quản lí Sản Phẩm Chi Tiết (Lô sản xuất)
+	+ <<include>> Xem ds lô sản xuất
+	+ <<extend>> Xem chi tiết lô sản xuất
+	  [Hiển thị: NguoiSanXuat, NguoiKiemDinh (sau QC), NguoiSuaLoi (nếu có)]
+	+ <<extend>> Tạo lô sản xuất mới
+		- Nhập: SanPhamId, MauSacId, KichThuocId, NgaySanXuat, SoLuongSanXuat
+		- NguoiSanXuatId = tài khoản đang đăng nhập (tự động, không nhập tay)
+		- TrangThaiKiemDinh = "Chờ kiểm định"
+		- SoLuongDat = NULL, SoLuongKhongDat = NULL
+	+ <<extend>> Lập Phiếu Nhập Kho "Nhập sản xuất"
+		- Điều kiện: lô chưa có phiếu "Nhập sản xuất"
+		- SoLuong = SoLuongSanXuat
+		- NguoiLapId = tài khoản đang đăng nhập (tự động)
+		- Bảng Kho: SoLuongTon += SoLuong
+	+ <<extend>> Lập Phiếu Xuất Kho "Xuất sửa lỗi"
+		- Điều kiện: TrangThaiKiemDinh = "Đã kiểm định" + SoLuongKhongDat > 0
+		- SoLuong <= (SoLuongKhongDat - tổng đã xuất trước đó)
+		- NguoiLapId = tài khoản đang đăng nhập (tự động)
+		- NguoiSuaLoiId gán vào SanPhamChiTiet (tự động, lần đầu tiên)
+		- Bảng Kho: SoLuongTon -= SoLuong
+	+ <<extend>> Lập Phiếu Nhập Kho "Nhập sau sửa lỗi"
+		- Điều kiện: đã có phiếu "Xuất sửa lỗi" cho lô này
+		- SoLuong <= (tổng đã xuất sửa - tổng đã nhập sau sửa)
+		- NguoiLapId = tài khoản đang đăng nhập (tự động)
+		- Bảng Kho: SoLuongTon += SoLuong
+	+ <<extend>> Tìm kiếm lô sản xuất
+-Quản lí Kho (chỉ xem phiếu do mình lập)
+	+ <<include>> Xem ds phiếu nhập/xuất kho của bản thân
+	+ <<extend>> Tìm kiếm / lọc phiếu
+
 Actor: Quản lí Kiểm định Chất lượng
 -Quản lí Sản phẩm
 	+ <<include>> Xem ds sản phẩm
 	+ <<extend>> Tìm kiếm sản phẩm
+-Quản lí Sản Phẩm Chi Tiết (Lô sản xuất)
+	+ <<include>> Xem ds lô sản xuất
+	+ <<extend>> Xem chi tiết lô sản xuất
+	  [Bắt buộc xem trước khi nhập kết quả]
+	+ <<extend>> Nhập kết quả kiểm định
+		- Điều kiện: TrangThaiKiemDinh = "Chờ kiểm định"
+		- Nhập: SoLuongDat, SoLuongKhongDat
+		  (NULL = chưa QC; 0 = đã QC không có đạt/lỗi)
+		- NguoiKiemDinhId = tài khoản đang đăng nhập (tự động, không nhập tay)
+		- Hệ thống tự tính TiLeDat
+		- Sau khi lưu: TrangThaiKiemDinh → "Đã kiểm định"
+		- Không được nhập lại khi đã "Đã kiểm định"
+	+ <<extend>> Tìm kiếm lô sản xuất
+
 Actor: Quản lí Kho
 -Quản lí Sản phẩm
 	+ <<include>> Xem ds sản phẩm
 	+ <<extend>> Tìm kiếm sản phẩm
+-Quản lí Sản Phẩm Chi Tiết (Lô sản xuất)
+	+ <<include>> Xem ds lô sản xuất
+	+ <<extend>> Xem chi tiết lô sản xuất
+	+ <<extend>> Tìm kiếm lô sản xuất
+-Quản lí Kho
+	+ <<include>> Xem tồn kho (SoLuongTon theo Sản phẩm + Màu + Size)
+	+ <<include>> Xem ds phiếu nhập/xuất kho (toàn bộ lịch sử)
+	+ <<extend>> Tìm kiếm / lọc phiếu (theo LoaiPhieu, ngày, sản phẩm, người lập)
 
 ==========================================================
 
@@ -63,3 +132,69 @@ Actor: Admin
 	+ <<extend>> Khoá tài khoản nhân viên
 	+ <<extend>> Mở khoá tài khoản nhân viên
 	+ <<extend>> Đặt lại mật khẩu (Reset Password)
+
+==========================================================
+
+Ghi chú quan hệ giữa các Entity (bảng):
+
+[Loại Sản Phẩm] (1) ---< (*) [Sản Phẩm]
+    Không xóa cứng, chỉ ngưng kinh doanh (soft delete).
+
+[Sản Phẩm] (1) ---< (*) [Sản Phẩm Chi Tiết]
+    Một sản phẩm có nhiều lô sản xuất (theo màu + size).
+
+[Màu Sắc] (1) ---< (*) [Sản Phẩm Chi Tiết]
+    Không xóa được nếu đang được tham chiếu bởi lô sản xuất.
+
+[Kích Thước] (1) ---< (*) [Sản Phẩm Chi Tiết]
+    Không xóa được nếu đang được tham chiếu bởi lô sản xuất.
+
+[NhanVien] (1) ---< (*) [Sản Phẩm Chi Tiết]  (3 FK nhân sự)
+    NguoiSanXuatId  : bắt buộc, gán tự động khi tạo lô
+    NguoiKiemDinhId : nullable, gán tự động khi nhập kết quả QC
+    NguoiSuaLoiId   : nullable, gán tự động khi lập phiếu xuất sửa lỗi đầu tiên
+
+[Sản Phẩm Chi Tiết] (1) ---< (*) [Phiếu Nhập/Xuất Kho]
+    Một lô có thể có nhiều phiếu: 1 "Nhập SX" + n "Xuất sửa" + n "Nhập sau sửa"
+
+[NhanVien] (1) ---< (*) [Phiếu Nhập/Xuất Kho]
+    NguoiLapId: gán tự động từ tài khoản đăng nhập — KHÔNG nhập tay.
+
+[Sản Phẩm Chi Tiết] → cập nhật → [Kho]
+    Kho (SoLuongTon) được cập nhật mỗi khi lập phiếu nhập/xuất.
+    SoLuongTon = Tổng(Nhập) - Tổng(Xuất) theo (SP + Màu + Size).
+    SoLuongTon KHÔNG được âm.
+
+Thiết kế bảng [Sản Phẩm Chi Tiết]:
+    - SanPhamId, MauSacId, KichThuocId  : định danh lô
+    - NgaySanXuat                        : ngày sản xuất
+    - SoLuongSanXuat                     : số lượng may ra ban đầu
+    - SoLuongDat        : NULL = chưa QC | 0 = đã QC, không có đạt
+    - SoLuongKhongDat   : NULL = chưa QC | 0 = đã QC, không có lỗi
+    - TiLeDat           : (SoLuongDat / SoLuongSanXuat) * 100 [tự động]
+                          Trả về NULL nếu SoLuongDat còn NULL
+    - TrangThaiKiemDinh : "Chờ kiểm định" / "Đã kiểm định"
+    - NguoiSanXuatId    : FK → NhanVien [bắt buộc, tự động]
+    - NguoiKiemDinhId   : FK → NhanVien [nullable, tự động khi QC]
+    - NguoiSuaLoiId     : FK → NhanVien [nullable, tự động khi xuất sửa]
+
+Thiết kế bảng [Phiếu Nhập/Xuất Kho]:
+    - SanPhamChiTietId  : FK → lô sản xuất liên quan
+    - LoaiPhieu         : "Nhập sản xuất" / "Xuất sửa lỗi" / "Nhập sau sửa lỗi"
+    - SoLuong           : số lượng giao dịch
+    - NgayLap           : ngày lập phiếu
+    - NguoiLapId        : FK → NhanVien [tự động, không nhập tay]
+    - GhiChu            : tuỳ chọn
+
+Ràng buộc phiếu:
+    "Nhập sản xuất"    : chỉ 1 phiếu / lô
+    "Xuất sửa lỗi"     : chỉ sau "Đã kiểm định" + SoLuongKhongDat > 0
+                         Tổng xuất <= SoLuongKhongDat
+    "Nhập sau sửa lỗi" : chỉ sau khi đã có phiếu "Xuất sửa lỗi"
+                         Tổng nhập <= Tổng đã xuất sửa
+
+Ràng buộc tham chiếu màu/size trong lô:
+    MauSacId của lô phải có trong SanPham_MauSac của sản phẩm đó.
+    KichThuocId của lô phải có trong SanPham_KichThuoc của sản phẩm đó.
+    → Không được tạo lô "Áo Polo Nam - Size 28" nếu Áo Polo Nam chưa
+      được gán size 28.
