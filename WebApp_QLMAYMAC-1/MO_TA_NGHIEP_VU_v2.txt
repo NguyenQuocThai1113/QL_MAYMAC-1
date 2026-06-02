@@ -1,89 +1,88 @@
-M� T? NGHI?P V? - H? TH?NG QU?N L� MAY M?C
-Ng�y: 14/05/2026 | Phi�n b?n: 3.0 (B? sung Phi?u Nh?p/Xu?t Kho v� tr�ch nhi?m nh�n s?)
+MÔ Tả NGHIỆP VỤ - HỆ THỐNG QUẢN LÝ Cty MAY
 ===========================================================================
 
-1. Qu?n l� T�i kho?n
+1. Quản lí Tài khoản
 
-H? th?ng cho ph�p t?t c? ng??i d�ng th?c hi?n c�c thao t�c c? b?n: ??ng
-nh?p b?ng t�n ??ng nh?p v� m?t kh?u, ??ng xu?t kh?i phi�n l�m vi?c, xem
-th�ng tin c� nh�n (h? t�n, b? ph?n, ch?c v?, vai tr�, s? ?i?n tho?i, email,
-??a ch?) v� t? c?p nh?t s? ?i?n tho?i, email c?a m�nh. Ng??i d�ng c?ng c�
-th? t? ??i m?t kh?u b?ng c�ch nh?p m?t kh?u hi?n t?i v� m?t kh?u m?i. H?
-th?ng ph�n quy?n theo 4 vai tr�: Admin, Qu?n l� S?n xu?t, Qu?n l� Ki?m
-??nh Ch?t l??ng v� Qu?n l� Kho. T�i kho?n b? kho� s? kh�ng th? ??ng nh?p
-cho ??n khi ???c Admin m? kho�. M?t kh?u lu�n ???c m� ho� b?ng BCrypt
-tr??c khi l?u v�o c? s? d? li?u.
+Hệ thống cho phép tất cả người dùng thực hiện các thao tác cơ bản: đăng
+nhập bằng tên đăng nhập và mật khẩu, đăng xuất khỏi phiên làm việc, xem
+thông tin cá nhân (họ tên, bộ phận, chức vụ, vai trò, số điện thoại, email,
+địa chỉ) và tự cập nhật số điện thoại, email của mình. Người dùng cũng có
+thể tự đổi mật khẩu bằng cách nhập mật khẩu hiện tại và mật khẩu mới. Hệ
+thống phân quyền theo 4 vai trò: Admin, Quản lý Sản xuất, Quản lý Kiểm
+định Chất lượng và Quản lý Kho. Tài khoản bị khóa sẽ không thể đăng nhập
+cho đến khi được Admin mở khóa. Mật khẩu luôn được mã hóa bằng BCrypt
+trước khi lưu vào cơ sở dữ liệu.
 
-2. Qu?n l� S?n ph?m
+2. Quản lí Sản phẩm
 
-Admin c� to�n quy?n qu?n l� danh m?c s?n ph?m g?m b?n nh�m ch?c n?ng
-ch�nh. Qu?n l� lo?i s?n ph?m: th�m, xem, s?a; ch? soft delete ("Ng?ng kinh
-doanh"), kh�ng x�a c?ng. Qu?n l� s?n ph?m: th�m, xem (l?c/t�m ki?m), s?a,
-soft delete. Qu?n l� m�u s?c: th�m, xem, s?a, x�a (ch? khi ch?a d�ng trong
-l� s?n xu?t). Qu?n l� k�ch th??c (size): th�m, xem, s?a, x�a (ch? khi ch?a
-d�ng trong l� s?n xu?t). QL S?n xu?t, QL Ki?m ??nh, QL Kho ch? xem danh
-s�ch v� t�m ki?m s?n ph?m.
+Admin có toàn quyền quản lý danh mục sản phẩm gồm bốn nhóm chức năng
+chính. Quản lý loại sản phẩm: thêm, xem, sửa; chỉ soft delete ("Ngừng kinh
+doanh"), không xóa cứng. Quản lý sản phẩm: thêm, xem (lọc/tìm kiếm), sửa,
+soft delete. Quản lý màu sắc: thêm, xem, sửa, xóa (chỉ khi chưa dùng trong
+lô sản xuất). Quản lý kích thước (size): thêm, xem, sửa, xóa (chỉ khi chưa
+dùng trong lô sản xuất). QL Sản xuất, QL Kiểm định, QL Kho chỉ xem danh
+sách và tìm kiếm sản phẩm.
 
-B?ng S?n Ph?m Chi Ti?t l� b?ng tr?ng t�m, m?i d�ng ??i di?n cho m?t l�
-s?n xu?t g?n v?i (S?n ph?m + M�u + Size). Ngo�i c�c tr??ng d? li?u c?,
-phi�n b?n 3.0 b? sung 3 tr??ng tr�ch nhi?m nh�n s?:
-    - NguoiSanXuatId    : FK ? NhanVien � QL SX t?o l� (b?t bu?c, t? ??ng
-                          t? t�i kho?n ??ng nh?p khi t?o l�).
-    - NguoiKiemDinhId   : FK ? NhanVien � QL K? th?c hi?n QC (NULL tr??c QC;
-                          g�n t? ??ng khi QL K? l?u k?t qu?).
-    - NguoiSuaLoiId     : FK ? NhanVien � QL SX ph? tr�ch xu?t s?a l?i (NULL
-                          n?u kh�ng c� h�ng l?i; g�n t? ??ng khi l?p phi?u
-                          "Xu?t s?a l?i" ??u ti�n cho l�).
-    - SoLuongDat/KhongDat: NULL = ch?a QC; 0 = ?� QC, kh�ng c� ??t/l?i.
-    - TiLeDat: (SoLuongDat / SoLuongSanXuat) * 100; NULL n?u ch?a QC.
-    - TrangThaiKiemDinh : "Ch? ki?m ??nh" / "?� ki?m ??nh".
+Bảng Sản Phẩm Chi Tiết là bảng trung tâm, mỗi dòng đại diện cho một lô
+sản xuất gắn với (Sản phẩm + Màu + Size). Ngoài các trường dữ liệu cũ,
+phiên bản 3.0 bổ sung 3 trường trách nhiệm nhân sự:
+    - NguoiSanXuatId    : FK -> NhanVien — QL SX tạo lô (bắt buộc, tự động
+                          từ tài khoản đăng nhập khi tạo lô).
+    - NguoiKiemDinhId   : FK -> NhanVien — QL Kỹ thực hiện QC (NULL trước QC;
+                          gán tự động khi QL Kỹ lưu kết quả).
+    - NguoiSuaLoiId     : FK -> NhanVien — QL SX phụ trách xuất sửa lỗi (NULL
+                          nếu không có hàng lỗi; gán tự động khi lập phiếu
+                          "Xuất sửa lỗi" ưu tiên cho lô).
+    - SoLuongDat/KhongDat: NULL = chưa QC; 0 = đã QC, không có đạt/lỗi.
+    - TiLeDat: (SoLuongDat / SoLuongSanXuat) * 100; NULL nếu chưa QC.
+    - TrangThaiKiemDinh : "Chưa kiểm định" / "Đã kiểm định".
 
-3. Qu?n l� Kho v� Phi?u Nh?p/Xu?t Kho
+3. Quản lí Kho và Phiếu Nhập/Xuất Kho
 
-H? th?ng qu?n l� kho th�ng qua b?ng PhieuNhapXuatKho. M?i phi?u ghi nh?n
-m?t giao d?ch kho li�n quan ??n m?t l� s?n xu?t c? th?. C� 3 lo?i phi?u:
+Hệ thống quản lý kho thông qua bảng PhieuNhapXuatKho. Mỗi phiếu ghi nhận
+một giao dịch kho liên quan đến một lô sản xuất cụ thể. Có 3 loại phiếu:
 
-    (a) "Nh?p s?n xu?t": QL S?n xu?t l?p sau khi ho�n th�nh l�, nh?p to�n
-    b? SoLuongSanXuat v�o kho. M?i l� ch? ???c l?p 1 phi?u lo?i n�y.
-    B?ng Kho: SoLuongTon += SoLuong.
+    (a) "Nhập sản xuất": QL Sản xuất lập sau khi hoàn thành lô, nhập toàn
+    bộ SoLuongSanXuat vào kho. Mỗi lô chỉ được lập 1 phiếu loại này.
+    Bảng Kho: SoLuongTon += SoLuong.
 
-    (b) "Xu?t s?a l?i": QL S?n xu?t l?p sau khi QL K? x�c nh?n "?� ki?m
-    ??nh" v� SoLuongKhongDat > 0. Xu?t h�ng l?i ra ngo�i kho ?? s?a.
-    T?ng SoLuong xu?t kh�ng v??t SoLuongKhongDat c?a l�.
-    B?ng Kho: SoLuongTon -= SoLuong. G�n NguoiSuaLoiId v�o l�.
+    (b) "Xuất sửa lỗi": QL Sản xuất lập sau khi QL Kỹ xác nhận "Đã kiểm
+    định" và SoLuongKhongDat > 0. Xuất hàng lỗi ra ngoài kho để sửa.
+    Tổng SoLuong xuất không vượt SoLuongKhongDat của lô.
+    Bảng Kho: SoLuongTon -= SoLuong. Gán NguoiSuaLoiId vào lô.
 
-    (c) "Nh?p sau s?a l?i": QL S?n xu?t l?p sau khi h�ng l?i ?� ???c s?a
-    xong, nh?p tr? l?i v�o kho. T?ng SoLuong nh?p kh�ng v??t SoLuong
-    ?� xu?t s?a c?a l� ?�. B?ng Kho: SoLuongTon += SoLuong.
+    (c) "Nhập sau sửa lỗi": QL Sản xuất lập sau khi hàng lỗi đã được sửa
+    xong, nhập trả lại vào kho. Tổng SoLuong nhập không vượt SoLuong
+    đã xuất sửa của lô đó. Bảng Kho: SoLuongTon += SoLuong.
 
-B?ng Kho l?u t?n kho hi?n t?i theo (S?n ph?m + M�u + Size). SoLuongTon
-kh�ng ???c �m. QL Kho xem t?n kho v� xem to�n b? l?ch s? phi?u. QL S?n
-xu?t ch? xem phi?u do m�nh l?p. NguoiLapId trong phi?u g�n t? ??ng t?
-t�i kho?n ??ng nh?p � kh�ng cho ph�p nh?p tay.
+Bảng Kho lưu trữ tồn kho hiện tại theo (Sản phẩm + Màu + Size). SoLuongTon
+không được âm. QL Kho xem tồn kho và xem toàn bộ lịch sử phiếu. QL Sản
+xuất chỉ xem phiếu do mình lập. NguoiLapId trong phiếu gán tự động
+từ tài khoản đăng nhập — không cho phép nhập tay.
 
-Quy tr�nh ??y ??:
-    [QL SX] T?o l� (NguoiSanXuatId t? ??ng)
-         ? [QL SX] L?p Phi?u "Nh?p s?n xu?t" ? Kho SoLuongTon t?ng
-         ? [QL K?] Nh?p k?t qu? QC (NguoiKiemDinhId t? ??ng)
-         ? N?u c� l?i:
-             [QL SX] L?p Phi?u "Xu?t s?a l?i" (NguoiSuaLoiId t? ??ng)
-                   ? Kho SoLuongTon gi?m
-             [QL SX] Sau s?a: L?p Phi?u "Nh?p sau s?a l?i"
-                   ? Kho SoLuongTon t?ng
+Quy trình xử lý:
+    [QL SX] Tạo lô (NguoiSanXuatId tự động)
+         ? [QL SX] Lập Phiếu "Nhập sản xuất" vào Kho SoLuongTon tăng
+         ? [QL Kỹ] Nhập kết quả QC (NguoiKiemDinhId tự động)
+         ? Nếu có lỗi:
+             [QL SX] Lập Phiếu "Xuất sửa lỗi" (NguoiSuaLoiId tự động)
+                   ? Kho SoLuongTon giảm
+             [QL SX] Sau sửa: Lập Phiếu "Nhập sau sửa lỗi"
+                   ? Kho SoLuongTon tăng
 
-4. Qu?n l� Nh�n vi�n
+4. Quản lí Nhân viên
 
-Ch? Admin m?i c� quy?n qu?n l� nh�n vi�n. Admin c� th? th�m nh�n vi�n m?i
-b?ng c�ch nh?p ??y ?? th�ng tin c� nh�n v� ??ng th?i t?o t�i kho?n ??ng
-nh?p trong c�ng m?t giao d?ch. Admin xem danh s�ch, xem chi ti?t, c?p nh?t
-th�ng tin c� nh�n / b? ph?n / ch?c v? / vai tr�, kho� / m? kho� t�i kho?n,
-??t l?i m?t kh?u t?m th?i, v� x�a nh�n vi�n (ch? khi ?� b? kho�).
+Chỉ Admin mới có quyền quản lý nhân viên. Admin có thể thêm nhân viên mới
+bằng cách nhập đầy đủ thông tin cá nhân và đồng thời tạo tài khoản đăng
+nhập trong cùng một giao dịch. Admin xem danh sách, xem chi tiết, cập nhật
+thông tin cá nhân / bộ phận / chức vụ / vai trò, khóa / mở khóa tài khoản,
+đặt lại mật khẩu tạm thời, và xóa nhân viên (chỉ khi đã bị khóa).
 
-5. Quan h? gi?a c�c b?ng ch�nh
+5. Quan hệ giữa các bảng chính
 
-    [Lo?i SP] (1)?(*) [SP] (1)?(*) [SPCT] (1)?(*) [PhieuNhapXuatKho]
-    [M�u S?c]  (1)?(*)         [SPCT]
-    [KichThuoc](1)?(*)         [SPCT]
-    [NhanVien] (1)?(*)         [SPCT]  (NguoiSanXuatId / KiemDinhId / SuaLoiId)
-    [NhanVien] (1)?(*)         [PhieuNhapXuatKho]  (NguoiLapId)
-    [SPCT] ? c?p nh?t ? [Kho] (SoLuongTon theo SP+M�u+Size)
+    [Loại SP] (1)?(*) [SP] (1)?(*) [SPCT] (1)?(*) [PhieuNhapXuatKho]
+    [Màu Sắc]  (1)?(*)         [SPCT]
+    [Kích Thước](1)?(*)         [SPCT]
+    [Nhân Viên] (1)?(*)         [SPCT]  (NguoiSanXuatId / KiemDinhId / SuaLoiId)
+    [Nhân Viên] (1)?(*)         [PhieuNhapXuatKho]  (NguoiLapId)
+    [SPCT] ? cập nhật ? [Kho] (SoLuongTon theo SP+Màu+Size)
