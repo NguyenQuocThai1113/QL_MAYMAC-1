@@ -1,0 +1,132 @@
+Usecase chi tiết quản lí Tài khoản
+Actor: Tất cả người dùng
+-Quản lí Tài khoản
+	+ <<include>> Đăng nhập
+	+ <<extend>> Đăng xuất
+	+ <<include>> Xem thông tin cá nhân
+	+ <<extend>> Cập nhật thông tin cá nhân
+	+ <<extend>> Đổi mật khẩu
+
+=====================================================
+
+Usecase chi tiết quản lí Nhân viên
+Actor: Admin
+-Quản lí Nhân viên
+	+ <<extend>> Thêm nhân viên mới
+	+ <<include>> Xem ds nhân viên
+	+ <<extend>> Xem chi tiết nhân viên
+	+ <<extend>> Cập nhật thông tin nhân viên
+	+ <<extend>> Xoá nhân viên
+	+ <<extend>> Tìm kiếm nhân viên
+	+ <<extend>> Mở/Khoá tài khoản nhân viên
+	+ <<extend>> Đặt lại mật khẩu (Reset Password)
+=====================================================
+Usecase chi tiết Sản phẩm
+
+
+
+1. Usecase tổng quát Sản phẩm
+Actor: Admin
+- Sản phẩm
+	+ Quản lí Loại sản phẩm
+	+ Quản lí Sản phẩm
+	+ Quản lí Màu sắc
+	+ Quản lí Kích thước
+	+ Quản lí Sản Phẩm Chi Tiết
+Actor: Quản lí Sản xuất, Quản lí kiểm định chất lượng, Quản lí Kho
+- Sản phẩm
+	+ Quản lí Sản phẩm
+	+ Quản lí Sản Phẩm Chi Tiết	
+
+
+2. Usecase chi tiết Sản phẩm - Quản lí Sản phẩm
+Actor: Admin
+- Quản lí Sản phẩm
+	+ <<extend>> Thêm sản phẩm
+	+ <<include>> Xem ds sản phẩm
+	+ <<extend>> Sửa sản phẩm
+	+ <<extend>> Ngưng kinh doanh SP
+	+ <<extend>> Tìm kiếm sản phẩm
+	+ <<extend>> Thêm hình vào sản phẩm
+	+ <<extend>> Xem chi tiết Sản phẩm
+Actor: Quản lí Sản xuất, Quản lí kiểm định chất lượng, Quản lí Kho
+- Quản lí Sản phẩm
+	+ <<include>> Xem ds sản phẩm
+	+ <<extend>> Tìm kiếm sản phẩm
+	+ <<extend>> Xem chi tiết Sản phẩm
+	
+
+3. Usecase chi tiết Sản phẩm - Quản lí Sản phẩm Chi tiết
+Actor: Admin
+-Quản lí Sản phẩm Chi tiết
+	+ <<include>> Xem ds lô sản xuất
+	+ <<extend>> Xem chi tiết lô sản xuất [Hiển thị: NguoiSanXuat, NguoiKiemDinh,NguoiSuaLoi (nếu có), lịch sử các lượt QC từ bảng LichSuKiemDinh]
+	+ <<extend>> Sửa lô	
+	+ <<extend>> Tạo lô sản xuất mới
+	+ <<extend>> Tìm kiếm lô sản xuất
+	+ <<extend>> Nhập kết quả kiểm định (tạo bản ghi LichSuKiemDinh)
+	+ <<extend>> Chốt lô (kết thúc vòng sửa → "Đã kiểm định")  
+Actor: Quản lí Sản xuất
+-Quản lí Sản phẩm Chi tiết
+	+ <<include>> Xem ds lô sản xuất
+	+ <<extend>> Xem chi tiết lô sản xuất [Hiển thị: NguoiSanXuat, NguoiKiemDinh,NguoiSuaLoi (nếu có), lịch sử các lượt QC từ bảng LichSuKiemDinh]
+	+ <<extend>> Sửa lô	
+	+ <<extend>> Tạo lô sản xuất mới
+	+ <<extend>> Tìm kiếm lô sản xuất
+Actor: Quản lí kiểm định chất lượng
+-Quản lí Sản phẩm Chi tiết
+	+ <<include>> Xem ds lô sản xuất
+	+ <<extend>> Xem chi tiết lô sản xuất [Hiển thị: NguoiSanXuat, NguoiKiemDinh,NguoiSuaLoi (nếu có), lịch sử các lượt QC từ bảng LichSuKiemDinh]
+	+ <<extend>> Tìm kiếm lô sản xuất
+	+ <<extend>> Nhập kết quả kiểm định (tạo bản ghi LichSuKiemDinh)
+	+ <<extend>> Chốt lô (kết thúc vòng sửa → "Đã kiểm định")  
+Actor: Quản lí kho
+-Quản lí Sản phẩm Chi tiết
+	+ <<include>> Xem ds lô sản xuất
+	+ <<extend>> Xem chi tiết lô sản xuất [Hiển thị: NguoiSanXuat, NguoiKiemDinh,NguoiSuaLoi (nếu có), lịch sử các lượt QC từ bảng LichSuKiemDinh]
+	+ <<extend>> Tìm kiếm lô sản xuất
+
+4. Usecase chi tiết Sản phẩm - Quản lí Loại Sản phẩm
+Actor: Admin
+- Quản lí Loại sản phẩm
+	+ <<extend>> Thêm loại sản phẩm
+	+ <<include>> Xem ds loại sản phẩm
+	+ <<extend>> Sửa loại sản phẩm
+	+ <<extend>> Ngưng kinh doanh (soft delete - KHÔNG xóa cứng)
+	+ <<extend>> Tìm loại sản phẩm
+
+5. Usecase chi tiết Sản phẩm - Quản lí Màu sắc
+Actor: Admin
+- Quản lí Màu sắc
+	+ <<extend>> Thêm màu sắc
+	+ <<include>> Xem ds màu sắc
+	+ <<extend>> Sửa màu sắc
+	+ <<extend>> Ngưng kinh doanh màu sắc
+	+ <<extend>> Tìm màu sắc
+
+6. Usecase chi tiết Sản phẩm - Quản lí Kích thước
+Actor: Admin
+- Quản lí Kích thước
+	+ <<extend>> Thêm size
+	+ <<include>> Xem ds size
+	+ <<extend>> Sửa size
+	+ <<extend>> Ngưng kinh doanh size
+	+ <<extend>> Tìm size
+=====================================================
+Usecase chi tiết Quản lí Kho
+Actor: Admin, Quản lí Kho
+-Quản lí Kho
+	+ <<include>> Xem tồn kho
+	+ <<include>> Xem ds phiếu nhập/xuất kho
+	+ <<extend>> Lập Phiếu "Nhập kho"
+	+ <<extend>> Lập Phiếu "Xuất Kho"
+	+ <<extend>> Tìm kiếm phiếu
+Actor: Quản lí Sản xuất
+-Quản lí Kho
+	+ <<include>> Xem ds phiếu nhập/xuất kho
+	+ <<extend>> Tìm kiếm phiếu
+Actor: Quản lí kiểm định chất lượng
+-Quản lí Kho
+	+ <<include>> Xem ds phiếu nhập/xuất kho
+	+ <<extend>> Lập Phiếu "Nhập kho"
+	+ <<extend>> Tìm kiếm phiếu

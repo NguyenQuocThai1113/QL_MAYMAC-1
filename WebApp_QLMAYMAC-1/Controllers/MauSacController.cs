@@ -20,7 +20,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
         {
             var result = await _db.MauSacs
                 .OrderBy(m => m.MaMau)
-                .Select(m => new { m.MaMau, m.TenMau, m.MaHex })
+                .Select(m => new { m.MaMau, m.TenMau, m.MaHex, m.TrangThai })
                 .ToListAsync();
             return Ok(result);
         }
@@ -59,30 +59,27 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 return Conflict(new ApiResponse { ThanhCong = false, ThongBao = "Tên màu ?ã t?n t?i." });
 
             if (!string.IsNullOrWhiteSpace(req.MaHex) && !System.Text.RegularExpressions.Regex.IsMatch(req.MaHex, @"^#([0-9A-Fa-f]{6})$"))
-                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Mã Hex không h?p l? (ví d?: #FF5733)." });
+                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Mã Hex không h?p l? (vd: #FF5733)." });
 
-            mau.TenMau = req.TenMau.Trim();
-            mau.MaHex  = string.IsNullOrWhiteSpace(req.MaHex) ? null : req.MaHex.Trim().ToUpper();
+            mau.TenMau    = req.TenMau.Trim();
+            mau.MaHex     = string.IsNullOrWhiteSpace(req.MaHex) ? null : req.MaHex.Trim().ToUpper();
+            mau.TrangThai = req.TrangThai;
             await _db.SaveChangesAsync();
             return Ok(new ApiResponse { ThanhCong = true, ThongBao = "C?p nh?t màu s?c thành công." });
         }
 
+        // Soft delete — ng?ng kinh doanh màu s?c (không xóa c?ng)
         [HttpDelete("{id}")]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Xoa(int id)
+        public async Task<IActionResult> NgungKinhDoanh(int id)
         {
-            var mau = await _db.MauSacs
-                .Include(m => m.SanPham_MauSacs)
-                .FirstOrDefaultAsync(m => m.MaMau == id);
+            var mau = await _db.MauSacs.FindAsync(id);
             if (mau == null)
                 return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm th?y màu s?c." });
 
-            if (mau.SanPham_MauSacs.Any())
-                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Không th? xóa màu ?ang ???c dùng b?i s?n ph?m." });
-
-            _db.MauSacs.Remove(mau);
+            mau.TrangThai = false;
             await _db.SaveChangesAsync();
-            return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Xóa màu s?c thành công." });
+            return Ok(new ApiResponse { ThanhCong = true, ThongBao = "?ã ng?ng kinh doanh màu s?c." });
         }
     }
 }

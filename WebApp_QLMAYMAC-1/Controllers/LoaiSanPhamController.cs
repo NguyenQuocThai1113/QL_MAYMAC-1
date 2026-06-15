@@ -68,19 +68,18 @@ namespace WebApp_QLMAYMAC_1.Controllers
             return Ok(new ApiResponse { ThanhCong = true, ThongBao = "C?p nh?t lo?i s?n ph?m thành công." });
         }
 
+        // Soft delete — ng?ng kinh doanh lo?i s?n ph?m (KHÔNG xóa c?ng theo Usecase)
         [HttpDelete("{id}")]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Xoa(int id)
+        public async Task<IActionResult> NgungKinhDoanh(int id)
         {
-            var loai = await _db.LoaiSanPhams.Include(l => l.SanPhams).FirstOrDefaultAsync(l => l.MaLoai == id);
-            if (loai == null) return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm th?y lo?i s?n ph?m." });
+            var loai = await _db.LoaiSanPhams.FindAsync(id);
+            if (loai == null)
+                return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm th?y lo?i s?n ph?m." });
 
-            if (loai.SanPhams.Any())
-                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Không th? xóa lo?i ?ang có s?n ph?m." });
-
-            _db.LoaiSanPhams.Remove(loai);
+            loai.TrangThai = false;
             await _db.SaveChangesAsync();
-            return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Xóa lo?i s?n ph?m thành công." });
+            return Ok(new ApiResponse { ThanhCong = true, ThongBao = "?ã ng?ng kinh doanh lo?i s?n ph?m." });
         }
     }
 }

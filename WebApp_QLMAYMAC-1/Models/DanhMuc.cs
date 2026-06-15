@@ -15,6 +15,8 @@ namespace WebApp_QLMAYMAC_1.Models
         [MaxLength(7)]
         public string? MaHex { get; set; }
 
+        public bool TrangThai { get; set; } = true;
+
         public ICollection<SanPham_MauSac> SanPham_MauSacs { get; set; } = new List<SanPham_MauSac>();
     }
 
@@ -26,6 +28,8 @@ namespace WebApp_QLMAYMAC_1.Models
 
         [Required, MaxLength(20)]
         public string TenSize { get; set; } = string.Empty;
+
+        public bool TrangThai { get; set; } = true;
 
         public ICollection<SanPham_KichThuoc> SanPham_KichThuocs { get; set; } = new List<SanPham_KichThuoc>();
     }

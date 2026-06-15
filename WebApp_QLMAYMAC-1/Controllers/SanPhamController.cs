@@ -93,6 +93,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 MaLoai     = req.MaLoai,
                 MoTa       = req.MoTa,
                 DonViTinh  = req.DonViTinh,
+                HinhAnh    = req.HinhAnh,
                 TrangThai  = true
             };
             _db.SanPhams.Add(sp);
@@ -146,6 +147,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
             sp.MaLoai      = req.MaLoai;
             sp.MoTa        = req.MoTa;
             sp.DonViTinh   = req.DonViTinh;
+            sp.HinhAnh     = req.HinhAnh;
             sp.TrangThai   = req.TrangThai;
             sp.NgayCapNhat = DateTime.Now;
 

@@ -27,22 +27,41 @@ namespace WpfApp_QLMAYMAC_1
         private void ApDungQuyenMenu()
         {
             string vaiTro = PhienLamViec.VaiTro?.Trim() ?? "";
-            bool laAdmin  = vaiTro == "Admin";
+            bool laAdmin   = vaiTro == "Admin";
+            bool laSanXuat = vaiTro == "QuanLySanXuat";
+            bool laKiemDinh = vaiTro == "QuanLyKiemDinhChatLuong";
+            bool laKho     = vaiTro == "QuanLyKho";
 
-            // Nhóm Sản Phẩm:
-            //   - BtnSanPham: tất cả vai trò đều thấy (SanPhamView tự ẩn nút quản lý với non-Admin)
-            //   - Loại / Màu / Kích thước: chỉ Admin
-            GrpSanPham.Visibility    = Visibility.Visible;
-            BtnSanPham.Visibility    = Visibility.Visible;
+            // ── Nhóm Sản Phẩm ──────────────────────────────────────────────
+            // Tất cả role đều thấy SP (SanPhamView tự ẩn nút admin với non-Admin)
+            GrpSanPham.Visibility = Visibility.Visible;
+            BtnSanPham.Visibility = Visibility.Visible;
+            // Loại/Màu/Kích thước: chỉ Admin
             SetVisible(BtnLoaiSanPham, laAdmin);
             SetVisible(BtnMauSac,      laAdmin);
             SetVisible(BtnKichThuoc,   laAdmin);
 
-            // Nhóm Nhân Sự — chỉ Admin
+            // ── Nhóm Sản Xuất & Kiểm Định ──────────────────────────────────
+            // Tất cả 4 role đều thấy Lô Sản Xuất
+            bool thayLoSanXuat = laAdmin || laSanXuat || laKiemDinh || laKho;
+            SetVisible(GrpSanXuat,   thayLoSanXuat);
+            SetVisible(BtnLoSanXuat, thayLoSanXuat);
+
+            // ── Nhóm Kho ───────────────────────────────────────────────────
+            // Phiếu NK/XK: tất cả 4 role xem được
+            bool thayPhieu = laAdmin || laSanXuat || laKiemDinh || laKho;
+            // Tồn kho: chỉ Admin và QuanLyKho
+            bool thayTonKho = laAdmin || laKho;
+            // Hiện nhóm Kho nếu thấy ít nhất một mục
+            SetVisible(GrpKho,      thayPhieu);
+            SetVisible(BtnTonKho,   thayTonKho);
+            SetVisible(BtnPhieuKho, thayPhieu);
+
+            // ── Nhóm Nhân Sự — chỉ Admin ───────────────────────────────────
             SetVisible(GrpNhanSu,   laAdmin);
             SetVisible(BtnNhanVien, laAdmin);
 
-            // Nhóm Tài Khoản — tất cả role (luôn hiển thị)
+            // ── Nhóm Tài Khoản — tất cả role (luôn hiển thị) ──────────────
         }
 
         private static void SetVisible(UIElement element, bool hienThi)
@@ -59,6 +78,9 @@ namespace WpfApp_QLMAYMAC_1
                     "LoaiSanPham"    => new LoaiSanPhamView(),
                     "MauSac"         => new MauSacView(),
                     "KichThuoc"      => new KichThuocView(),
+                    "LoSanXuat"      => new Views.SanXuatKho.LoSanXuatView(),
+                    "TonKho"         => new Views.SanXuatKho.TonKhoView(),
+                    "PhieuKho"       => new Views.SanXuatKho.PhieuKhoView(),
                     "NhanVien"       => new NhanVienView(),
                     "ThongTinCaNhan" => new ThongTinCaNhanView(),
                     "DoiMatKhau"     => new DoiMatKhauView(),

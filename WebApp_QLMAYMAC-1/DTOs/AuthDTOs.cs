@@ -48,24 +48,24 @@ namespace WebApp_QLMAYMAC_1.DTOs
 
     public class CapNhatThongTinRequest
     {
-        public string? GioiTinh    { get; set; }
-        public DateOnly? NgaySinh  { get; set; }
-        public string? DiaChi      { get; set; }
+        public string? GioiTinh { get; set; }
+        public DateOnly? NgaySinh { get; set; }
+        public string? DiaChi { get; set; }
         public string? SoDienThoai { get; set; }
-        public string? Email       { get; set; }
+        public string? Email { get; set; }
     }
 
     public class CapNhatThongTinAdminRequest
     {
-        public string   HoTen       { get; set; } = string.Empty;
-        public string?  GioiTinh    { get; set; }
-        public DateOnly? NgaySinh   { get; set; }
-        public string?  DiaChi      { get; set; }
-        public string?  SoDienThoai { get; set; }
-        public string?  Email       { get; set; }
-        public int?     MaBoPhan    { get; set; }
-        public int?     MaChucVu    { get; set; }
-        public bool     TrangThai   { get; set; } = true;
+        public string HoTen { get; set; } = string.Empty;
+        public string? GioiTinh { get; set; }
+        public DateOnly? NgaySinh { get; set; }
+        public string? DiaChi { get; set; }
+        public string? SoDienThoai { get; set; }
+        public string? Email { get; set; }
+        public int? MaBoPhan { get; set; }
+        public int? MaChucVu { get; set; }
+        public bool TrangThai { get; set; } = true;
     }
 
     public class DoiTrangThaiTaiKhoanRequest
@@ -80,6 +80,7 @@ namespace WebApp_QLMAYMAC_1.DTOs
         public int MaLoai { get; set; }
         public string? MoTa { get; set; }
         public string DonViTinh { get; set; } = "Cái";
+        public string? HinhAnh { get; set; }
         public List<int> DanhSachMaMau { get; set; } = new();
         public List<int> DanhSachMaSize { get; set; } = new();
     }
@@ -90,8 +91,9 @@ namespace WebApp_QLMAYMAC_1.DTOs
         public int MaLoai { get; set; }
         public string? MoTa { get; set; }
         public string DonViTinh { get; set; } = "Cái";
+        public string? HinhAnh { get; set; }
         public bool TrangThai { get; set; } = true;
-        public List<int> DanhSachMaMau  { get; set; } = new();
+        public List<int> DanhSachMaMau { get; set; } = new();
         public List<int> DanhSachMaSize { get; set; } = new();
     }
 
@@ -120,6 +122,7 @@ namespace WebApp_QLMAYMAC_1.DTOs
     {
         public string TenMau { get; set; } = string.Empty;
         public string? MaHex { get; set; }
+        public bool TrangThai { get; set; } = true;
     }
 
     // ---- KichThuoc ----
@@ -131,6 +134,64 @@ namespace WebApp_QLMAYMAC_1.DTOs
     public class CapNhatKichThuocRequest
     {
         public string TenSize { get; set; } = string.Empty;
+        public bool TrangThai { get; set; } = true;
+    }
+
+    // ---- SanPhamChiTiet (Lô s?n xu?t) ----
+    public class TaoLoSanXuatRequest
+    {
+        public int MaSanPham { get; set; }
+        public int MaMau { get; set; }
+        public int MaSize { get; set; }
+        public DateOnly NgaySanXuat { get; set; }
+        public int SoLuongSanXuat { get; set; }
+        public int NguoiSanXuatId { get; set; }
+        public string? GhiChu { get; set; }
+    }
+
+    public class SuaLoSanXuatRequest
+    {
+        public DateOnly NgaySanXuat { get; set; }
+        public int SoLuongSanXuat { get; set; }
+        public int? NguoiSuaLoiId { get; set; }
+        public string? GhiChu { get; set; }
+    }
+
+    public class NhapKetQuaKiemDinhRequest
+    {
+        public int MaChiTiet { get; set; }
+        public int SoLuongDat { get; set; }
+        public int SoLuongKhongDat { get; set; }
+        public int NguoiKiemDinhId { get; set; }
+        public string? GhiChu { get; set; }
+    }
+
+    // ---- Kho / Phi?u ----
+    public class LapPhieuNhapKhoRequest
+    {
+        public int MaChiTiet { get; set; }
+        public string LoaiPhieu { get; set; } = string.Empty;
+        // "Nh?p s?n xu?t" | "Nh?p sau s?a l?i"
+        public int SoLuong { get; set; }
+        public int NguoiLapId { get; set; }
+        public string? GhiChu { get; set; }
+    }
+
+    public class LapPhieuXuatKhoRequest
+    {
+        public int MaChiTiet { get; set; }
+        // LoaiPhieu luôn là "Xu?t s?a l?i" v?i xu?t kho
+        public int SoLuong { get; set; }
+        public int NguoiLapId { get; set; }
+        public string? GhiChu { get; set; }
+    }
+
+    public class TimKiemPhieuRequest
+    {
+        public string? LoaiPhieu { get; set; }
+        public DateOnly? TuNgay { get; set; }
+        public DateOnly? DenNgay { get; set; }
+        public int? MaSanPham { get; set; }
     }
 
     // ---- Chung ----

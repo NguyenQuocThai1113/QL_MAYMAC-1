@@ -20,7 +20,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
         {
             var result = await _db.KichThuocs
                 .OrderBy(k => k.MaSize)
-                .Select(k => new { k.MaSize, k.TenSize })
+                .Select(k => new { k.MaSize, k.TenSize, k.TrangThai })
                 .ToListAsync();
             return Ok(result);
         }
@@ -53,27 +53,24 @@ namespace WebApp_QLMAYMAC_1.Controllers
             if (trung)
                 return Conflict(new ApiResponse { ThanhCong = false, ThongBao = "Tên kích th??c ?ã t?n t?i." });
 
-            kt.TenSize = req.TenSize.Trim();
+            kt.TenSize    = req.TenSize.Trim();
+            kt.TrangThai  = req.TrangThai;
             await _db.SaveChangesAsync();
             return Ok(new ApiResponse { ThanhCong = true, ThongBao = "C?p nh?t kích th??c thành công." });
         }
 
+        // Soft delete — ng?ng kinh doanh kích th??c (không xóa c?ng)
         [HttpDelete("{id}")]
         [Authorize(Roles = "Admin")]
-        public async Task<IActionResult> Xoa(int id)
+        public async Task<IActionResult> NgungKinhDoanh(int id)
         {
-            var kt = await _db.KichThuocs
-                .Include(k => k.SanPham_KichThuocs)
-                .FirstOrDefaultAsync(k => k.MaSize == id);
+            var kt = await _db.KichThuocs.FindAsync(id);
             if (kt == null)
                 return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm th?y kích th??c." });
 
-            if (kt.SanPham_KichThuocs.Any())
-                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Không th? xóa kích th??c ?ang ???c dùng b?i s?n ph?m." });
-
-            _db.KichThuocs.Remove(kt);
+            kt.TrangThai = false;
             await _db.SaveChangesAsync();
-            return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Xóa kích th??c thành công." });
+            return Ok(new ApiResponse { ThanhCong = true, ThongBao = "?ã ng?ng kinh doanh kích th??c." });
         }
     }
 }

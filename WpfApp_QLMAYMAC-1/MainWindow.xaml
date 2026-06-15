@@ -126,6 +126,21 @@
                                 Style="{StaticResource MenuButtonStyle}"
                                 Tag="KichThuoc" Click="MenuButton_Click"/>
 
+                        <!-- NHÓM: LÔ SẢN XUẤT (Admin, QuanLySanXuat, QuanLyKiemDinh, QuanLyKho) -->
+                        <TextBlock x:Name="GrpSanXuat" Text="Sản Xuất &amp; Kiểm Định" Style="{StaticResource MenuGroupHeaderStyle}"/>
+                        <Button x:Name="BtnLoSanXuat" Content="🏭  Lô Sản Xuất"
+                                Style="{StaticResource MenuButtonStyle}"
+                                Tag="LoSanXuat" Click="MenuButton_Click"/>
+
+                        <!-- NHÓM: KHO (Admin, QuanLySanXuat, QuanLyKiemDinh, QuanLyKho) -->
+                        <TextBlock x:Name="GrpKho" Text="Kho" Style="{StaticResource MenuGroupHeaderStyle}"/>
+                        <Button x:Name="BtnTonKho" Content="📦  Tồn Kho"
+                                Style="{StaticResource MenuButtonStyle}"
+                                Tag="TonKho" Click="MenuButton_Click"/>
+                        <Button x:Name="BtnPhieuKho" Content="📋  Phiếu Nhập/Xuất"
+                                Style="{StaticResource MenuButtonStyle}"
+                                Tag="PhieuKho" Click="MenuButton_Click"/>
+
                         <!-- NHÓM: NHÂN SỰ (chỉ Admin) -->
                         <TextBlock x:Name="GrpNhanSu" Text="Nhân Sự" Style="{StaticResource MenuGroupHeaderStyle}"/>
                         <Button x:Name="BtnNhanVien" Content="👤  Nhân Viên"

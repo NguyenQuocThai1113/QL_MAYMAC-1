@@ -20,6 +20,9 @@ namespace WebApp_QLMAYMAC_1.Models
         [MaxLength(30)]
         public string DonViTinh { get; set; } = "Cái";
 
+        [MaxLength(500)]
+        public string? HinhAnh { get; set; }
+
         public bool TrangThai { get; set; } = true;
         public DateTime NgayTao { get; set; } = DateTime.Now;
         public DateTime NgayCapNhat { get; set; } = DateTime.Now;
