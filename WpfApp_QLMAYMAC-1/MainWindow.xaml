@@ -92,20 +92,6 @@
                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                     <StackPanel Margin="0,10,0,20">
 
-                        <!-- Thông tin người dùng -->
-                        <Border Margin="12,0,12,10" Background="#1E3A5F" CornerRadius="8" Padding="12">
-                            <StackPanel>
-                                <TextBlock x:Name="TxtSidebarHoTen" FontSize="13" FontWeight="Bold"
-                                           Foreground="White" TextWrapping="Wrap"/>
-                                <TextBlock x:Name="TxtSidebarVaiTro" FontSize="11"
-                                           Foreground="#94A3B8" Margin="0,2,0,0"/>
-                                <TextBlock x:Name="TxtSidebarBoPhan" FontSize="11"
-                                           Foreground="#94A3B8"/>
-                            </StackPanel>
-                        </Border>
-
-                        <Separator Background="#1E3A5F" Margin="12,0"/>
-
                         <!-- NHÓM: TỔNG QUAN (tất cả role) -->
                         <TextBlock Text="Tổng Quan" Style="{StaticResource MenuGroupHeaderStyle}"/>
                         <Button Content="🏠  Dashboard" Style="{StaticResource MenuButtonStyle}"

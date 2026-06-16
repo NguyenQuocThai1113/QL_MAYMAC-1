@@ -23,6 +23,9 @@ namespace WpfApp_QLMAYMAC_1.Views.SanPham
             TxtTenMau.Text = tenMau;
             TxtMaHex.Text  = maHex ?? "";
             CapNhatXemMau(maHex ?? "");
+            
+            // Mặc định trạng thái là true (đang kinh doanh)
+            ChkTrangThai.IsChecked = true;
         }
 
         private void TxtMaHex_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
@@ -56,8 +59,9 @@ namespace WpfApp_QLMAYMAC_1.Views.SanPham
 
                 var req = new
                 {
-                    TenMau = TxtTenMau.Text.Trim(),
-                    MaHex  = string.IsNullOrWhiteSpace(TxtMaHex.Text) ? null : TxtMaHex.Text.Trim().ToUpper()
+                    TenMau    = TxtTenMau.Text.Trim(),
+                    MaHex     = string.IsNullOrWhiteSpace(TxtMaHex.Text) ? null : TxtMaHex.Text.Trim().ToUpper(),
+                    TrangThai = ChkTrangThai.IsChecked ?? true
                 };
 
                 var json    = JsonSerializer.Serialize(req);

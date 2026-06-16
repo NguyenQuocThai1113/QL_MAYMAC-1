@@ -17,11 +17,7 @@ namespace WpfApp_QLMAYMAC_1
 
         private void HienThiThongTinNguoiDung()
         {
-            TxtNguoiDung.Text       = $"👤 {PhienLamViec.HoTen}  |  {PhienLamViec.VaiTro}";
-            TxtSidebarHoTen.Text    = PhienLamViec.HoTen;
-            TxtSidebarVaiTro.Text   = $"🛡️ {PhienLamViec.VaiTro}";
-            TxtSidebarBoPhan.Text   = string.IsNullOrEmpty(PhienLamViec.BoPhan)
-                                        ? "" : $"🏢 {PhienLamViec.BoPhan}";
+            TxtNguoiDung.Text = $"👤 {PhienLamViec.HoTen}  |  {PhienLamViec.VaiTro}";
         }
 
         private void ApDungQuyenMenu()

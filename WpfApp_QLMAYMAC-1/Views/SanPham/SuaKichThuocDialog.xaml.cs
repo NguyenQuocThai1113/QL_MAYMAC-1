@@ -18,6 +18,9 @@ namespace WpfApp_QLMAYMAC_1.Views.SanPham
             _http   = http;
             _maSize = maSize;
             TxtTenSize.Text = tenSize;
+            
+            // Mặc định trạng thái là true (đang kinh doanh)
+            ChkTrangThai.IsChecked = true;
         }
 
         private async void BtnLuu_Click(object sender, RoutedEventArgs e)
@@ -34,7 +37,11 @@ namespace WpfApp_QLMAYMAC_1.Views.SanPham
                 _http.DefaultRequestHeaders.Authorization =
                     new AuthenticationHeaderValue("Bearer", PhienLamViec.Token);
 
-                var req     = new { TenSize = TxtTenSize.Text.Trim() };
+                var req = new 
+                { 
+                    TenSize   = TxtTenSize.Text.Trim(),
+                    TrangThai = ChkTrangThai.IsChecked ?? true
+                };
                 var json    = JsonSerializer.Serialize(req);
                 var content = new StringContent(json, Encoding.UTF8, "application/json");
                 var resp    = await _http.PutAsync($"api/kichthuoc/{_maSize}", content);

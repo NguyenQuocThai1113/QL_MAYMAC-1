@@ -49,7 +49,12 @@
                             Background="#FFFFFF"/>
                 </Grid>
                 <TextBlock Text="De trong neu khong co ma mau." FontSize="11"
-                           Foreground="#94A3B8" Margin="0,0,0,4"/>
+                           Foreground="#94A3B8" Margin="0,0,0,16"/>
+
+                <!-- Trạng thái -->
+                <CheckBox x:Name="ChkTrangThai" Content="Đang kinh doanh"
+                          FontSize="13" Foreground="#374151"
+                          IsChecked="True" Margin="0,0,0,4"/>
 
                 <!-- Thông báo lỗi -->
                 <Border x:Name="PanelLoi" CornerRadius="6" Padding="10,8" Margin="0,12,0,0"

@@ -127,7 +127,7 @@
                                         <Style TargetType="Border">
                                             <Setter Property="Background" Value="#F0FDF4"/>
                                             <Style.Triggers>
-                                                <DataTrigger Binding="{Binding TrangThai}" Value="Ngung kinh doanh">
+                                                <DataTrigger Binding="{Binding TrangThai}" Value="Ngừng kinh doanh">
                                                     <Setter Property="Background" Value="#FEF2F2"/>
                                                 </DataTrigger>
                                             </Style.Triggers>
@@ -138,7 +138,7 @@
                                             <Style TargetType="TextBlock">
                                                 <Setter Property="Foreground" Value="#059669"/>
                                                 <Style.Triggers>
-                                                    <DataTrigger Binding="{Binding TrangThai}" Value="Ngung kinh doanh">
+                                                    <DataTrigger Binding="{Binding TrangThai}" Value="Ngừng kinh doanh">
                                                         <Setter Property="Foreground" Value="#DC2626"/>
                                                     </DataTrigger>
                                                 </Style.Triggers>
