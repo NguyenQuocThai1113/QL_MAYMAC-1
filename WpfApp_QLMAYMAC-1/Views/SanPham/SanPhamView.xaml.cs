@@ -164,16 +164,47 @@ namespace WpfApp_QLMAYMAC_1.Views
                 _http.DefaultRequestHeaders.Authorization =
                     new AuthenticationHeaderValue("Bearer", PhienLamViec.Token);
 
-                // Dùng PUT để cập nhật trạng thái (API DELETE chỉ set TrangThai = false)
-                // Ta gọi PUT với TrangThai đảo ngược
+                // ── Lấy thông tin chi tiết sản phẩm để bảo toàn màu sắc và kích thước ──
+                var chiTiet = await _http.GetFromJsonAsync<JsonElement>($"api/sanpham/{sp.MaSanPham}");
+                if (chiTiet.ValueKind == JsonValueKind.Null || chiTiet.ValueKind == JsonValueKind.Undefined)
+                {
+                    MessageBox.Show("Không thể lấy thông tin sản phẩm.", "Lỗi",
+                        MessageBoxButton.OK, MessageBoxImage.Error);
+                    return;
+                }
+
+                // Lấy danh sách màu và size hiện tại
+                var danhSachMaMau = new List<int>();
+                if (chiTiet.TryGetProperty("danhSachMau", out var dsMau))
+                {
+                    foreach (var mau in dsMau.EnumerateArray())
+                    {
+                        if (mau.TryGetProperty("maMau", out var maMau))
+                            danhSachMaMau.Add(maMau.GetInt32());
+                    }
+                }
+
+                var danhSachMaSize = new List<int>();
+                if (chiTiet.TryGetProperty("danhSachSize", out var dsSize))
+                {
+                    foreach (var size in dsSize.EnumerateArray())
+                    {
+                        if (size.TryGetProperty("maSize", out var maSize))
+                            danhSachMaSize.Add(maSize.GetInt32());
+                    }
+                }
+
+                // Dùng PUT để cập nhật trạng thái với đầy đủ thông tin
                 bool trangThaiMoi = sp.TrangThai != "Đang kinh doanh";
                 var req = new
                 {
-                    TenSanPham = sp.TenSanPham,
-                    MaLoai     = sp.MaLoai,
-                    MoTa       = sp.MoTa,
-                    DonViTinh  = sp.DonViTinh ?? "Cái",
-                    TrangThai  = trangThaiMoi
+                    TenSanPham     = sp.TenSanPham,
+                    MaLoai         = sp.MaLoai,
+                    MoTa           = sp.MoTa,
+                    DonViTinh      = sp.DonViTinh ?? "Cái",
+                    TrangThai      = trangThaiMoi,
+                    DanhSachMaMau  = danhSachMaMau,  // Bảo toàn màu sắc
+                    DanhSachMaSize = danhSachMaSize  // Bảo toàn kích thước
                 };
 
                 var json    = JsonSerializer.Serialize(req);

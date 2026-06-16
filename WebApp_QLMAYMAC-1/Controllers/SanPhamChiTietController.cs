@@ -8,12 +8,12 @@ using WebApp_QLMAYMAC_1.Models;
 namespace WebApp_QLMAYMAC_1.Controllers
 {
     /// <summary>
-    /// Qu?n l� S?n ph?m Chi ti?t (L� s?n xu?t)
-    /// Ph�n quy?n:
-    ///   GET (xem ds, xem chi ti?t, t�m ki?m): Admin, QuanLySanXuat, QuanLyKiemDinhChatLuong, QuanLyKho
-    ///   POST (t?o l� m?i):                    Admin, QuanLySanXuat
-    ///   PUT  (s?a l�):                         Admin, QuanLySanXuat
-    ///   POST kiemdinh (nh?p KQ):               Admin, QuanLyKiemDinhChatLuong
+    /// Quản lý Sản phẩm Chi tiết (Lô sản xuất)
+    /// Phân quyền:
+    ///   GET (xem ds, xem chi tiết, tìm kiếm): Admin, QuanLySanXuat, QuanLyKiemDinhChatLuong, QuanLyKho
+    ///   POST (tạo lô mới):                    Admin, QuanLySanXuat
+    ///   PUT  (sửa lô):                         Admin, QuanLySanXuat
+    ///   POST kiemdinh (nhập KQ):               Admin, QuanLyKiemDinhChatLuong
     ///   POST chotlo:                            Admin, QuanLyKiemDinhChatLuong
     /// </summary>
     [ApiController]
@@ -25,7 +25,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
         public SanPhamChiTietController(AppDbContext db) => _db = db;
 
         // GET api/sanphamchitiet?maSanPham=&trangThai=&tuKhoa=
-        // T?t c? 4 role xem ???c
+        // Tất cả 4 role xem được
         [HttpGet]
         public async Task<IActionResult> DanhSach(
             [FromQuery] int? maSanPham,
@@ -69,8 +69,8 @@ namespace WebApp_QLMAYMAC_1.Controllers
         }
 
         // GET api/sanphamchitiet/{id}
-        // T?t c? 4 role xem ???c
-        // Hi?n th?: NguoiSanXuat, NguoiKiemDinh, NguoiSuaLoi (n?u c�), l?ch s? QC
+        // Tất cả 4 role xem được
+        // Hiển thị: NguoiSanXuat, NguoiKiemDinh, NguoiSuaLoi (nếu có), lịch sử QC
         [HttpGet("{id}")]
         public async Task<IActionResult> ChiTiet(int id)
         {
@@ -112,30 +112,30 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 .FirstOrDefaultAsync();
 
             return result == null
-                ? NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Kh�ng t�m th?y l� s?n xu?t." })
+                ? NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy lô sản xuất." })
                 : Ok(result);
         }
 
-        // POST api/sanphamchitiet � T?o l� s?n xu?t m?i
-        // Ch? Admin v� QuanLySanXuat
+        // POST api/sanphamchitiet — Tạo lô sản xuất mới
+        // Chỉ Admin và QuanLySanXuat
         [HttpPost]
         [Authorize(Roles = "Admin,QuanLySanXuat")]
         public async Task<IActionResult> TaoLo([FromBody] TaoLoSanXuatRequest req)
         {
             if (!await _db.SanPhams.AnyAsync(sp => sp.MaSanPham == req.MaSanPham && sp.TrangThai))
-                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "S?n ph?m kh�ng t?n t?i ho?c ?� ng?ng kinh doanh." });
+                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Sản phẩm không tồn tại hoặc đã ngừng kinh doanh." });
 
             if (!await _db.SanPham_MauSacs.AnyAsync(x => x.MaSanPham == req.MaSanPham && x.MaMau == req.MaMau))
-                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "M�u s?c kh�ng h?p l? v?i s?n ph?m n�y." });
+                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Màu sắc không hợp lệ với sản phẩm này." });
 
             if (!await _db.SanPham_KichThuocs.AnyAsync(x => x.MaSanPham == req.MaSanPham && x.MaSize == req.MaSize))
-                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "K�ch th??c kh�ng h?p l? v?i s?n ph?m n�y." });
+                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Kích thước không hợp lệ với sản phẩm này." });
 
             if (!await _db.NhanViens.AnyAsync(nv => nv.MaNhanVien == req.NguoiSanXuatId && nv.TrangThai))
-                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Ng??i s?n xu?t kh�ng h?p l?." });
+                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Người sản xuất không hợp lệ." });
 
             if (req.SoLuongSanXuat <= 0)
-                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "S? l??ng s?n xu?t ph?i l?n h?n 0." });
+                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Số lượng sản xuất phải lớn hơn 0." });
 
             var lo = new SanPhamChiTiet
             {
@@ -145,7 +145,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 NgaySanXuat      = req.NgaySanXuat,
                 SoLuongSanXuat   = req.SoLuongSanXuat,
                 NguoiSanXuatId   = req.NguoiSanXuatId,
-                TrangThaiKiemDinh = "Ch? ki?m ??nh",
+                TrangThaiKiemDinh = "Chưa kiểm định",
                 GhiChu           = req.GhiChu
             };
 
@@ -155,26 +155,26 @@ namespace WebApp_QLMAYMAC_1.Controllers
             return Ok(new ApiResponse
             {
                 ThanhCong = true,
-                ThongBao  = "T?o l� s?n xu?t th�nh c�ng.",
+                ThongBao  = "Tạo lô sản xuất thành công.",
                 Data      = new { lo.MaChiTiet }
             });
         }
 
-        // PUT api/sanphamchitiet/{id} � S?a l�
-        // Ch? Admin v� QuanLySanXuat, ch? khi l� ch?a ch?t
+        // PUT api/sanphamchitiet/{id} — Sửa lô
+        // Chỉ Admin và QuanLySanXuat, chỉ khi lô chưa chất
         [HttpPut("{id}")]
         [Authorize(Roles = "Admin,QuanLySanXuat")]
         public async Task<IActionResult> SuaLo(int id, [FromBody] SuaLoSanXuatRequest req)
         {
             var lo = await _db.SanPhamChiTiets.FindAsync(id);
             if (lo == null)
-                return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Kh�ng t�m th?y l� s?n xu?t." });
+                return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy lô sản xuất." });
 
-            if (lo.TrangThaiKiemDinh == "?� ki?m ??nh")
-                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Kh�ng th? s?a l� ?� ???c ch?t." });
+            if (lo.TrangThaiKiemDinh == "Đã kiểm định")
+                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Không thể sửa lô đã được chất." });
 
             if (req.SoLuongSanXuat <= 0)
-                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "S? l??ng s?n xu?t ph?i l?n h?n 0." });
+                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Số lượng sản xuất phải lớn hơn 0." });
 
             lo.NgaySanXuat    = req.NgaySanXuat;
             lo.SoLuongSanXuat = req.SoLuongSanXuat;
@@ -183,11 +183,11 @@ namespace WebApp_QLMAYMAC_1.Controllers
             lo.NgayCapNhat    = DateTime.Now;
 
             await _db.SaveChangesAsync();
-            return Ok(new ApiResponse { ThanhCong = true, ThongBao = "C?p nh?t l� s?n xu?t th�nh c�ng." });
+            return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Cập nhật lô sản xuất thành công." });
         }
 
-        // POST api/sanphamchitiet/{id}/kiemdinh � Nh?p k?t qu? ki?m ??nh
-        // Ch? Admin v� QuanLyKiemDinhChatLuong
+        // POST api/sanphamchitiet/{id}/kiemdinh — Nhập kết quả kiểm định
+        // Chỉ Admin và QuanLyKiemDinhChatLuong
         [HttpPost("{id}/kiemdinh")]
         [Authorize(Roles = "Admin,QuanLyKiemDinhChatLuong")]
         public async Task<IActionResult> NhapKetQuaKiemDinh(int id, [FromBody] NhapKetQuaKiemDinhRequest req)
@@ -200,19 +200,19 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 .FirstOrDefaultAsync();
 
             if (lo == null)
-                return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Kh�ng t�m th?y l� s?n xu?t." });
+                return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy lô sản xuất." });
 
-            if (lo.TrangThaiKiemDinh == "?� ki?m ??nh")
-                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "L� ?� ???c ch?t, kh�ng th? nh?p th�m k?t qu? ki?m ??nh." });
+            if (lo.TrangThaiKiemDinh == "Đã kiểm định")
+                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Lô đã được chất, không thể nhập thêm kết quả kiểm định." });
 
             if (req.SoLuongDat < 0 || req.SoLuongKhongDat < 0)
-                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "S? l??ng kh�ng ???c �m." });
+                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Số lượng không được âm." });
 
             if (req.SoLuongDat + req.SoLuongKhongDat > lo.SoLuongSanXuat)
-                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "T?ng s? l??ng v??t qu� s? l??ng s?n xu?t." });
+                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Tổng số lượng vật quá số lượng sản xuất." });
 
             if (!await _db.NhanViens.AnyAsync(nv => nv.MaNhanVien == req.NguoiKiemDinhId && nv.TrangThai))
-                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Ng??i ki?m ??nh kh�ng h?p l?." });
+                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Người kiểm định không hợp lệ." });
 
             var lanQC = await _db.LichSuKiemDinhs
                 .Where(l => l.MaChiTiet == id)
@@ -230,32 +230,32 @@ namespace WebApp_QLMAYMAC_1.Controllers
 
             _db.LichSuKiemDinhs.Add(lichSu);
             await _db.SaveChangesAsync();
-            // Trigger TR_LichSuKiemDinh_CapNhatLo t? c?p nh?t TrangThaiKiemDinh tr�n DB
+            // Trigger TR_LichSuKiemDinh_CapNhatLo để cập nhật TrangThaiKiemDinh trên DB
 
-            return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Nh?p k?t qu? ki?m ??nh th�nh c�ng.", Data = new { LanKiemDinh = lanQC + 1 } });
+            return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Nhập kết quả kiểm định thành công.", Data = new { LanKiemDinh = lanQC + 1 } });
         }
 
-        // POST api/sanphamchitiet/{id}/chotlo � Ch?t l� (k?t th�c ? "?� ki?m ??nh")
-        // Ch? Admin v� QuanLyKiemDinhChatLuong
+        // POST api/sanphamchitiet/{id}/chotlo — Chốt lô (kết thúc "Đã kiểm định")
+        // Chỉ Admin và QuanLyKiemDinhChatLuong
         [HttpPost("{id}/chotlo")]
         [Authorize(Roles = "Admin,QuanLyKiemDinhChatLuong")]
         public async Task<IActionResult> ChotLo(int id)
         {
             var lo = await _db.SanPhamChiTiets.FindAsync(id);
             if (lo == null)
-                return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Kh�ng t�m th?y l� s?n xu?t." });
+                return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy lô sản xuất." });
 
-            if (lo.TrangThaiKiemDinh == "?� ki?m ??nh")
-                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "L� ?� ???c ch?t tr??c ?�." });
+            if (lo.TrangThaiKiemDinh == "Đã kiểm định")
+                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Lô đã được chất trước đó." });
 
-            if (lo.TrangThaiKiemDinh == "?ang s?a l?i")
-                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "L� ?ang s?a l?i, c?n nh?p k?t qu? ki?m ??nh tr??c khi ch?t." });
+            if (lo.TrangThaiKiemDinh == "Đang sửa lỗi")
+                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Lô đang sửa lỗi, cần nhập kết quả kiểm định trước khi chốt." });
 
-            lo.TrangThaiKiemDinh = "?� ki?m ??nh";
+            lo.TrangThaiKiemDinh = "Đã kiểm định";
             lo.NgayCapNhat       = DateTime.Now;
             await _db.SaveChangesAsync();
 
-            return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Ch?t l� th�nh c�ng." });
+            return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Chốt lô thành công." });
         }
     }
 }

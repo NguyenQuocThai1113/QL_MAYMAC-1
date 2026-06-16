@@ -1,7 +1,7 @@
 namespace WpfApp_QLMAYMAC_1
 {
     /// <summary>
-    /// L?u th�ng tin phi�n l�m vi?c sau khi ??ng nh?p th�nh c�ng.
+    /// Lưu thông tin phiên làm việc sau khi đăng nhập thành công.
     /// </summary>
     public static class PhienLamViec
     {
@@ -10,5 +10,6 @@ namespace WpfApp_QLMAYMAC_1
         public static string HoTen       { get; set; } = "";
         public static string VaiTro      { get; set; } = "";
         public static string BoPhan      { get; set; } = "";
+        public static int    MaNhanVien  { get; set; }
     }
 }

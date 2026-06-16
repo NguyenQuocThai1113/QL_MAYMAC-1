@@ -56,7 +56,8 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 TenDangNhap = taiKhoan.TenDangNhap,
                 HoTen       = taiKhoan.NhanVien?.HoTen,
                 VaiTro      = taiKhoan.VaiTro?.TenVaiTro,
-                BoPhan      = taiKhoan.NhanVien?.BoPhan?.TenBoPhan
+                BoPhan      = taiKhoan.NhanVien?.BoPhan?.TenBoPhan,
+                MaNhanVien  = taiKhoan.MaNhanVien
             });
         }
 

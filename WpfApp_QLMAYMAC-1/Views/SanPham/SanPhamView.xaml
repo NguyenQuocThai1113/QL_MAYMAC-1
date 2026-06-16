@@ -117,8 +117,8 @@
                     <DataGridTextColumn Header="Tên Sản Phẩm" Binding="{Binding TenSanPham}" Width="2*"/>
                     <DataGridTextColumn Header="Loại" Binding="{Binding Loai}" Width="130"/>
                     <DataGridTextColumn Header="Đơn Vị" Binding="{Binding DonViTinh}" Width="90"/>
-                    <!-- Badge trang thai -->
-                    <DataGridTemplateColumn Header="Trang Thai" Width="150">
+                    <!-- Badge trạng thái -->
+                    <DataGridTemplateColumn Header="Trạng Thái" Width="150">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <Border CornerRadius="5" Padding="6,2"
@@ -154,7 +154,7 @@
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4">
-                                    <Button Content="Chi tiet" Tag="{Binding}" Click="BtnChiTiet_Click"
+                                    <Button Content="Chi tiết" Tag="{Binding}" Click="BtnChiTiet_Click"
                                             Background="#F0FDF4" Foreground="#059669"
                                             BorderThickness="0" Padding="8,3"
                                             Cursor="Hand" FontSize="11"/>
@@ -163,11 +163,11 @@
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
                     <!-- Cot quan ly: chi Admin thay -->
-                    <DataGridTemplateColumn Header="Quan Ly" Width="140" x:Name="ColThaoTac">
+                    <DataGridTemplateColumn Header="Quản Lý" Width="140" x:Name="ColThaoTac">
                         <DataGridTemplateColumn.CellTemplate>
                             <DataTemplate>
                                 <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,4">
-                                    <Button Content="Sua" Tag="{Binding}" Click="BtnSua_Click"
+                                    <Button Content="Sửa" Tag="{Binding}" Click="BtnSua_Click"
                                             Background="#EFF6FF" Foreground="#2563EB"
                                             BorderThickness="0" Padding="8,3" Margin="0,0,4,0"
                                             Cursor="Hand" FontSize="11"/>

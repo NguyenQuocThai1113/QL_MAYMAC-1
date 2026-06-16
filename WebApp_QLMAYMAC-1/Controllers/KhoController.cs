@@ -8,8 +8,8 @@ using WebApp_QLMAYMAC_1.Models;
 namespace WebApp_QLMAYMAC_1.Controllers
 {
     /// <summary>
-    /// Qu?n l� Kho
-    /// Ph�n quy?n:
+    /// Qu?n lý Kho
+    /// Phân quy?n:
     ///   GET tonkho:      Admin, QuanLyKho
     ///   GET ds phi?u:   Admin, QuanLyKho, QuanLySanXuat, QuanLyKiemDinhChatLuong
     ///   POST nhapkho:   Admin, QuanLyKho, QuanLyKiemDinhChatLuong
@@ -23,8 +23,8 @@ namespace WebApp_QLMAYMAC_1.Controllers
         private readonly AppDbContext _db;
         public KhoController(AppDbContext db) => _db = db;
 
-        // GET api/kho/tonkho � Xem t?n kho
-        // Ch? Admin v� QuanLyKho
+        // GET api/kho/tonkho — Xem t?n kho
+        // Ch? Admin và QuanLyKho
         [HttpGet("tonkho")]
         [Authorize(Roles = "Admin,QuanLyKho")]
         public async Task<IActionResult> TonKho(
@@ -56,7 +56,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
             return Ok(result);
         }
 
-        // GET api/kho/phieu � Xem danh s�ch phi?u nh?p/xu?t kho
+        // GET api/kho/phieu — Xem danh sách phi?u nh?p/xu?t kho
         // T?t c? 4 role xem ???c
         [HttpGet("phieu")]
         public async Task<IActionResult> DanhSachPhieu(
@@ -98,29 +98,29 @@ namespace WebApp_QLMAYMAC_1.Controllers
             return Ok(result);
         }
 
-        // POST api/kho/nhapkho � L?p phi?u nh?p kho
+        // POST api/kho/nhapkho — L?p phi?u nh?p kho
         // Admin, QuanLyKho, QuanLyKiemDinhChatLuong
         [HttpPost("nhapkho")]
         [Authorize(Roles = "Admin,QuanLyKho,QuanLyKiemDinhChatLuong")]
         public async Task<IActionResult> NhapKho([FromBody] LapPhieuNhapKhoRequest req)
         {
-            // Ch? cho ph�p lo?i phi?u nh?p
-            var loaiHopLe = new[] { "Nh?p s?n xu?t", "Nh?p sau s?a l?i" };
+            // Cho phép loại phiếu nhập
+            var loaiHopLe = new[] { "Nhập sản xuất", "Nhập sau sửa lỗi" };
             if (!loaiHopLe.Contains(req.LoaiPhieu))
                 return BadRequest(new ApiResponse
                 {
                     ThanhCong = false,
-                    ThongBao  = "Lo?i phi?u kh�ng h?p l?. Ch? ch?p nh?n: 'Nh?p s?n xu?t' ho?c 'Nh?p sau s?a l?i'."
+                    ThongBao  = "Loại phiếu không hợp lệ. Chỉ chấp nhận: 'Nhập sản xuất' hoặc 'Nhập sau sửa lỗi'."
                 });
 
             if (req.SoLuong <= 0)
-                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "S? l??ng ph?i l?n h?n 0." });
+                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Số lượng phải lớn hơn 0." });
 
             if (!await _db.SanPhamChiTiets.AnyAsync(s => s.MaChiTiet == req.MaChiTiet))
-                return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Kh�ng t�m th?y l� s?n xu?t." });
+                return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy lô sản xuất." });
 
             if (!await _db.NhanViens.AnyAsync(nv => nv.MaNhanVien == req.NguoiLapId && nv.TrangThai))
-                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Ng??i l?p phi?u kh�ng h?p l?." });
+                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Người lập phiếu không hợp lệ." });
 
             var phieu = new PhieuNhapXuatKho
             {
@@ -139,19 +139,19 @@ namespace WebApp_QLMAYMAC_1.Controllers
             return Ok(new ApiResponse
             {
                 ThanhCong = true,
-                ThongBao  = "L?p phi?u nh?p kho th�nh c�ng.",
+                ThongBao  = "Lập phiếu nhập kho thành công.",
                 Data      = new { phieu.MaPhieu }
             });
         }
 
-        // POST api/kho/xuatkho � L?p phi?u xu?t kho
-        // Ch? Admin v� QuanLyKho
+        // POST api/kho/xuatkho — Lập phiếu xuất kho
+        // Chỉ Admin và QuanLyKho
         [HttpPost("xuatkho")]
         [Authorize(Roles = "Admin,QuanLyKho")]
         public async Task<IActionResult> XuatKho([FromBody] LapPhieuXuatKhoRequest req)
         {
             if (req.SoLuong <= 0)
-                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "S? l??ng ph?i l?n h?n 0." });
+                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Số lượng phải lớn hơn 0." });
 
             var lo = await _db.SanPhamChiTiets
                 .Where(s => s.MaChiTiet == req.MaChiTiet)
@@ -159,9 +159,9 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 .FirstOrDefaultAsync();
 
             if (lo == null)
-                return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Kh�ng t�m th?y l� s?n xu?t." });
+                return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy lô sản xuất." });
 
-            // Ki?m tra t?n kho ?? ?? xu?t
+            // Kiểm tra tồn kho để xuất
             var tonKho = await _db.Khos
                 .Where(k => k.MaSanPham == lo.MaSanPham && k.MaMau == lo.MaMau && k.MaSize == lo.MaSize)
                 .Select(k => k.SoLuongTon)
@@ -171,16 +171,16 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 return BadRequest(new ApiResponse
                 {
                     ThanhCong = false,
-                    ThongBao  = $"T?n kho kh�ng ??. Hi?n c�: {tonKho}, c?n xu?t: {req.SoLuong}."
+                    ThongBao  = $"Tồn kho không đủ. Hiện có: {tonKho}, cần xuất: {req.SoLuong}."
                 });
 
             if (!await _db.NhanViens.AnyAsync(nv => nv.MaNhanVien == req.NguoiLapId && nv.TrangThai))
-                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Ng??i l?p phi?u kh�ng h?p l?." });
+                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Người lập phiếu không hợp lệ." });
 
             var phieu = new PhieuNhapXuatKho
             {
                 MaChiTiet  = req.MaChiTiet,
-                LoaiPhieu  = "Xu?t s?a l?i",
+                LoaiPhieu  = "Xuất sản xuất",
                 SoLuong    = req.SoLuong,
                 NgayLap    = DateOnly.FromDateTime(DateTime.Now),
                 NguoiLapId = req.NguoiLapId,
@@ -189,12 +189,12 @@ namespace WebApp_QLMAYMAC_1.Controllers
 
             _db.PhieuNhapXuatKhos.Add(phieu);
             await _db.SaveChangesAsync();
-            // Trigger TR_Phieu_CapNhatKho t? c?p nh?t b?ng Kho
+            // Trigger TR_Phieu_CapNhatKho để cập nhật bảng Kho
 
             return Ok(new ApiResponse
             {
                 ThanhCong = true,
-                ThongBao  = "L?p phi?u xu?t kho th�nh c�ng.",
+                ThongBao  = "Lập phiếu xuất kho thành công.",
                 Data      = new { phieu.MaPhieu }
             });
         }

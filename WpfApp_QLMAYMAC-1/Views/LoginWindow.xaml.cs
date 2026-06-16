@@ -66,6 +66,7 @@ namespace WpfApp_QLMAYMAC_1.Views
                     PhienLamViec.HoTen       = result.HoTen ?? "";
                     PhienLamViec.VaiTro      = result.VaiTro ?? "";
                     PhienLamViec.BoPhan      = result.BoPhan ?? "";
+                    PhienLamViec.MaNhanVien  = result.MaNhanVien;
 
                     MessageBox.Show(
                         $"Đăng nhập thành công!\n\nXin chào: {result.HoTen}\nVai trò: {result.VaiTro}",
@@ -116,13 +117,14 @@ namespace WpfApp_QLMAYMAC_1.Views
 
         private class DangNhapResponse
         {
-            public bool    ThanhCong   { get; set; }
-            public string? ThongBao    { get; set; }
-            public string? Token       { get; set; }
-            public string? TenDangNhap { get; set; }
-            public string? HoTen       { get; set; }
-            public string? VaiTro      { get; set; }
-            public string? BoPhan      { get; set; }
+            public bool    ThanhCong    { get; set; }
+            public string? ThongBao     { get; set; }
+            public string? Token        { get; set; }
+            public string? TenDangNhap  { get; set; }
+            public string? HoTen        { get; set; }
+            public string? VaiTro       { get; set; }
+            public string? BoPhan       { get; set; }
+            public int     MaNhanVien   { get; set; }
         }
     }
 }

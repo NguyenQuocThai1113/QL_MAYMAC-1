@@ -1,0 +1,145 @@
+<Window x:Class="WpfApp_QLMAYMAC_1.Views.SanXuatKho.SuaLoSanXuatDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Sửa Lô Sản Xuất"
+        Width="480" SizeToContent="Height"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Background="#F0F4F8">
+
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="28,24">
+
+            <TextBlock Text="✏️  Sửa Lô Sản Xuất" FontSize="18" FontWeight="Bold"
+                       Foreground="#1E3A5F" Margin="0,0,0,20"/>
+
+            <Border Background="White" CornerRadius="10" Padding="24">
+                <Border.Effect>
+                    <DropShadowEffect BlurRadius="10" ShadowDepth="1" Opacity="0.08" Color="#000000"/>
+                </Border.Effect>
+                <StackPanel>
+
+                    <!-- Mã lô (chỉ đọc) -->
+                    <TextBlock Text="Mã lô" FontSize="12" FontWeight="SemiBold"
+                               Foreground="#374151" Margin="0,0,0,6"/>
+                    <Border BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="7"
+                            Background="#F1F5F9" Margin="0,0,0,14">
+                        <TextBox x:Name="TxtMaLo" BorderThickness="0" Background="Transparent"
+                                 FontSize="13" Padding="10,9" IsReadOnly="True" Foreground="#94A3B8"/>
+                    </Border>
+
+                    <!-- Thông tin không thể đổi -->
+                    <Grid Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Sản phẩm" FontSize="12" FontWeight="SemiBold" Foreground="#374151" Margin="0,0,0,6"/>
+                            <Border BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="7" Background="#F1F5F9">
+                                <TextBox x:Name="TxtTenSP" BorderThickness="0" Background="Transparent"
+                                         FontSize="12" Padding="8,8" IsReadOnly="True" Foreground="#94A3B8"/>
+                            </Border>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Màu" FontSize="12" FontWeight="SemiBold" Foreground="#374151" Margin="0,0,0,6"/>
+                            <Border BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="7" Background="#F1F5F9">
+                                <TextBox x:Name="TxtMau" BorderThickness="0" Background="Transparent"
+                                         FontSize="12" Padding="8,8" IsReadOnly="True" Foreground="#94A3B8"/>
+                            </Border>
+                        </StackPanel>
+                        <StackPanel Grid.Column="4">
+                            <TextBlock Text="Size" FontSize="12" FontWeight="SemiBold" Foreground="#374151" Margin="0,0,0,6"/>
+                            <Border BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="7" Background="#F1F5F9">
+                                <TextBox x:Name="TxtSize" BorderThickness="0" Background="Transparent"
+                                         FontSize="12" Padding="8,8" IsReadOnly="True" Foreground="#94A3B8"/>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Ngày SX & Số lượng -->
+                    <Grid Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Ngày sản xuất *" FontSize="12" FontWeight="SemiBold"
+                                       Foreground="#374151" Margin="0,0,0,6"/>
+                            <Border BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="7" Background="#F8FAFC">
+                                <DatePicker x:Name="DpNgaySanXuat" BorderThickness="0"
+                                            Background="Transparent" FontSize="13" Padding="4,6"/>
+                            </Border>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Số lượng sản xuất *" FontSize="12" FontWeight="SemiBold"
+                                       Foreground="#374151" Margin="0,0,0,6"/>
+                            <Border BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="7" Background="#F8FAFC">
+                                <TextBox x:Name="TxtSoLuong" BorderThickness="0" Background="Transparent"
+                                         FontSize="13" Padding="10,9"/>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Ghi chú -->
+                    <TextBlock Text="Ghi chú" FontSize="12" FontWeight="SemiBold"
+                               Foreground="#374151" Margin="0,0,0,6"/>
+                    <Border BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="7"
+                            Background="#F8FAFC" Margin="0,0,0,6">
+                        <TextBox x:Name="TxtGhiChu" BorderThickness="0" Background="Transparent"
+                                 FontSize="13" Padding="10,9" Height="60"
+                                 AcceptsReturn="True" TextWrapping="Wrap"
+                                 VerticalScrollBarVisibility="Auto"/>
+                    </Border>
+
+                    <!-- Thông báo lỗi -->
+                    <Border x:Name="PanelLoi" CornerRadius="6" Padding="10,8" Margin="0,10,0,0"
+                            Background="#FEF2F2" Visibility="Collapsed">
+                        <TextBlock x:Name="TxtLoi" FontSize="12" Foreground="#DC2626" TextWrapping="Wrap"/>
+                    </Border>
+
+                </StackPanel>
+            </Border>
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+                <Button Content="Hủy" Click="BtnHuy_Click"
+                        Background="#F1F5F9" Foreground="#374151" BorderThickness="0"
+                        Height="38" Padding="20,0" Margin="0,0,10,0" Cursor="Hand">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="{TemplateBinding Background}" CornerRadius="7" Padding="20,0">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Background" Value="#E2E8F0"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+                <Button x:Name="BtnLuu" Content="Lưu Thay Đổi" Click="BtnLuu_Click"
+                        Background="#2563EB" Foreground="White" BorderThickness="0"
+                        Height="38" Padding="20,0" Cursor="Hand">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="{TemplateBinding Background}" CornerRadius="7" Padding="20,0">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter Property="Background" Value="#1D4ED8"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </StackPanel>
+
+        </StackPanel>
+    </ScrollViewer>
+</Window>

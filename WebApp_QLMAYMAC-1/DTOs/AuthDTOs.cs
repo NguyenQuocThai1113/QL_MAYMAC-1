@@ -16,6 +16,7 @@ namespace WebApp_QLMAYMAC_1.DTOs
         public string? HoTen { get; set; }
         public string? VaiTro { get; set; }
         public string? BoPhan { get; set; }
+        public int MaNhanVien { get; set; }
     }
 
     public class DoiMatKhauRequest
@@ -70,7 +71,7 @@ namespace WebApp_QLMAYMAC_1.DTOs
 
     public class DoiTrangThaiTaiKhoanRequest
     {
-        public byte TrangThaiMoi { get; set; }  // 0: Kho�, 1: M? kho�
+        public byte TrangThaiMoi { get; set; }  // 0: Khoá, 1: M? khoá
     }
 
     // ---- SanPham ----
@@ -79,7 +80,7 @@ namespace WebApp_QLMAYMAC_1.DTOs
         public string TenSanPham { get; set; } = string.Empty;
         public int MaLoai { get; set; }
         public string? MoTa { get; set; }
-        public string DonViTinh { get; set; } = "C�i";
+        public string DonViTinh { get; set; } = "Cái";
         public string? HinhAnh { get; set; }
         public List<int> DanhSachMaMau { get; set; } = new();
         public List<int> DanhSachMaSize { get; set; } = new();
@@ -90,7 +91,7 @@ namespace WebApp_QLMAYMAC_1.DTOs
         public string TenSanPham { get; set; } = string.Empty;
         public int MaLoai { get; set; }
         public string? MoTa { get; set; }
-        public string DonViTinh { get; set; } = "C�i";
+        public string DonViTinh { get; set; } = "Cái";
         public string? HinhAnh { get; set; }
         public bool TrangThai { get; set; } = true;
         public List<int> DanhSachMaMau { get; set; } = new();
@@ -137,7 +138,7 @@ namespace WebApp_QLMAYMAC_1.DTOs
         public bool TrangThai { get; set; } = true;
     }
 
-    // ---- SanPhamChiTiet (L� s?n xu?t) ----
+    // ---- SanPhamChiTiet (Lô s?n xu�t) ----
     public class TaoLoSanXuatRequest
     {
         public int MaSanPham { get; set; }
@@ -166,12 +167,12 @@ namespace WebApp_QLMAYMAC_1.DTOs
         public string? GhiChu { get; set; }
     }
 
-    // ---- Kho / Phi?u ----
+    // ---- Kho / Phiếu ----
     public class LapPhieuNhapKhoRequest
     {
         public int MaChiTiet { get; set; }
         public string LoaiPhieu { get; set; } = string.Empty;
-        // "Nh?p s?n xu?t" | "Nh?p sau s?a l?i"
+        // "Nhập sản xuất" | "Nhập sau sửa lỗi"
         public int SoLuong { get; set; }
         public int NguoiLapId { get; set; }
         public string? GhiChu { get; set; }
@@ -180,7 +181,7 @@ namespace WebApp_QLMAYMAC_1.DTOs
     public class LapPhieuXuatKhoRequest
     {
         public int MaChiTiet { get; set; }
-        // LoaiPhieu lu�n l� "Xu?t s?a l?i" v?i xu?t kho
+        // LoaiPhieu luôn là "Xuất sửa lỗi" với xuất kho
         public int SoLuong { get; set; }
         public int NguoiLapId { get; set; }
         public string? GhiChu { get; set; }
