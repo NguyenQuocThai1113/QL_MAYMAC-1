@@ -81,10 +81,17 @@ namespace WpfApp_QLMAYMAC_1.Views.SanXuatKho
             if (!string.IsNullOrWhiteSpace(tuKhoa))
                 ds = ds.Where(p =>
                     p.TenSanPham.Contains(tuKhoa, StringComparison.OrdinalIgnoreCase) ||
-                    p.NguoiLap.Contains(tuKhoa,   StringComparison.OrdinalIgnoreCase) ||
-                    p.MaPhieu.ToString().Contains(tuKhoa));
+                    p.TenMau.Contains(tuKhoa, StringComparison.OrdinalIgnoreCase) ||
+                    p.TenSize.Contains(tuKhoa, StringComparison.OrdinalIgnoreCase) ||
+                    p.NguoiLap.Contains(tuKhoa, StringComparison.OrdinalIgnoreCase) ||
+                    p.MaPhieu.ToString().Contains(tuKhoa) ||
+                    p.MaChiTiet.ToString().Contains(tuKhoa) ||
+                    (p.GhiChu != null && p.GhiChu.Contains(tuKhoa, StringComparison.OrdinalIgnoreCase)));
 
-            var result = ds.ToList();
+
+            // ✅ Sắp xếp theo MaPhieu từ nhỏ đến lớn
+            var result = ds.OrderBy(p => p.MaPhieu).ToList();
+            
             DgPhieuKho.ItemsSource  = result;
             TxtTrangThai.Text       = $"Tổng: {result.Count} phiếu";
             TxtTrangThai.Foreground = System.Windows.Media.Brushes.Black;

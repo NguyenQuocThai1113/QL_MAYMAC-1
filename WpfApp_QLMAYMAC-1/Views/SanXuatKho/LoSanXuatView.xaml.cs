@@ -52,13 +52,34 @@ namespace WpfApp_QLMAYMAC_1.Views.SanXuatKho
                 _http.DefaultRequestHeaders.Authorization =
                     new AuthenticationHeaderValue("Bearer", PhienLamViec.Token);
 
-                string url   = "api/sanphamchitiet";
-                var    parts = new System.Collections.Generic.List<string>();
+                // Tải TẤT CẢ dữ liệu từ server (không filter ở server)
+                var ds = await _http.GetFromJsonAsync<System.Collections.Generic.List<LoItem>>("api/sanphamchitiet");
+                
+                // ✅ Lọc client-side - Tìm kiếm đa cột
                 if (!string.IsNullOrWhiteSpace(tuKhoa))
-                    parts.Add($"tuKhoa={System.Uri.EscapeDataString(tuKhoa)}");
-                if (parts.Count > 0) url += "?" + string.Join("&", parts);
-
-                var ds = await _http.GetFromJsonAsync<System.Collections.Generic.List<LoItem>>(url);
+                {
+                    tuKhoa = tuKhoa.Trim();
+                    ds = ds?.Where(lo =>
+                        // Tìm theo mã lô
+                        lo.MaChiTiet.ToString().Contains(tuKhoa, StringComparison.OrdinalIgnoreCase) ||
+                        // Tìm theo tên sản phẩm
+                        lo.TenSanPham.Contains(tuKhoa, StringComparison.OrdinalIgnoreCase) ||
+                        // Tìm theo màu sắc
+                        lo.TenMau.Contains(tuKhoa, StringComparison.OrdinalIgnoreCase) ||
+                        // Tìm theo size
+                        lo.TenSize.Contains(tuKhoa, StringComparison.OrdinalIgnoreCase) ||
+                        // Tìm theo trạng thái kiểm định
+                        lo.TrangThaiKiemDinh.Contains(tuKhoa, StringComparison.OrdinalIgnoreCase) ||
+                        // Tìm theo người sản xuất (nếu có)
+                        (lo.NguoiSanXuat != null && lo.NguoiSanXuat.Contains(tuKhoa, StringComparison.OrdinalIgnoreCase)) ||
+                        // Tìm theo ghi chú (nếu có)
+                        (lo.GhiChu != null && lo.GhiChu.Contains(tuKhoa, StringComparison.OrdinalIgnoreCase))
+                    ).ToList();
+                }
+                
+                // ✅ Sắp xếp theo MaChiTiet từ nhỏ đến lớn
+                ds = ds?.OrderBy(lo => lo.MaChiTiet).ToList();
+                
                 DgLoSanXuat.ItemsSource = ds ?? new();
                 TxtTrangThai.Text = $"Tổng: {ds?.Count ?? 0} lô";
                 TxtTrangThai.Foreground = System.Windows.Media.Brushes.Black;

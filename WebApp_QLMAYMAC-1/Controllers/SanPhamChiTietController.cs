@@ -145,7 +145,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 NgaySanXuat      = req.NgaySanXuat,
                 SoLuongSanXuat   = req.SoLuongSanXuat,
                 NguoiSanXuatId   = req.NguoiSanXuatId,
-                TrangThaiKiemDinh = "Chưa kiểm định",
+                TrangThaiKiemDinh = "Chờ kiểm định",
                 GhiChu           = req.GhiChu
             };
 

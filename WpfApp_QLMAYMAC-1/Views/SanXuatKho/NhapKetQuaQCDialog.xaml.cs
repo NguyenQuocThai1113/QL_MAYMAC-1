@@ -12,6 +12,8 @@ namespace WpfApp_QLMAYMAC_1.Views.SanXuatKho
         private readonly HttpClient _http;
         private readonly int _maChiTiet;
         private readonly int _soLuongSanXuat;
+        private bool _isUpdating = false;
+        private bool _isInitialized = false;
 
         public NhapKetQuaQCDialog(HttpClient http, LoItem lo)
         {
@@ -24,6 +26,8 @@ namespace WpfApp_QLMAYMAC_1.Views.SanXuatKho
             LblSanPham.Text = lo.TenSanPham;
             LblMauSize.Text = $"{lo.TenMau} / {lo.TenSize}";
             LblSoLuong.Text = lo.SoLuongSanXuat.ToString();
+            
+            _isInitialized = true;
         }
 
         private async void BtnLuu_Click(object sender, RoutedEventArgs e)
@@ -66,6 +70,49 @@ namespace WpfApp_QLMAYMAC_1.Views.SanXuatKho
 
         private void BtnHuy_Click(object sender, RoutedEventArgs e) => DialogResult = false;
         private void HienThiLoi(string msg) { TxtLoi.Text = msg; PanelLoi.Visibility = Visibility.Visible; }
+        
+        private void TxtSoLuongDat_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
+        {
+            if (!_isInitialized || _isUpdating || TxtSoLuongKhongDat == null) return;
+            _isUpdating = true;
+            
+            try
+            {
+                if (int.TryParse(TxtSoLuongDat.Text.Trim(), out int slDat) && slDat >= 0 && slDat <= _soLuongSanXuat)
+                {
+                    int slKhongDat = _soLuongSanXuat - slDat;
+                    TxtSoLuongKhongDat.Text = slKhongDat.ToString();
+                    if (PanelLoi != null)
+                        PanelLoi.Visibility = Visibility.Collapsed;
+                }
+            }
+            finally
+            {
+                _isUpdating = false;
+            }
+        }
+
+        private void TxtSoLuongKhongDat_TextChanged(object sender, System.Windows.Controls.TextChangedEventArgs e)
+        {
+            if (!_isInitialized || _isUpdating || TxtSoLuongDat == null) return;
+            _isUpdating = true;
+            
+            try
+            {
+                if (int.TryParse(TxtSoLuongKhongDat.Text.Trim(), out int slKhongDat) && slKhongDat >= 0 && slKhongDat <= _soLuongSanXuat)
+                {
+                    int slDat = _soLuongSanXuat - slKhongDat;
+                    TxtSoLuongDat.Text = slDat.ToString();
+                    if (PanelLoi != null)
+                        PanelLoi.Visibility = Visibility.Collapsed;
+                }
+            }
+            finally
+            {
+                _isUpdating = false;
+            }
+        }
+
         private record ApiResponse(bool ThanhCong, string ThongBao);
 
         public record LoItem(int MaChiTiet, string TenSanPham, string TenMau, string TenSize, int SoLuongSanXuat);

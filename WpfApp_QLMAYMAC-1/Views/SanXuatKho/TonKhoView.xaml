@@ -38,7 +38,7 @@
                             <TextBox x:Name="TxtTimKiem" BorderThickness="0" Background="Transparent"
                                      FontSize="13" Width="230" VerticalContentAlignment="Center"
                                      KeyDown="TxtTimKiem_KeyDown"
-                                     ToolTip="Tìm theo tên sản phẩm, màu, size"/>
+                                     ToolTip="Tìm theo: Mã kho, Sản phẩm, Màu, Size"/>
                         </StackPanel>
                     </Border>
 
@@ -79,7 +79,9 @@
                       AlternatingRowBackground="#F8FAFC"
                       SelectionMode="Single"
                       CanUserResizeRows="False"
-                      FontSize="13">
+                      FontSize="13"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Auto">
 
                 <DataGrid.ColumnHeaderStyle>
                     <Style TargetType="DataGridColumnHeader">
@@ -105,7 +107,13 @@
                 </DataGrid.RowStyle>
 
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="Mã Kho" Binding="{Binding MaKho}" Width="80"/>
+                    <DataGridTextColumn Header="Mã Kho" Binding="{Binding MaKho}" Width="80">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
                     <DataGridTextColumn Header="Sản Phẩm" Binding="{Binding TenSanPham}" Width="3*"/>
                     <DataGridTextColumn Header="Màu" Binding="{Binding TenMau}" Width="100"/>
                     <DataGridTextColumn Header="Size" Binding="{Binding TenSize}" Width="80"/>

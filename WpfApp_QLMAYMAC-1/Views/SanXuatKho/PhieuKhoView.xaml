@@ -38,7 +38,7 @@
                             <TextBox x:Name="TxtTimKiem" BorderThickness="0" Background="Transparent"
                                      FontSize="13" Width="190" VerticalContentAlignment="Center"
                                      KeyDown="TxtTimKiem_KeyDown"
-                                     ToolTip="Tìm theo mã phiếu, người lập"/>
+                                     ToolTip="Tìm theo: Mã phiếu, Mã lô, Sản phẩm, Màu, Size, Người lập, Ghi chú"/>
                         </StackPanel>
                     </Border>
 
@@ -109,7 +109,9 @@
                       AlternatingRowBackground="#F8FAFC"
                       SelectionMode="Single"
                       CanUserResizeRows="False"
-                      FontSize="13">
+                      FontSize="13"
+                      VerticalScrollBarVisibility="Auto"
+                      HorizontalScrollBarVisibility="Auto">
 
                 <DataGrid.ColumnHeaderStyle>
                     <Style TargetType="DataGridColumnHeader">
@@ -135,7 +137,13 @@
                 </DataGrid.RowStyle>
 
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="Mã Phiếu" Binding="{Binding MaPhieu}" Width="80"/>
+                    <DataGridTextColumn Header="Mã Phiếu" Binding="{Binding MaPhieu}" Width="80">
+                        <DataGridTextColumn.ElementStyle>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Style>
+                        </DataGridTextColumn.ElementStyle>
+                    </DataGridTextColumn>
                     
                     <!-- Badge loại phiếu -->
                     <DataGridTemplateColumn Header="Loại Phiếu" Width="140">

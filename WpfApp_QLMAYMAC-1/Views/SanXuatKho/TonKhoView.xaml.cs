@@ -55,10 +55,14 @@ namespace WpfApp_QLMAYMAC_1.Views.SanXuatKho
             var ds = string.IsNullOrWhiteSpace(tuKhoa)
                 ? _dsFull
                 : _dsFull.Where(k =>
+                    k.MaKho.ToString().Contains(tuKhoa, System.StringComparison.OrdinalIgnoreCase) ||
                     k.TenSanPham.Contains(tuKhoa, System.StringComparison.OrdinalIgnoreCase) ||
                     k.TenMau.Contains(tuKhoa, System.StringComparison.OrdinalIgnoreCase) ||
                     k.TenSize.Contains(tuKhoa, System.StringComparison.OrdinalIgnoreCase))
                   .ToList();
+
+            // ? S?p x?p theo MaKho t? nh? ??n l?n
+            ds = ds.OrderBy(k => k.MaKho).ToList();
 
             DgTonKho.ItemsSource    = ds;
             TxtTrangThai.Text       = $"T?ng: {ds.Count} m?c";

@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using System.Windows;
 
 namespace WpfApp_QLMAYMAC_1.Views.SanXuatKho
@@ -11,6 +12,11 @@ namespace WpfApp_QLMAYMAC_1.Views.SanXuatKho
     {
         private readonly HttpClient _http;
         private List<SanPhamItem> _dsSanPham = new();
+        private static readonly JsonSerializerOptions _jsonOptions = new()
+        {
+            PropertyNameCaseInsensitive = true,
+            Converters = { new DateOnlyJsonConverter() }
+        };
 
         public TaoLoSanXuatDialog(HttpClient http)
         {
@@ -27,10 +33,10 @@ namespace WpfApp_QLMAYMAC_1.Views.SanXuatKho
                 _http.DefaultRequestHeaders.Authorization =
                     new AuthenticationHeaderValue("Bearer", PhienLamViec.Token);
                 var ds = await _http.GetFromJsonAsync<List<SanPhamItem>>("api/sanpham");
-                _dsSanPham = ds?.Where(s => s.TrangThai == "?ang kinh doanh").ToList() ?? new();
+                _dsSanPham = ds?.Where(s => s.TrangThai == "Đang kinh doanh").ToList() ?? new();
                 CboSanPham.ItemsSource = _dsSanPham;
             }
-            catch (Exception ex) { HienThiLoi($"Kh�ng t?i ???c danh s�ch: {ex.Message}"); }
+            catch (Exception ex) { HienThiLoi($"Không tải được danh sách: {ex.Message}"); }
         }
 
         private async void CboSanPham_SelectionChanged(object sender, System.Windows.Controls.SelectionChangedEventArgs e)
@@ -45,11 +51,11 @@ namespace WpfApp_QLMAYMAC_1.Views.SanXuatKho
                 var sp = await _http.GetFromJsonAsync<JsonElement>($"api/sanpham/{maSP}");
                 if (sp.TryGetProperty("danhSachMau", out var mauArr))
                     CboMau.ItemsSource = mauArr.EnumerateArray()
-                        .Select(m => new MauItem(m.GetProperty("maMau").GetInt32(), GetStr(m, "tenMau") ?? ""))
+                        .Select(m => new MauItem { MaMau = m.GetProperty("maMau").GetInt32(), TenMau = GetStr(m, "tenMau") ?? "" })
                         .ToList();
                 if (sp.TryGetProperty("danhSachSize", out var sizeArr))
                     CboSize.ItemsSource = sizeArr.EnumerateArray()
-                        .Select(s => new SizeItem(s.GetProperty("maSize").GetInt32(), GetStr(s, "tenSize") ?? ""))
+                        .Select(s => new SizeItem { MaSize = s.GetProperty("maSize").GetInt32(), TenSize = GetStr(s, "tenSize") ?? "" })
                         .ToList();
             }
             catch { }
@@ -57,15 +63,15 @@ namespace WpfApp_QLMAYMAC_1.Views.SanXuatKho
 
         private async void BtnLuu_Click(object sender, RoutedEventArgs e)
         {
-            if (CboSanPham.SelectedValue is not int maSP) { HienThiLoi("Vui l�ng ch?n s?n ph?m."); return; }
-            if (CboMau.SelectedValue is not int maMau)    { HienThiLoi("Vui l�ng ch?n m�u s?c."); return; }
-            if (CboSize.SelectedValue is not int maSize)  { HienThiLoi("Vui l�ng ch?n k�ch th??c."); return; }
-            if (DpNgaySanXuat.SelectedDate is null)       { HienThiLoi("Vui l�ng ch?n ng�y s?n xu?t."); return; }
+            if (CboSanPham.SelectedValue is not int maSP) { HienThiLoi("Vui lòng chọn sản phẩm."); return; }
+            if (CboMau.SelectedValue is not int maMau)    { HienThiLoi("Vui lòng chọn màu sắc."); return; }
+            if (CboSize.SelectedValue is not int maSize)  { HienThiLoi("Vui lòng chọn kích thước."); return; }
+            if (DpNgaySanXuat.SelectedDate is null)       { HienThiLoi("Vui lòng chọn ngày sản xuất."); return; }
             if (!int.TryParse(TxtSoLuong.Text.Trim(), out int soLuong) || soLuong <= 0)
-            { HienThiLoi("S? l??ng ph?i l� s? nguy�n d??ng."); return; }
+            { HienThiLoi("Số lượng phải là số nguyên dương."); return; }
 
             PanelLoi.Visibility = System.Windows.Visibility.Collapsed;
-            BtnLuu.IsEnabled = false; BtnLuu.Content = "?ang l?u...";
+            BtnLuu.IsEnabled = false; BtnLuu.Content = "Đang lưu...";
             try
             {
                 _http.DefaultRequestHeaders.Authorization =
@@ -75,23 +81,51 @@ namespace WpfApp_QLMAYMAC_1.Views.SanXuatKho
                     MaSanPham      = maSP,
                     MaMau          = maMau,
                     MaSize         = maSize,
-                    NgaySanXuat    = DpNgaySanXuat.SelectedDate!.Value.ToString("yyyy-MM-dd"),
+                    NgaySanXuat    = DateOnly.FromDateTime(DpNgaySanXuat.SelectedDate!.Value),
                     SoLuongSanXuat = soLuong,
                     NguoiSanXuatId = PhienLamViec.MaNhanVien,
                     GhiChu         = string.IsNullOrWhiteSpace(TxtGhiChu.Text) ? null : TxtGhiChu.Text.Trim()
                 };
+                
+                var json = JsonSerializer.Serialize(req, _jsonOptions);
                 var resp = await _http.PostAsync("api/sanphamchitiet",
-                    new StringContent(JsonSerializer.Serialize(req), Encoding.UTF8, "application/json"));
-                var body = await resp.Content.ReadFromJsonAsync<ApiResponse>();
+                    new StringContent(json, Encoding.UTF8, "application/json"));
+                
+                // Đọc response body trước
+                var bodyText = await resp.Content.ReadAsStringAsync();
+                
+                // Kiểm tra nếu response không phải JSON
+                if (string.IsNullOrWhiteSpace(bodyText) || bodyText.TrimStart()[0] != '{')
+                {
+                    HienThiLoi($"Lỗi server: {(resp.StatusCode == System.Net.HttpStatusCode.Forbidden ? "Bạn không có quyền thực hiện thao tác này." : bodyText.Length > 200 ? bodyText.Substring(0, 200) + "..." : bodyText)}");
+                    return;
+                }
+                
+                var body = JsonSerializer.Deserialize<ApiResponse>(bodyText, _jsonOptions);
+                
                 if (resp.IsSuccessStatusCode && (body?.ThanhCong ?? false))
                 {
-                    MessageBox.Show(body.ThongBao, "Th�nh c�ng", MessageBoxButton.OK, MessageBoxImage.Information);
+                    MessageBox.Show(body.ThongBao, "Thành công", MessageBoxButton.OK, MessageBoxImage.Information);
                     DialogResult = true;
                 }
-                else HienThiLoi(body?.ThongBao ?? "L?i kh�ng x�c ??nh.");
+                else 
+                {
+                    HienThiLoi(body?.ThongBao ?? $"Lỗi: {resp.StatusCode}");
+                }
             }
-            catch (Exception ex) { HienThiLoi($"L?i k?t n?i: {ex.Message}"); }
-            finally { BtnLuu.IsEnabled = true; BtnLuu.Content = "T?o L�"; }
+            catch (HttpRequestException ex) 
+            { 
+                HienThiLoi($"Lỗi kết nối: {ex.Message}"); 
+            }
+            catch (JsonException ex) 
+            { 
+                HienThiLoi($"Lỗi phân tích dữ liệu: {ex.Message}"); 
+            }
+            catch (Exception ex) 
+            { 
+                HienThiLoi($"Lỗi không xác định: {ex.Message}"); 
+            }
+            finally { BtnLuu.IsEnabled = true; BtnLuu.Content = "Tạo Lô"; }
         }
 
         private void BtnHuy_Click(object sender, RoutedEventArgs e) => DialogResult = false;
@@ -100,8 +134,33 @@ namespace WpfApp_QLMAYMAC_1.Views.SanXuatKho
             => e.TryGetProperty(key, out var v) ? v.GetString() : null;
 
         private record SanPhamItem(int MaSanPham, string TenSanPham, string TrangThai);
-        private record MauItem(int MaMau, string TenMau);
-        private record SizeItem(int MaSize, string TenSize);
+        
+        private class MauItem
+        {
+            public int MaMau { get; set; }
+            public string TenMau { get; set; } = "";
+        }
+        
+        private class SizeItem
+        {
+            public int MaSize { get; set; }
+            public string TenSize { get; set; } = "";
+        }
+        
         private record ApiResponse(bool ThanhCong, string ThongBao);
+    }
+    
+    // Custom JsonConverter for DateOnly
+    public class DateOnlyJsonConverter : JsonConverter<DateOnly>
+    {
+        public override DateOnly Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
+        {
+            return DateOnly.Parse(reader.GetString()!);
+        }
+
+        public override void Write(Utf8JsonWriter writer, DateOnly value, JsonSerializerOptions options)
+        {
+            writer.WriteStringValue(value.ToString("yyyy-MM-dd"));
+        }
     }
 }
