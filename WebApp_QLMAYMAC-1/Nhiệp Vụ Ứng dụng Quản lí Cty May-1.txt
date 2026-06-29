@@ -1,0 +1,338 @@
+Nhiệp Vụ Ứng dụng Quản lí Cty May
+
+có các Actor sau: Giám đốc (Admin), Người Quản lý Sản xuất, Người Quản lý Kiểm định Chất lượng, Người Quản lý Kho, Người Quản lí Bán hàng, Người Quản lí Giao hàng.
+
+các Module chính: Quản lý Tài khoản, Quản lý Nhân viên, Quản lý Sản phẩm,Quản lý Kho, Quản lý nhập xuất kho, Quản lý Đơn đặt hàng, Quản lý Khách hàng, Quản lý Giao hàng.
+
+
+1. Quản lý Tài khoản
+Actor: Tất cả User
+
+-<<include>> Đăng nhập Hệ thống ( Tên tài khoản là Mã nhân viên, mật khẩu mặc định là 123456 => đã hash: $2a$12$2rGy5lnIfY8uIetYHf2pGuXufJqdJyZ.vuiHw4fS5q/8a5YjR5ec2)
+-<<extend>> Đăng xuất Hệ thống
+-<<include>> Xem Thông tin Cá nhân
+-<<extend>> Cập Nhật Thông tin Cá nhân ( tất cả thông tin được phép sửa trừ: mã nhân viên, tên tài khoản, chức vụ, bộ phận, trạng thái làm việc)
+-<<extend>> Đổi mật khẩu ( Nhập Mật khẩu Cũ và Mật khẩu mới)
+
+
+2. Quản lý Nhân viên
+Actor: Admin
+
+-<<include>> Xem danh sách nhân viên ( Mã Nhân viên (char(5), cũng là tên tài khoản đăng nhập, ví dụ: NV001 tự tạo, tự tăng, Admin là NV001 Pass: 123456); Họ tên(nvarchar); Giới tính (0 [Nam],1 [Nữ]); Bộ phận(Ban Giám đốc, Sản xuất, Kiểm định Chất lượng, Bán hàng, Giao hàng, Chưa Phân Công); Chức vụ(Giám đốc, Quản lý, Nhân viên, Chưa Phân Công); Trạng thái làm việc (tinyint(Chưa làm việc (mặc định), Đang làm việc, nghỉ phép, Đã Nghỉ việc)), Trạng thái tài khoản (0 [Đã khoá (mặc định)],1 [Đang hoạt động]))
+-<<extend>> Thêm Nhân viên mới (Mã nhân viên (tự tạo tự tăng) ; tên tài khoản đăng nhập luôn là MÃ Nhân viên;chức vụ và bộ phận mặc định là chưa phân công; Mật khẩu mặc định là 123456 )
+-<<extend>> Xem chi tiết Nhân viên ( xem thông tin cá nhân và tài khoản, mật khẩu)
+-<<extend>> Cập nhật thông tin Nhân viên (sửa mọi thông tin)
+-<<extend>> Xoá nhân viên ( phải đã khoá tài khoản, phải là Đã nghỉ việc, phải không có dính ràng buộc)
+-<<extend>> Tìm kiếm nhân viên ( tìm bằng Mã nhân viên, tên, Giới tính, Bộ Phận, Chức vụ, Trạng thái làm việc, Trạng thái tài khoản)
+-<<extend>> Mở/Khoá Tài khoản nhân viên
+-<<extend>> Đặt lại mật khẩu ( tự động reset lại mật khẩu về mật khẩu mặc định 123456)
+
+
+3. Quản lý Sản Phẩm
+có các Module con sau: Quản lý Loại Sản phẩm, Quản lý Sản phẩm (1), Quản lý Sản phẩm Chi tiết, Quản lý Lô Sản xuất, Quản lý Màu sắc, Quản lý Kích thước
+
+3.1. Quản lý Loại Sản phẩm
+Actor: Admin
+
+-<<include>> Xem danh sách loại sản phẩm (Mã loại; Tên loại ( nvarchar, Áo, Quần, Đầm,...); Mô tả; Trạng thái (0 [Đã ngừng kinh doanh](mặc định),1 [Đang kinh doanh]))
+-<<extend>> Thêm loại sản phẩm (Mã loại (int 0-99, tự tạo, tự tăng), Tên loại, Mô tả, Trạng thái)
+-<<extend>> Sửa loại sản phẩm (chỉ sửa Tên loại, Mô tả, đổi trạng thái)
+-<<extend>> Tìm loại sản phẩm (tìm theo Mã loại, Tên loại, Trạng thái)
+
+3.2. Quản lý Sản phẩm (1)
+Actor: Admin
+
+-<<include>> Xem danh sách Sản phẩm (Mã Sản phẩm; Tên Sản phẩm (nvarchar, (Áo Polo ngắn tay Nam,...)); Tên loại Sản phẩm; Đơn vị (nvarchar, Cái, Chiếc, Đôi,...); Trạng thái (0 [Đã ngừng kinh doanh](mặc định),1 [Đang kinh doanh]))
+-<<extend>> Thêm Sản phẩm (Mã sản phẩm (char(5) = 2 ký tự đầu là Mã loại + 3 ký tự sau là int tự tạo, tự tăng), Tên sản phẩm, loại sản phẩm, đơn vị, mô tả, Chèn nhiều hình Sản phẩm (url), Chèn nhiều file thiết kế (url); Trạng thái)
+-<<extend>> Sửa Sản phẩm (sửa mọi thông tin trừ mã sản phẩm)
+-<<extend>> Tìm Sản phẩm (Tìm theo Mã, tên, loại,đơn vị, trạng thái)
+-<<extend>> Chi tiết Sản phẩm (hiện chi tiết mọi thông tin sản phẩm đó cả mô tả, hình, file thiết kế)
+
+Actor: các User còn lại
+-<<include>> Xem danh sách Sản phẩm (Mã Sản phẩm; Tên Sản phẩm ; Tên loại Sản phẩm; Đơn vị; Trạng thái)
+-<<extend>> Tìm Sản phẩm (Tìm theo Mã, tên, loại,đơn vị, trạng thái)
+-<<extend>> Chi tiết Sản phẩm (hiện chi tiết mọi thông tin sản phẩm đó cả mô tả, hình, file thiết kế)
+
+3.3. Quản lý Sản phẩm Chi tiết
+Actor: Admin
+
+-<<include>> Xem danh sách Sản phẩm Chi tiết (Mã Sản phẩm chi tiết (char(9) = 2 ký tự đầu là Mã loại + 3 ký tự sau là Mã Sản phẩm + 4 ký tự sau là int tự tạo tự tăng); Tên loại sản phẩm; Tên Sản phẩm  ; Tên Sản phẩm chi tiết (nvarchar, (Áo Polo ngắn tay Nam - Xanh phối Đen - XL)); Tên màu (nvarchar, (Xanh phối Đen); Tên Kích thước (nvarchar, (XL)); Trạng thái (0 [Đã ngừng kinh doanh](mặc định),1 [Đang kinh doanh])).
+-<<extend>> Thêm Sản phẩm Chi tiết (Mã Sản phẩm chi tiết (char(9) tự tạo tự tăng);Tên Sản phẩm chi tiết,Tên màu,Tên Kích thước,Trạng thái ). Quy trình thêm (Chọn loại sản phẩm, chọn sản phẩm, nhập tên sản phẩm, chọn màu, chọn kích thước, chọn trạng thái)
+-<<extend>> Sửa Sản phẩm Chi tiết  (trừ sửa mã)
+-<<extend>> Tìm Sản phẩm Chi tiết (tìm theo Mã, tên, màu, kích thước, trạng thái)
+
+Actor: các User còn lại
+-<<include>> Xem danh sách Sản phẩm Chi tiết 
+-<<extend>> Tìm Sản phẩm Chi tiết 
+
+3.4. Quản lý Lô Sản xuất
+Actor: Admin, Người Quản lý Sản xuất
+
+-<<include>> Xem danh sách Lô Sản xuất (Mã Lô (varchar(15) chuỗi "LO-ddmmyy-XXX"; Mã đơn đặt hàng; Thời gian tạo lô; tên người tạo lô; Số sản phẩm chi tiết trong lô; Tổng số lượng sản phẩm; Trạng thái Sản xuất (tinyint [Chưa sản xuất → Đang sản xuất → Đã sản xuất xong]); Trạng thái Kiểm định (tinyint [ Chưa kiểm định → Đang kiểm định → Chưa đạt chất lượng - Cần sửa → Đã đạt chất lượng])  (Ràng buộc UNIQUE: 1 Lô chỉ sản xuất cho đúng 1 Đơn hàng)
+-<<extend>> Tạo lô sản xuất (Quy trình chuẩn: Chọn Đơn đặt hàng đang ở trạng thái "Đã duyệt - Chờ sản xuất" -> Hệ thống tự động đổ danh sách Sản phẩm chi tiết và số lượng từ Đơn hàng sang Lô sản xuất -> Chọn ngày bắt đầu may -> Tạo lô. Khi tạo lô thành công, hệ thống trigger đổi trạng thái Đơn đặt hàng sang 2: Đang sản xuất.)
+-<<extend>> Sửa lô sản xuất (ghi đè)
+-<<extend>> Xoá lô sản xuất ( nếu không còn ràng buộc)
+-<<extend>> Tìm lô sản xuất (tìm theo mọi thuộc tính trong danh sách lô sản xuất)
+
+3.5. Quản lý Màu sắc
+Actor: Admin
+
+-<<include>> Xem danh sách Màu (Mã màu (int, tự tạo, tự tăng); Tên màu (nvarchar, Trắng phối đỏ, Đen phối đỏ); Trạng thái (0 [Đã ngừng kinh doanh](mặc định),1 [Đang kinh doanh]))
+-<<extend>> Thêm màu sắc
+-<<extend>> Sửa màu sắc
+-<<extend>> Tìm màu sắc (tìm theo mã, tên, trạng thái)
+
+3.6. Quản lý Kích thước
+Actor: Admin
+
+-<<include>> Xem danh sách Kích thước (Mã kích thước (int, tự tạo, tự tăng); Tên kích thước (nvarchar, S,M,L,XL,XXL); Trạng thái (0 [Đã ngừng kinh doanh](mặc định),1 [Đang kinh doanh]))
+-<<extend>> Thêm kích thước
+-<<extend>> Sửa kích thước
+-<<extend>> Tìm kích thước (tìm theo mã, tên, trạng thái)
+
+
+4. Quản lý Kho
+Actor: Tất cả User
+
+-<<include>> Xem danh sách lô trong kho (Mã lô; Mã đơn đặt hàng; Thời gian tạo lô; tên người tạo lô; Số sản phẩm chi tiết trong lô; Tổng số lượng sản xuất; Tổng số lượng tồn kho)
+-<<extend>> Xem Danh sách các sản phẩm chi tiết của lô trong kho (mở rộng Mã lô đã chọn trong Danh sách lô trong kho để hiện toàn bộ danh sách nhiều sản phẩm chi tiết của một lô)(Mã Sản phẩm chi tiết; Tên Sản phẩm chi tiết; Tên màu; Tên kích thước; tổng số lượng sản xuất; số lượng chưa kiểm định; số lượng QC đạt; số lượng QC lỗi; Số lượng nhập kho; Số lượng xuất kho; số lượng tồn kho thật(Công thức: Nhập kho - Xuất kho - Số lượng lỗi); Trạng thái Kho (tinyint [Chưa nhập kho → Chưa đủ số lượng → Đã đủ số lượng]); Trạng thái Kiểm định (tinyint [ Chưa kiểm định → Đang kiểm định → Chưa đạt chất lượng - Cần sửa → Đã đạt chất lượng]))
+-<<extend>> Chốt lô (Chỉ có Admin mới được chốt lô)( Chỉ được chốt khi mọi sản phẩm chi tiết của lô đó có Trạng thái lô là đủ số lượng và Trạng thái kiểm định là Đã đạt chất lượng).(Có thể xuất kho bán).(Trigger hệ thống: Khi Admin Chốt lô thành công, tự động cập nhật Trạng thái của Đơn đặt hàng tương ứng bên Module 6 sang "3: Đã Chốt lô (Chờ giao hàng)").
+-<<extend>> Tìm lô trong kho (tìm theo mọi thuộc tính trong danh sách lô trong kho)
+
+
+4.1. Quản lý nhập xuất kho
+Actor: Admin, Người Quản lý Sản xuất, Người Quản lý Kho, Người Quản lí Giao hàng
+
+-<<include>> Xem danh sách phiếu nhập kho (Mã phiếu nhập; loại phiếu nhập; thời gian lập, mã lô, Mã đơn đặt hàng, người lập, số lượng)
+-<<include>> Xem danh sách phiếu xuất kho (Mã phiếu xuất; loại phiếu xuất; thời gian lập, mã lô, Mã đơn đặt hàng, người lập, số lượng)
+-<<extend>> Lập Phiếu nhập kho (chọn loại: Nhập kho thành phẩm, Nhập kho sau sửa, Nhập kho hàng bị hoàn trả; Mã phiếu "PN-ddmmyy-XXX"; thời gian lập; Mã lô; Mã đơn đặt hàng; Người lập; số lượng nhập).(Trigger hệ thống: Khi lập phiếu "Nhập kho hàng bị hoàn trả", tự động giật lùi trạng thái Đơn đặt hàng tương ứng từ "4: Đang giao" về "3: Đã Chốt lô")
+-<<extend>> Lập phiếu xuất kho (chọn loại: Xuất kho sửa lỗi, Xuất kho giao hàng; Mã phiếu "PX-ddmmyy-XXX"; thời gian lập; Mã lô; Mã đơn đặt hàng; Người lập; số lượng xuất)
+-<<extend>> Huỷ phiếu xuất kho (Chỉ được phép hủy khi Phiếu xuất đó chưa tham chiếu vào Phiếu giao nào, HOẶC Phiếu giao tham chiếu tới nó đang ở trạng thái 0: Chưa giao. Khi hủy thành công, hệ thống tự động xóa Phiếu giao tương ứng và hoàn lại tồn kho)
+-<<extend>> Tìm phiếu (tìm theo mọi thuộc tính trong danh sách phiếu nhập/xuất)
+
+
+5. Quản lý Khách hàng
+Actor: Admin, Người Quản lí Bán hàng
+
+-<<include>> Xem danh sách Khách hàng / doanh nghiệp (Mã khách hàng (int); Tên Khách hàng (nvarchar);Tổng số đơn đã đặt)
+-<<extend>> Thêm Khách hàng mới
+-<<extend>> Sửa thông tin Khách hàng
+-<<extend>> Tìm khách hàng
+-<<extend>> Xoá Khách hàng (Chỉ xoá khi khách chưa từng có Đơn đặt hàng nào)
+
+
+6. Quản lý Đơn đặt hàng
+Actor: Admin, Người Quản lý Sản xuất, Người Quản lí Bán hàng
+
+-<<include>> Xem danh sách đặt hàng (Mã đơn đặt hàng (varchar(15), chuỗi "DH-ddmmyy-XXX", tự tạo, tự tăng); Mã Khách hàng; Tên Khách hàng; Thời gian đặt; Địa chỉ giao hàng; Người lập đơn; Ngày hẹn giao; Tổng số lượng đặt; Tổng số lượng đã giao ; Trạng thái đơn (tinyint [0: Chưa duyệt (mặc định) → 1: Đã duyệt - Chờ sản xuất → 2: Đang sản xuất → 3: Đã Chốt lô (Chờ giao hàng) → 4: Đang giao → 5: Hoàn tất → 6: Đã huỷ]))
+-<<extend>> Xem Chi tiết danh sách đặt hàng (Mã Sản phẩm Chi tiết; Tên Sản phẩm chi tiết; Tên màu; Tên kích thước; tổng số lượng đặt; Tổng số lượng thực tế đã giao (được trigger tự động cộng dồn từ các phiếu giao bên Module 7); Số lượng còn lại cần giao)
+-<<extend>> Tạo đơn đặt hàng mới (Mã đặt hàng tự tạo tự tăng; Quy trình: Chọn Khách hàng -> Chọn ngày hẹn giao -> Lặp lại [Chọn Sản phẩm chi tiết -> Nhập số lượng đặt] -> Lưu đơn).(Hệ thống tự động bốc trường họ tên của Tài khoản đang đăng nhập hiện tại bên Module 1 ngầm gán vào cột Người lập đơn)
+-<<extend>> Cập nhật đơn đặt hàng (Chỉ được phép sửa thông tin khi Trạng thái đơn là "Chưa duyệt")
+-<<extend>> Duyệt đơn đặt hàng (Chuyển trạng thái sang 1: Đã duyệt - Chờ sản xuất)
+-<<extend>> Huỷ đơn đặt hàng (Chỉ được phép chuyển trạng thái sang "6: Đã hủy" khi đơn hàng đang ở trạng thái "0: Chưa duyệt")
+-<<extend>> Tìm kiếm đơn đặt hàng
+
+
+7. Quản lý Giao hàng 
+Actor: Admin, Người Quản lí Bán hàng, Người Quản lí Giao hàng
+
+-<<include>> Xem danh sách giao hàng (Mã phiếu giao (varchar(15) chuỗi "PG-ddmmyy-XXX");Mã đơn đặt hàng; Mã phiếu xuất kho ;Mã lô (tham chiếu để biết lấy hàng từ lô sản xuất nào); Tên khách hàng; Địa chỉ giao hàng; Mã Nhân viên; Tên Người giao hàng; Trạng thái giao hàng (tinyint [0: Chưa giao (mặc định) → 1: Đang giao → 2: Đã giao một phần → 3: Đã giao hoàn tất → 4: Giao thất bại]))
+-<<extend>> Xem Danh sách các sản phẩm chi tiết của lô trong phiếu giao (mở rộng Mã lô đã chọn trong Danh sách lô trong kho để hiện toàn bộ danh sách nhiều sản phẩm chi tiết của một lô)(Mã Sản phẩm chi tiết; Tên Sản phẩm chi tiết; Tên màu; Tên kích thước; Số lượng cần giao theo phiếu; Số lượng thực tế đã giao; Số lượng chưa giao)
+-<<extend>> Lập Phiếu giao hàng: (Quy trình: Chọn Đơn đặt hàng đang ở trạng thái "3: Đã Chốt lô" hoặc "4: Đang giao" -> Hệ thống tự động lọc ra các Phiếu xuất kho giao hàng của đơn đó mà chưa được gán vào phiếu giao nào -> Chọn Phiếu xuất kho -> Chọn Người giao hàng từ ComboBox -> Nhập địa chỉ -> Lập phiếu. Trạng thái mặc định khi tạo xong là "0: Chưa giao") (Trigger hệ thống: Khi người dùng chuyển trạng thái Phiếu giao sang "1: Đang giao", tự động cập nhật Trạng thái Đơn đặt hàng tương ứng sang "4: Đang giao").
+-<<extend>> Cập nhật tiến độ giao hàng (Cập nhật số lượng thực tế khách đã nhận cho từng sản phẩm; đổi Trạng thái giao hàng; nhập Ghi chú lý do nếu xảy ra "Giao một phần" hoặc "Giao thất bại")
+-<<extend>> Xác nhận hoàn tất phiếu giao hàng (Khi trạng thái của Phiếu giao sang "3: Đã giao hoàn tất" -> Đổi trạng thái của riêng Phiếu giao đó thành "Hoàn tất" -> Trigger chạy vòng lặp kiểm tra bên Module 6: Đối chiếu tổng số lượng thực tế đã giao của tất cả các phiếu giao cộng lại so với tổng số lượng đặt của từng món sản phẩm chi tiết. Nếu vẫn còn món chưa giao đủ: Đơn đặt hàng giữ nguyên trạng thái "4: Đang giao".Nếu tất cả các món chi tiết đã giao đủ (Tổng đã giao = Tổng đặt) VÀ số lượng tồn kho của đơn hàng đó = 0: Hệ thống mới tự động chuyển trạng thái Đơn đặt hàng bên Module 6 thành "5: Hoàn tất".)
+-<<extend>> Tìm kiếm phiếu giao hàng
+
+
+LUỒNG NGHIỆP VỤ MAY - GIAO (Quy trình chuẩn A -> Z)
+A. Khi Có đơn đặt hàng.
+B. Ng QL Bán Hàng sẽ tạo đơn hàng: chọn nhiều sản phẩm chi tiết lặp lại nhiều lần trong cùng 1 đơn hàng ( Chọn loại sản phẩm -> Chọn sản phẩm -> Chọn sản phẩm chi tiết -> Nhập số lượng) sau đó nhập chọn các thông tin cần thiết khác.
+C. Khi Đã có đơn hàng mới trong danh sách nhưng Trạng thái đơn phải là "1: Đã duyệt" thì mới được tạo lô
+D. Ng QL SX sẽ tạo lô và chọn đơn hàng đó để tự nạp danh sách các Sản phẩm chi tiết vào lô.
+E. Khi Sản xuất xong hoặc Đang Sản xuất thì vẫn được lập phiếu Nhập kho Thành phẩm. 
+F. Khi đó Ng QL Kiểm định vào kho và tiến hành đánh giá sản phẩm đạt/lỗi 
+G. Khi có lỗi thì Ng QL Kiểm định lập phiếu Xuất kho Sửa lỗi kèm các sản phẩm chi tiết bị lỗi và kèm số lượng.
+H. Khi Sửa xong thì lại Lập phiếu Nhập kho Sau Sửa
+I. Nếu Ng QL Kiểm định đánh giá 100% sản phẩm đạt và Ng QL Kho kiểm đủ 100% số lượng thì nhấn Chốt Lô.
+K. Ng QL Kho (Thủ kho) thấy lô của đơn đó đã chốt thì bắt đầu lập phiếu xuất kho giao hàng. Sau đó Điều vận lập phiếu giao hàng tương ứng (giao cùng lúc hoặc lắt nhắc từng đợt).
+L. Khi giao xong 100% số lượng của đơn đó thì mới kết thúc bằng trạng thái 3: Đã giao hoàn tất. 
+M. Quan trọng nhất là xuyên suốt quá trình từ "Có đơn đặt hàng" tới "Đã giao hoàn tất" các trạng thái trên toàn database và cả giao diện phải đồng bộ với nhau.
+N. Khi giao Thất bại thì Ng QL Giao Hàng lập phiếu Nhập kho hàng bị hoàn trả và đưa lại vào kho.
+
+
+===================================================================================
+8. DỮ LIỆU MẪU HỆ THỐNG (SAMPLE DATA SEEDING)
+===================================================================================
+
+8.1. Bảng NHAN_VIEN (Module 2)
+-----------------------------------------------------------------------------------
+*(Lưu ý mật khẩu gốc là 123456, Hash BCrypt tương ứng: $2a$12$2rGy5lnIfY8uIetYHf2pGuXufJqdJyZ.vuiHw4fS5q/8a5YjR5ec2)*
+
+MaNV  | HoTen                 | GioiTinh | BoPhan               | ChucVu    | TrangThaiLamViec | TrangThaiTK
+NV001 | Giám đốc Admin        | 0        | Ban Giám đốc         | Giám đốc  | 1                | 1
+NV002 | Nguyễn Văn Bán        | 0        | Bán hàng             | Quản lý   | 1                | 1
+NV003 | Trần Thị Sản Xuất     | 1        | Sản xuất             | Quản lý   | 1                | 1
+NV004 | Lê Văn Chất Lượng     | 0        | Kiểm định Chất lượng | Quản lý   | 1                | 1
+NV005 | Phạm Thị Kho          | 1        | Kho                  | Quản lý   | 1                | 1
+NV006 | Hoàng Văn Điều Vận    | 0        | Giao hàng            | Quản lý   | 1                | 1
+NV007 | Nguyễn Văn Tài        | 0        | Giao hàng            | Nhân viên | 1                | 0
+NV008 | Trần Văn Xế           | 0        | Giao hàng            | Nhân viên | 1                | 0
+NV009 | Bùi Văn Chạy          | 0        | Giao hàng            | Nhân viên | 1                | 0
+NV999 | [Tài xế thuê ngoài]   | 0        | Giao hàng            | Nhân viên | 1                | 0
+
+
+8.2. Bảng LOAI_SAN_PHAM (Module 3.1)
+-----------------------------------------------------------------------------------
+MaLoai | TenLoai | MoTa                          | TrangThai
+01     | Áo      | Các loại áo nam nữ thời trang | 1
+02     | Quần    | Quần dài, quần tây, quần jean | 1
+03     | Đầm     | Đầm liền, váy công sở nữ      | 1
+
+
+8.3. Bảng MAU_SAC (Module 3.5 - 10 Màu)
+-----------------------------------------------------------------------------------
+MaMau | TenMau           | TrangThai
+1     | Trắng            | 1
+2     | Đen              | 1
+3     | Xanh Navy        | 1
+4     | Xanh Dương       | 1
+5     | Đỏ Đô            | 1
+6     | Vàng Be          | 1
+7     | Xám Chuột        | 1
+8     | Hồng Pastel      | 1
+9     | Xanh Rêu         | 1
+10    | Kẻ Sọc Trắng Đen | 1
+
+
+8.4. Bảng KICH_THUOC (Module 3.6 - Size chữ từ S đến XXXL, Size số từ 20 đến 30)
+-----------------------------------------------------------------------------------
+MaKichThuoc | TenKichThuoc | TrangThai
+1           | S            | 1
+2           | M            | 1
+3           | L            | 1
+4           | XL           | 1
+5           | XXL          | 1
+6           | XXXL         | 1
+7           | 20           | 1
+8           | 21           | 1
+9           | 22           | 1
+10          | 23           | 1
+11          | 24           | 1
+12          | 25           | 1
+13          | 26           | 1
+14          | 27           | 1
+15          | 28           | 1
+16          | 29           | 1
+17          | 30           | 1
+
+
+8.5. Bảng SAN_PHAM (Module 3.2 - Hình & Thiết kế lưu mảng link)
+-----------------------------------------------------------------------------------
+MaSP  | TenSP                  | TenLoai | DonVi | MoTa                 | UrlHinh                                                        | UrlFile                                                             | TrangThai
+01001 | Áo Polo ngắn tay Nam   | Áo      | Cái   | Áo thun cá sấu cộc   | http://ctymay.com/img/p1_1.jpg, http://ctymay.com/img/p1_2.jpg | http://ctymay.com/rap/p1_rap.dxf, http://ctymay.com/doc/p1_spec.pdf | 1
+02001 | Quần Tây công sở Nam   | Quần    | Chiếc | Quần âu đứng dáng    | http://ctymay.com/img/p2_1.jpg                                 | http://ctymay.com/rap/p2_rap.dxf                                    | 1
+03001 | Đầm dáng chữ A Nữ      | Đầm     | Cái   | Đầm dạo phố công sở  | http://ctymay.com/img/p3_1.jpg, http://ctymay.com/img/p3_2.jpg | http://ctymay.com/doc/p3_mau.pdf                                    | 1
+
+
+8.6. Bảng SAN_PHAM_CHI_TIET (Module 3.3 - 10 Biến thể chi tiết)
+-----------------------------------------------------------------------------------
+MaSPCT    | TenLoai | TenSP                 | TenSPCT                                  | TenMau           | TenKichThuoc | TrangThai
+010010001 | Áo      | Áo Polo ngắn tay Nam  | Áo Polo ngắn tay Nam - Trắng - M         | Trắng            | M            | 1
+010010002 | Áo      | Áo Polo ngắn tay Nam  | Áo Polo ngắn tay Nam - Trắng - L         | Trắng            | L            | 1
+010010003 | Áo      | Áo Polo ngắn tay Nam  | Áo Polo ngắn tay Nam - Đen - L           | Đen              | L            | 1
+010010004 | Áo      | Áo Polo ngắn tay Nam  | Áo Polo ngắn tay Nam - Xanh Navy - XL    | Xanh Navy        | XL           | 1
+020010001 | Quần    | Quần Tây công sở Nam  | Quần Tây công sở Nam - Đen - 28          | Đen              | 28           | 1
+020010002 | Quần    | Quần Tây công sở Nam  | Quần Tây công sở Nam - Đen - 29          | Đen              | 29           | 1
+020010003 | Quần    | Quần Tây công sở Nam  | Quần Tây công sở Nam - Xám Chuột - 30    | Xám Chuột        | 30           | 1
+030010001 | Đầm     | Đầm dáng chữ A Nữ     | Đầm dáng chữ A Nữ - Đỏ Đô - S            | Đỏ Đô            | S            | 1
+030010002 | Đầm     | Đầm dáng chữ A Nữ     | Đầm dáng chữ A Nữ - Hồng Pastel - M      | Hồng Pastel      | M            | 1
+030010003 | Đầm     | Đầm dáng chữ A Nữ     | Đầm dáng chữ A Nữ - Kẻ Sọc Trắng Đen - L | Kẻ Sọc Trắng Đen | L            | 1
+
+
+8.7. Bảng KHACH_HANG (Module 5)
+-----------------------------------------------------------------------------------
+MaKH | TenKH                     | TongSoDonDaDat
+101  | Công ty Thời trang Việt   | 2
+102  | Tập đoàn May mặc Global   | 1
+103  | Tổng công ty Dệt may Xuất | 0
+
+
+===================================================================================
+8.8. KỊCH BẢN CHỨNG TỪ DỮ LIỆU ĐỘNG (LUỒNG THỰC TẾ: A -> B -> C -> D -> E -> F -> G -> H -> I -> K -> L)
+===================================================================================
+
+[Bước A & B] Khách hàng đặt mua -> Quản lý Bán hàng tạo Đơn đặt hàng
+-----------------------------------------------------------------------------------
+- Bảng DON_DAT_HANG:
+  MaDonHang     | MaKH | TenKH                   | ThoiGianDat | DiaChiGiaoHang    | NguoiLapDon    | NgayHenGiao | TongSoLuongDat | TongSoLuongDaGiao | TrangThai
+  DH-280626-001 | 101  | Công ty Thời trang Việt | 28/06/2026  | KCN Tân Bình, HCM | Nguyễn Văn Bán | 15/07/2026  | 1000           | 0                 | 0 (Chưa duyệt)
+
+- Bảng DON_DAT_HANG_CHI_TIET (Chọn nhiều SPCT lặp lại):
+  MaDonHang     | MaSPCT    | SoLuongDat | SoLuongDaGiao | SoLuongConLai
+  DH-280626-001 | 010010002 | 600        | 0             | 600            -> (Áo Polo Trắng - Size L)
+  DH-280626-001 | 010010003 | 400        | 0             | 400            -> (Áo Polo Đen - Size L)
+
+
+[Bước C] Giám đốc duyệt đơn đặt hàng
+-----------------------------------------------------------------------------------
+- Cập nhật DON_DAT_HANG: Đổi TrangThai = 1 (Đã duyệt - Chờ sản xuất). Thỏa điều kiện để tạo lô.
+
+
+[Bước D] Quản lý Sản xuất tạo Lô theo đơn hàng đã duyệt
+-----------------------------------------------------------------------------------
+- Bảng LO_SAN_XUAT:
+  MaLo          | MaDonHang     | NgayTaoLo  | NguoiTaoLoId | TrangThaiSanXuat | TrangThaiKiemDinh
+  LO-280626-001 | DH-280626-001 | 28/06/2026 | NV003        | 1 (Đang SX)      | 0 (Chưa QC)
+
+- Bảng LO_SAN_XUAT_CHI_TIET (Hệ thống tự động nạp từ đơn hàng sang):
+  MaLo          | MaSPCT    | SoLuongSanXuat | NgayBatDauMay
+  LO-280626-001 | 010010002 | 600            | 28/06/2026
+  LO-280626-001 | 010010003 | 400            | 28/06/2026
+
+*(Trigger tự động cập nhật DON_DAT_HANG: TrangThai = 2 [Đang sản xuất])*
+
+
+[Bước E] Xưởng may xong -> Lập Phiếu Nhập Kho Thành Phẩm (Chưa kiểm định)
+-----------------------------------------------------------------------------------
+- Bảng PHIEU_NHAP_KHO (Header): PN-280626-001 | Loại: Nhập kho thành phẩm | MaLo: LO-280626-001 | Người lập: NV005 (Thủ kho)
+- Bảng PHIEU_NHAP_KHO_CHI_TIET:
+  MaPhieuNhap   | MaSPCT    | SoLuong
+  PN-280626-001 | 010010002 | 600
+  PN-280626-001 | 010010003 | 400
+- Trạng thái Bảng KHO lúc này: SoLuongNhapKho = 1000 -> TrangThaiKho = 2 (Đã đủ số lượng).
+
+
+[Bước F & G] Quản lý Kiểm định (QC) vào đánh giá -> Phát hiện lỗi -> Lập phiếu xuất sửa
+-----------------------------------------------------------------------------------
+1. QC đánh giá thực tế trên kệ: Đạt 900 cái, Lỗi 100 cái (Áo đen size L bị loang màu).
+2. Cập nhật Bảng KHO: 
+   - MaSPCT 010010002: SoLuongQCDat = 600 | SoLuongQCLoi = 0
+   - MaSPCT 010010003: SoLuongQCDat = 300 | SoLuongQCLoi = 100
+   *(TrangThaiKiemDinh của Lô = 2: Không đạt - Cần sửa)*.
+3. Lập Phiếu Xuất Kho Sửa Lỗi (Mang trả xưởng may):
+   - PHIEU_XUAT_KHO: PX-280626-ERR | Loại: Xuất kho sửa lỗi | MaLo: LO-280626-001 | Người lập: NV003
+   - PHIEU_XUAT_KHO_CHI_TIET: MaSPCT = 010010003 | SoLuong = 100.
+   *(Kho hàng lỗi SoLuongQCLoi giảm từ 100 về 0)*.
+
+
+[Bước H & I] May lại xong -> Nhập kho sau sửa -> Đạt chuẩn 100% -> Chốt Lô
+-----------------------------------------------------------------------------------
+1. Xưởng sửa xong 100 áo đen -> Thủ kho lập Phiếu Nhập Sau Sửa:
+   - PHIEU_NHAP_KHO: PN-290626-FIX | Loại: Nhập kho sau sửa | MaLo: LO-280626-001
+   - PHIEU_NHAP_KHO_CHI_TIET: MaSPCT = 010010003 | SoLuong = 100.
+2. QC kiểm tra lại 100 áo này -> Đạt chuẩn -> Cập nhật Bảng KHO (MaSPCT 010010003): SoLuongQCDat = 400.
+3. Lúc này Bảng KHO đạt chỉ tiêu vàng: Đủ số lượng (1000) + QC Đạt chuẩn (1000).
+4. Admin nhấn nút [CHỐT LÔ] -> TrangThaiKiemDinh của Lô = 3 (Đạt chuẩn).
+*(Trigger tự động búng DON_DAT_HANG sang TrangThai = 3 [Đã chốt lô - Chờ giao])*
+
+
+[Bước K & L] Quản lý Kho xuất hàng -> Điều vận lập Phiếu giao -> Hoàn tất
+-----------------------------------------------------------------------------------
+1. Thủ kho lập Phiếu Xuất Kho Giao Hàng: 
+   - PHIEU_XUAT_KHO: PX-290626-OUT | Loại: Xuất kho giao hàng | MaLo: LO-280626-001 | SL: 1000
+2. Điều vận lập Phiếu Giao Hàng gán cho tài xế Tài:
+   - PHIEU_GIAO_HANG: PG-290626-001 | Tham chiếu: PX-290626-OUT | Tài xế: NV007 | TrangThai = 0 (Chưa giao)
+3. Xe lăn bánh -> Đổi TrangThai = 1 (Đang giao) -> *(DON_DAT_HANG đồng bộ sang 4: Đang giao)*.
+4. Khách ký nhận đủ 1000 áo -> Điều vận cập nhật PG-290626-001 sang TrangThai = 3 (Đã giao hoàn tất).
+5. Hệ thống đối chiếu: Tổng đã giao (1000) = Tổng đặt (1000).
+*(TỰ ĐỘNG CHỐT DON_DAT_HANG SANG TRẠNG THÁI CUỐI CÙNG: 5 [Hoàn tất])*
