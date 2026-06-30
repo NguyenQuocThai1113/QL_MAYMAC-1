@@ -1,0 +1,43 @@
+﻿using System;
+using System.Collections.Generic;
+
+namespace WebApp_QLMAYMAC_1.Models;
+
+public partial class DonDatHang
+{
+    public string MaDonHang { get; set; } = null!;
+
+    public int MaKh { get; set; }
+
+    public string TenKh { get; set; } = null!;
+
+    public DateTime ThoiGianDat { get; set; }
+
+    public string DiaChiGiaoHang { get; set; } = null!;
+
+    public string NguoiLapDonId { get; set; } = null!;
+
+    public string NguoiLapDon { get; set; } = null!;
+
+    public DateTime NgayHenGiao { get; set; }
+
+    public int TongSoLuongDat { get; set; }
+
+    public int TongSoLuongDaGiao { get; set; }
+
+    public byte TrangThai { get; set; }
+
+    public virtual ICollection<DonDatHangChiTiet> DonDatHangChiTiets { get; set; } = new List<DonDatHangChiTiet>();
+
+    public virtual LoSanXuat? LoSanXuat { get; set; }
+
+    public virtual KhachHang MaKhNavigation { get; set; } = null!;
+
+    public virtual NhanVien NguoiLapDonNavigation { get; set; } = null!;
+
+    public virtual ICollection<PhieuGiaoHang> PhieuGiaoHangs { get; set; } = new List<PhieuGiaoHang>();
+
+    public virtual ICollection<PhieuNhapKho> PhieuNhapKhos { get; set; } = new List<PhieuNhapKho>();
+
+    public virtual ICollection<PhieuXuatKho> PhieuXuatKhos { get; set; } = new List<PhieuXuatKho>();
+}

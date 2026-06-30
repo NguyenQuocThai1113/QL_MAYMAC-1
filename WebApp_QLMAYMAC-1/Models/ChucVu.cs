@@ -1,17 +1,13 @@
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
+﻿using System;
+using System.Collections.Generic;
 
-namespace WebApp_QLMAYMAC_1.Models
+namespace WebApp_QLMAYMAC_1.Models;
+
+public partial class ChucVu
 {
-    [Table("ChucVu")]
-    public class ChucVu
-    {
-        [Key]
-        public int MaChucVu { get; set; }
+    public int MaChucVu { get; set; }
 
-        [Required, MaxLength(100)]
-        public string TenChucVu { get; set; } = string.Empty;
+    public string TenChucVu { get; set; } = null!;
 
-        public ICollection<NhanVien> NhanViens { get; set; } = new List<NhanVien>();
-    }
+    public virtual ICollection<NhanVien> NhanViens { get; set; } = new List<NhanVien>();
 }

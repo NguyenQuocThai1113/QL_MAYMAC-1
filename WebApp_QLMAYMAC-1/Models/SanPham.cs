@@ -1,36 +1,27 @@
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
+ï»¿using System;
+using System.Collections.Generic;
 
-namespace WebApp_QLMAYMAC_1.Models
+namespace WebApp_QLMAYMAC_1.Models;
+
+public partial class SanPham
 {
-    [Table("SanPham")]
-    public class SanPham
-    {
-        [Key]
-        public int MaSanPham { get; set; }
+    public string MaSanPham { get; set; } = null!;
 
-        [Required, MaxLength(150)]
-        public string TenSanPham { get; set; } = string.Empty;
+    public string TenSanPham { get; set; } = null!;
 
-        public int MaLoai { get; set; }
+    public int MaLoai { get; set; }
 
-        [MaxLength(500)]
-        public string? MoTa { get; set; }
+    public string DonVi { get; set; } = null!;
 
-        [MaxLength(30)]
-        public string DonViTinh { get; set; } = "Cái";
+    public string? MoTa { get; set; }
 
-        [MaxLength(500)]
-        public string? HinhAnh { get; set; }
+    public byte TrangThai { get; set; }
 
-        public bool TrangThai { get; set; } = true;
-        public DateTime NgayTao { get; set; } = DateTime.Now;
-        public DateTime NgayCapNhat { get; set; } = DateTime.Now;
+    public virtual LoaiSanPham MaLoaiNavigation { get; set; } = null!;
 
-        [ForeignKey("MaLoai")]
-        public LoaiSanPham? LoaiSanPham { get; set; }
+    public virtual ICollection<SanPhamChiTiet> SanPhamChiTiets { get; set; } = new List<SanPhamChiTiet>();
 
-        public ICollection<SanPham_MauSac> SanPham_MauSacs { get; set; } = new List<SanPham_MauSac>();
-        public ICollection<SanPham_KichThuoc> SanPham_KichThuocs { get; set; } = new List<SanPham_KichThuoc>();
-    }
+    public virtual SanPhamHinhAnh? SanPhamHinhAnh { get; set; }
+
+    public virtual ICollection<SanPhamThietKe> SanPhamThietKes { get; set; } = new List<SanPhamThietKe>();
 }

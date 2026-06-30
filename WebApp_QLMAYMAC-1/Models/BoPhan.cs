@@ -1,20 +1,13 @@
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
+﻿using System;
+using System.Collections.Generic;
 
-namespace WebApp_QLMAYMAC_1.Models
+namespace WebApp_QLMAYMAC_1.Models;
+
+public partial class BoPhan
 {
-    [Table("BoPhan")]
-    public class BoPhan
-    {
-        [Key]
-        public int MaBoPhan { get; set; }
+    public int MaBoPhan { get; set; }
 
-        [Required, MaxLength(100)]
-        public string TenBoPhan { get; set; } = string.Empty;
+    public string TenBoPhan { get; set; } = null!;
 
-        [MaxLength(300)]
-        public string? MoTa { get; set; }
-
-        public ICollection<NhanVien> NhanViens { get; set; } = new List<NhanVien>();
-    }
+    public virtual ICollection<NhanVien> NhanViens { get; set; } = new List<NhanVien>();
 }

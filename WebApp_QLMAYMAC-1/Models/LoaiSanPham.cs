@@ -1,23 +1,17 @@
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
+﻿using System;
+using System.Collections.Generic;
 
-namespace WebApp_QLMAYMAC_1.Models
+namespace WebApp_QLMAYMAC_1.Models;
+
+public partial class LoaiSanPham
 {
-    [Table("LoaiSanPham")]
-    public class LoaiSanPham
-    {
-        [Key]
-        public int MaLoai { get; set; }
+    public int MaLoai { get; set; }
 
-        [Required, MaxLength(100)]
-        public string TenLoai { get; set; } = string.Empty;
+    public string TenLoai { get; set; } = null!;
 
-        [MaxLength(300)]
-        public string? MoTa { get; set; }
+    public string? MoTa { get; set; }
 
-        public bool TrangThai { get; set; } = true;
-        public DateTime NgayTao { get; set; } = DateTime.Now;
+    public byte TrangThai { get; set; }
 
-        public ICollection<SanPham> SanPhams { get; set; } = new List<SanPham>();
-    }
+    public virtual ICollection<SanPham> SanPhams { get; set; } = new List<SanPham>();
 }

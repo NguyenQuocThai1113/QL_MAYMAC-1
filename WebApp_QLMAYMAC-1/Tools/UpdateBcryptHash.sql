@@ -1,11 +1,11 @@
 -- Cập nhật mật khẩu tất cả tài khoản mẫu sang BCrypt hash
--- Mật khẩu gốc: Password@123
--- BCrypt hash (workFactor=12): $2a$12$ALJS0HXIMdPJ6n8yddukUuDqL4g6MQHaSRIR1M4fo8GyNCk7./udu
+-- Mật khẩu gốc: 123456
+-- BCrypt hash (workFactor=12): $2a$12$6yNIxvSLEAspBEhwxP8RG.JzWjf280fZQrT5C01yH75pNVqQ0OKca
 
 USE QuanLySanXuatPhanPhoi;
 GO
 
-DECLARE @BcryptHash VARCHAR(256) = '$2a$12$ALJS0HXIMdPJ6n8yddukUuDqL4g6MQHaSRIR1M4fo8GyNCk7./udu';
+DECLARE @BcryptHash VARCHAR(256) = '$2a$12$6yNIxvSLEAspBEhwxP8RG.JzWjf280fZQrT5C01yH75pNVqQ0OKca';
 
 UPDATE TaiKhoan SET MatKhau = @BcryptHash;
 GO

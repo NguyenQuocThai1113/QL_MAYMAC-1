@@ -71,7 +71,7 @@ namespace WebApp_QLMAYMAC_1.DTOs
 
     public class DoiTrangThaiTaiKhoanRequest
     {
-        public byte TrangThaiMoi { get; set; }  // 0: Khoá, 1: M? khoá
+        public byte TrangThaiMoi { get; set; }  // 0: Khoá, 1: Mở khoá
     }
 
     // ---- SanPham ----

@@ -1,44 +1,35 @@
-using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
+﻿using System;
+using System.Collections.Generic;
 
-namespace WebApp_QLMAYMAC_1.Models
+namespace WebApp_QLMAYMAC_1.Models;
+
+public partial class NhanVien
 {
-    [Table("NhanVien")]
-    public class NhanVien
-    {
-        [Key]
-        public int MaNhanVien { get; set; }
+    public string MaNhanVien { get; set; } = null!;
 
-        [Required, MaxLength(100)]
-        public string HoTen { get; set; } = string.Empty;
+    public string HoTen { get; set; } = null!;
 
-        public DateOnly? NgaySinh { get; set; }
+    public byte GioiTinh { get; set; }
 
-        [MaxLength(10)]
-        public string? GioiTinh { get; set; }
+    public int MaBoPhan { get; set; }
 
-        [MaxLength(15)]
-        public string? SoDienThoai { get; set; }
+    public int MaChucVu { get; set; }
 
-        [MaxLength(150)]
-        public string? Email { get; set; }
+    public byte TrangThaiLamViec { get; set; }
 
-        [MaxLength(300)]
-        public string? DiaChi { get; set; }
+    public virtual ICollection<DonDatHang> DonDatHangs { get; set; } = new List<DonDatHang>();
 
-        public int? MaBoPhan { get; set; }
-        public int? MaChucVu { get; set; }
+    public virtual ICollection<LoSanXuat> LoSanXuats { get; set; } = new List<LoSanXuat>();
 
-        public bool TrangThai { get; set; } = true;
-        public DateTime NgayTao { get; set; } = DateTime.Now;
-        public DateTime NgayCapNhat { get; set; } = DateTime.Now;
+    public virtual BoPhan MaBoPhanNavigation { get; set; } = null!;
 
-        [ForeignKey("MaBoPhan")]
-        public BoPhan? BoPhan { get; set; }
+    public virtual ChucVu MaChucVuNavigation { get; set; } = null!;
 
-        [ForeignKey("MaChucVu")]
-        public ChucVu? ChucVu { get; set; }
+    public virtual ICollection<PhieuGiaoHang> PhieuGiaoHangs { get; set; } = new List<PhieuGiaoHang>();
 
-        public TaiKhoan? TaiKhoan { get; set; }
-    }
+    public virtual ICollection<PhieuNhapKho> PhieuNhapKhos { get; set; } = new List<PhieuNhapKho>();
+
+    public virtual ICollection<PhieuXuatKho> PhieuXuatKhos { get; set; } = new List<PhieuXuatKho>();
+
+    public virtual TaiKhoan? TaiKhoan { get; set; }
 }
