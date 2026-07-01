@@ -36,15 +36,13 @@ namespace WebApp_QLMAYMAC_1.DTOs
     {
         public string HoTen { get; set; } = string.Empty;
         public DateOnly? NgaySinh { get; set; }
-        public string? GioiTinh { get; set; }
+        public byte GioiTinh { get; set; }
         public string? SoDienThoai { get; set; }
         public string? Email { get; set; }
         public string? DiaChi { get; set; }
         public int? MaBoPhan { get; set; }
         public int? MaChucVu { get; set; }
-        public string TenDangNhap { get; set; } = string.Empty;
-        public string MatKhauTamThoi { get; set; } = string.Empty;
-        public int MaVaiTro { get; set; }
+        public string? MatKhauTamThoi { get; set; } // Có thể rỗng, hệ thống sẽ tự động gán là "123456"
     }
 
     public class CapNhatThongTinRequest
@@ -60,7 +58,7 @@ namespace WebApp_QLMAYMAC_1.DTOs
     public class CapNhatThongTinAdminRequest
     {
         public string HoTen { get; set; } = string.Empty;
-        public string? GioiTinh { get; set; }
+        public byte? GioiTinh { get; set; }
         public DateOnly? NgaySinh { get; set; }
         public string? DiaChi { get; set; }
         public string? SoDienThoai { get; set; }
