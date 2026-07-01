@@ -16,7 +16,7 @@ namespace WebApp_QLMAYMAC_1.DTOs
         public string? HoTen { get; set; }
         public string? VaiTro { get; set; }
         public string? BoPhan { get; set; }
-        public int MaNhanVien { get; set; }
+        public string? MaNhanVien { get; set; }
     }
 
     public class DoiMatKhauRequest
@@ -27,7 +27,7 @@ namespace WebApp_QLMAYMAC_1.DTOs
 
     public class DatLaiMatKhauRequest
     {
-        public int MaTaiKhoan { get; set; }
+        public string MaNhanVien { get; set; } = string.Empty;
         public string MatKhauMoi { get; set; } = string.Empty;
     }
 
@@ -49,11 +49,12 @@ namespace WebApp_QLMAYMAC_1.DTOs
 
     public class CapNhatThongTinRequest
     {
-        public string? GioiTinh { get; set; }
+        public string? HoTen { get; set; }
+        public byte? GioiTinh { get; set; }
         public DateOnly? NgaySinh { get; set; }
-        public string? DiaChi { get; set; }
         public string? SoDienThoai { get; set; }
         public string? Email { get; set; }
+        public string? DiaChi { get; set; }
     }
 
     public class CapNhatThongTinAdminRequest
@@ -138,7 +139,7 @@ namespace WebApp_QLMAYMAC_1.DTOs
         public bool TrangThai { get; set; } = true;
     }
 
-    // ---- SanPhamChiTiet (Lô s?n xu�t) ----
+    // ---- SanPhamChiTiet (Lô sản xuất) ----
     public class TaoLoSanXuatRequest
     {
         public int MaSanPham { get; set; }
@@ -172,7 +173,6 @@ namespace WebApp_QLMAYMAC_1.DTOs
     {
         public int MaChiTiet { get; set; }
         public string LoaiPhieu { get; set; } = string.Empty;
-        // "Nhập sản xuất" | "Nhập sau sửa lỗi"
         public int SoLuong { get; set; }
         public int NguoiLapId { get; set; }
         public string? GhiChu { get; set; }
@@ -181,7 +181,6 @@ namespace WebApp_QLMAYMAC_1.DTOs
     public class LapPhieuXuatKhoRequest
     {
         public int MaChiTiet { get; set; }
-        // LoaiPhieu luôn là "Xuất sửa lỗi" với xuất kho
         public int SoLuong { get; set; }
         public int NguoiLapId { get; set; }
         public string? GhiChu { get; set; }

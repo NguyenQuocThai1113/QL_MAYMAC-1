@@ -27,18 +27,19 @@ namespace WebApp_QLMAYMAC_1.Services
 
             var claims = new[]
             {
-                new Claim(ClaimTypes.NameIdentifier, taiKhoan.MaTaiKhoan.ToString()),
-                new Claim(ClaimTypes.Name,           taiKhoan.TenDangNhap),
-                new Claim(ClaimTypes.Role,           taiKhoan.VaiTro?.TenVaiTro ?? ""),
-                new Claim("MaNhanVien",              taiKhoan.MaNhanVien.ToString()),
-                new Claim("HoTen",                   taiKhoan.NhanVien?.HoTen ?? ""),
+                new Claim(ClaimTypes.NameIdentifier, taiKhoan.MaNhanVien),
+                new Claim(ClaimTypes.Name,           taiKhoan.MaNhanVien),
+                new Claim(ClaimTypes.Role,           taiKhoan.MaNhanVienNavigation?.MaChucVuNavigation?.TenChucVu ?? "Chưa Phân Công"),
+                new Claim("MaNhanVien",              taiKhoan.MaNhanVien),
+                new Claim("HoTen",                   taiKhoan.MaNhanVienNavigation?.HoTen ?? ""),
+                new Claim("BoPhan",                  taiKhoan.MaNhanVienNavigation?.MaBoPhanNavigation?.TenBoPhan ?? "Chưa Phân Công"),
             };
 
             var token = new JwtSecurityToken(
-                issuer:   _config["Jwt:Issuer"],
+                issuer: _config["Jwt:Issuer"],
                 audience: _config["Jwt:Audience"],
-                claims:   claims,
-                expires:  DateTime.UtcNow.AddHours(
+                claims: claims,
+                expires: DateTime.UtcNow.AddHours(
                     double.Parse(_config["Jwt:ExpiresHours"] ?? "8")),
                 signingCredentials: new SigningCredentials(key, SecurityAlgorithms.HmacSha256)
             );

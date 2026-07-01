@@ -34,10 +34,16 @@ CREATE TABLE ChucVu (
 CREATE TABLE NhanVien (
     MaNhanVien       CHAR(5)       NOT NULL, 
     HoTen            NVARCHAR(100) NOT NULL,
+    NgaySinh         DATE          NULL,         
+    SoDienThoai      VARCHAR(15)   NULL,         
+    Email            VARCHAR(150)  NULL,        
+    DiaChi           NVARCHAR(300) NULL,        
     GioiTinh         TINYINT       NOT NULL DEFAULT 0, -- 0: Nam, 1: Nữ
     MaBoPhan         INT           NOT NULL,
     MaChucVu         INT           NOT NULL,
     TrangThaiLamViec TINYINT       NOT NULL DEFAULT 0, -- 0: Chưa làm, 1: Đang làm, 2: Nghỉ phép, 3: Nghỉ việc
+    NgayTao          DATETIME      NOT NULL DEFAULT GETDATE(), 
+    NgayCapNhat      DATETIME      NOT NULL DEFAULT GETDATE(), 
 
     CONSTRAINT PK_NhanVien PRIMARY KEY (MaNhanVien),
     CONSTRAINT FK_NhanVien_BoPhan FOREIGN KEY (MaBoPhan) REFERENCES BoPhan(MaBoPhan),
@@ -66,6 +72,7 @@ CREATE TABLE LoaiSanPham (
     TenLoai   NVARCHAR(100) NOT NULL,
     MoTa      NVARCHAR(300) NULL,
     TrangThai TINYINT       NOT NULL DEFAULT 0, 
+    NgayTao   DATETIME      NOT NULL DEFAULT GETDATE(),
 
     CONSTRAINT PK_LoaiSanPham PRIMARY KEY (MaLoai),
     CONSTRAINT CHK_LoaiSP_TrangThai CHECK (TrangThai IN (0, 1))
@@ -92,6 +99,8 @@ CREATE TABLE SanPham (
     DonVi          NVARCHAR(30)  NOT NULL, 
     MoTa           NVARCHAR(500) NULL,
     TrangThai      TINYINT       NOT NULL DEFAULT 0, 
+    NgayTao        DATETIME      NOT NULL DEFAULT GETDATE(), 
+    NgayCapNhat    DATETIME      NOT NULL DEFAULT GETDATE(), 
 
     CONSTRAINT PK_SanPham PRIMARY KEY (MaSanPham),
     CONSTRAINT FK_SanPham_LoaiSP FOREIGN KEY (MaLoai) REFERENCES LoaiSanPham(MaLoai)
@@ -132,6 +141,8 @@ CREATE TABLE SanPhamChiTiet (
     MaKichThuoc     INT           NOT NULL,
     TenSPCT         NVARCHAR(200) NOT NULL,
     TrangThai       TINYINT       NOT NULL DEFAULT 0,
+    NgayTao         DATETIME      NOT NULL DEFAULT GETDATE(), 
+    NgayCapNhat     DATETIME      NOT NULL DEFAULT GETDATE(), 
 
     CONSTRAINT PK_SanPhamChiTiet PRIMARY KEY (MaSPCT),
     CONSTRAINT FK_SPCT_SanPham FOREIGN KEY (MaSanPham) REFERENCES SanPham(MaSanPham),
@@ -441,7 +452,7 @@ BEGIN
 END;
 GO
 
--- [ĐÃ NÂNG CẤP TỐI THƯỢNG] Xử lý Nhập kho chuẩn Set-Based (Dùng CTE gom nhóm Batch)
+-- Xử lý Nhập kho chuẩn Set-Based (Dùng CTE gom nhóm Batch)
 CREATE TRIGGER TR_PhieuNhapKho_XuLy ON PhieuNhapKho_ChiTiet AFTER INSERT AS
 BEGIN
     SET NOCOUNT ON;
@@ -473,12 +484,11 @@ BEGIN
 END;
 GO
 
--- [ĐÃ NÂNG CẤP TỐI THƯỢNG] Xử lý Xuất kho chuẩn Set-Based (Chống bẫy trùng phiếu trong Batch)
+-- Xử lý Xuất kho chuẩn Set-Based (Chống bẫy trùng phiếu trong Batch)
 CREATE TRIGGER TR_PhieuXuatKho_XuLy ON PhieuXuatKho_ChiTiet AFTER INSERT AS
 BEGIN
     SET NOCOUNT ON;
 
-    -- Nhánh 1: Gom tổng Batch cho Xuất sửa lỗi
     WITH CTE_XuatSuaLoi AS (
         SELECT p.MaLo, i.MaSPCT, SUM(i.SoLuong) AS TongSL
         FROM inserted i JOIN PhieuXuatKho p ON i.MaPhieuXuat = p.MaPhieuXuat
@@ -489,7 +499,6 @@ BEGIN
     SET k.SoLuongQCLoi = k.SoLuongQCLoi - cte.TongSL
     FROM Kho k JOIN CTE_XuatSuaLoi cte ON k.MaLo = cte.MaLo AND k.MaSPCT = cte.MaSPCT;
 
-    -- Nhánh 2: Gom tổng Batch cho Xuất bán hàng / xuất khác
     WITH CTE_XuatBan AS (
         SELECT p.MaLo, i.MaSPCT, SUM(i.SoLuong) AS TongSL
         FROM inserted i JOIN PhieuXuatKho p ON i.MaPhieuXuat = p.MaPhieuXuat
@@ -500,7 +509,6 @@ BEGIN
     SET k.SoLuongXuatKho = k.SoLuongXuatKho + cte.TongSL
     FROM Kho k JOIN CTE_XuatBan cte ON k.MaLo = cte.MaLo AND k.MaSPCT = cte.MaSPCT;
 
-    -- Kiểm tra âm kho tập trung cho toàn bộ Batch xuất bán
     IF EXISTS (
         SELECT 1 FROM Kho k 
         JOIN inserted i ON k.MaSPCT = i.MaSPCT 

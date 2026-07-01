@@ -17,6 +17,10 @@ public partial class SanPhamChiTiet
 
     public byte TrangThai { get; set; }
 
+    public DateTime NgayTao { get; set; }
+
+    public DateTime NgayCapNhat { get; set; }
+
     public virtual ICollection<DonDatHangChiTiet> DonDatHangChiTiets { get; set; } = new List<DonDatHangChiTiet>();
 
     public virtual ICollection<Kho> Khos { get; set; } = new List<Kho>();

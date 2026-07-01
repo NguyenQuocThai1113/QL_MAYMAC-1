@@ -13,5 +13,7 @@ public partial class LoaiSanPham
 
     public byte TrangThai { get; set; }
 
+    public DateTime NgayTao { get; set; }
+
     public virtual ICollection<SanPham> SanPhams { get; set; } = new List<SanPham>();
 }

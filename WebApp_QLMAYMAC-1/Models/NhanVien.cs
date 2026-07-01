@@ -9,6 +9,14 @@ public partial class NhanVien
 
     public string HoTen { get; set; } = null!;
 
+    public DateOnly? NgaySinh { get; set; }
+
+    public string? SoDienThoai { get; set; }
+
+    public string? Email { get; set; }
+
+    public string? DiaChi { get; set; }
+
     public byte GioiTinh { get; set; }
 
     public int MaBoPhan { get; set; }
@@ -16,6 +24,10 @@ public partial class NhanVien
     public int MaChucVu { get; set; }
 
     public byte TrangThaiLamViec { get; set; }
+
+    public DateTime NgayTao { get; set; }
+
+    public DateTime NgayCapNhat { get; set; }
 
     public virtual ICollection<DonDatHang> DonDatHangs { get; set; } = new List<DonDatHang>();
 

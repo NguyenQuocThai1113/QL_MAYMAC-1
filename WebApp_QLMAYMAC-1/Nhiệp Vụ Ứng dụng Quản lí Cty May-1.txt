@@ -11,7 +11,7 @@ Actor: Tất cả User
 -<<include>> Đăng nhập Hệ thống ( Tên tài khoản là Mã nhân viên, mật khẩu mặc định là 123456 => đã hash: $2a$12$2rGy5lnIfY8uIetYHf2pGuXufJqdJyZ.vuiHw4fS5q/8a5YjR5ec2)
 -<<extend>> Đăng xuất Hệ thống
 -<<include>> Xem Thông tin Cá nhân
--<<extend>> Cập Nhật Thông tin Cá nhân ( tất cả thông tin được phép sửa trừ: mã nhân viên, tên tài khoản, chức vụ, bộ phận, trạng thái làm việc)
+-<<extend>> Cập Nhật Thông tin Cá nhân ( tất cả thông tin được phép sửa trừ: mã nhân viên, chức vụ, bộ phận, trạng thái làm việc)
 -<<extend>> Đổi mật khẩu ( Nhập Mật khẩu Cũ và Mật khẩu mới)
 
 
@@ -20,7 +20,7 @@ Actor: Admin
 
 -<<include>> Xem danh sách nhân viên ( Mã Nhân viên (char(5), cũng là tên tài khoản đăng nhập, ví dụ: NV001 tự tạo, tự tăng, Admin là NV001 Pass: 123456); Họ tên(nvarchar); Giới tính (0 [Nam],1 [Nữ]); Bộ phận(Ban Giám đốc, Sản xuất, Kiểm định Chất lượng, Bán hàng, Giao hàng, Chưa Phân Công); Chức vụ(Giám đốc, Quản lý, Nhân viên, Chưa Phân Công); Trạng thái làm việc (tinyint(Chưa làm việc (mặc định), Đang làm việc, nghỉ phép, Đã Nghỉ việc)), Trạng thái tài khoản (0 [Đã khoá (mặc định)],1 [Đang hoạt động]))
 -<<extend>> Thêm Nhân viên mới (Mã nhân viên (tự tạo tự tăng) ; tên tài khoản đăng nhập luôn là MÃ Nhân viên;chức vụ và bộ phận mặc định là chưa phân công; Mật khẩu mặc định là 123456 )
--<<extend>> Xem chi tiết Nhân viên ( xem thông tin cá nhân và tài khoản, mật khẩu)
+-<<extend>> Xem chi tiết Nhân viên ( Mã nhân viên, Họ tên, Ngày sinh, Giới tính, số điện thoại, email, địa chỉ, tên bộ phận, Ngày tạo, Ngày cập nhật, tên chức vụ, mật khẩu)
 -<<extend>> Cập nhật thông tin Nhân viên (sửa mọi thông tin)
 -<<extend>> Xoá nhân viên ( phải đã khoá tài khoản, phải là Đã nghỉ việc, phải không có dính ràng buộc)
 -<<extend>> Tìm kiếm nhân viên ( tìm bằng Mã nhân viên, tên, Giới tính, Bộ Phận, Chức vụ, Trạng thái làm việc, Trạng thái tài khoản)
@@ -34,7 +34,7 @@ có các Module con sau: Quản lý Loại Sản phẩm, Quản lý Sản phẩm
 3.1. Quản lý Loại Sản phẩm
 Actor: Admin
 
--<<include>> Xem danh sách loại sản phẩm (Mã loại; Tên loại ( nvarchar, Áo, Quần, Đầm,...); Mô tả; Trạng thái (0 [Đã ngừng kinh doanh](mặc định),1 [Đang kinh doanh]))
+-<<include>> Xem danh sách loại sản phẩm (Mã loại; Tên loại ( nvarchar, Áo, Quần, Đầm,...); Mô tả; Ngày tạo; Trạng thái (0 [Đã ngừng kinh doanh](mặc định),1 [Đang kinh doanh]))
 -<<extend>> Thêm loại sản phẩm (Mã loại (int 0-99, tự tạo, tự tăng), Tên loại, Mô tả, Trạng thái)
 -<<extend>> Sửa loại sản phẩm (chỉ sửa Tên loại, Mô tả, đổi trạng thái)
 -<<extend>> Tìm loại sản phẩm (tìm theo Mã loại, Tên loại, Trạng thái)
@@ -46,7 +46,7 @@ Actor: Admin
 -<<extend>> Thêm Sản phẩm (Mã sản phẩm (char(5) = 2 ký tự đầu là Mã loại + 3 ký tự sau là int tự tạo, tự tăng), Tên sản phẩm, loại sản phẩm, đơn vị, mô tả, Chèn nhiều hình Sản phẩm (url), Chèn nhiều file thiết kế (url); Trạng thái)
 -<<extend>> Sửa Sản phẩm (sửa mọi thông tin trừ mã sản phẩm)
 -<<extend>> Tìm Sản phẩm (Tìm theo Mã, tên, loại,đơn vị, trạng thái)
--<<extend>> Chi tiết Sản phẩm (hiện chi tiết mọi thông tin sản phẩm đó cả mô tả, hình, file thiết kế)
+-<<extend>> Chi tiết Sản phẩm (hiện chi tiết mọi thông tin sản phẩm đó cả mô tả, hình, file thiết kế, Ngày tạo, Ngày cập nhật)
 
 Actor: các User còn lại
 -<<include>> Xem danh sách Sản phẩm (Mã Sản phẩm; Tên Sản phẩm ; Tên loại Sản phẩm; Đơn vị; Trạng thái)
@@ -56,7 +56,7 @@ Actor: các User còn lại
 3.3. Quản lý Sản phẩm Chi tiết
 Actor: Admin
 
--<<include>> Xem danh sách Sản phẩm Chi tiết (Mã Sản phẩm chi tiết (char(9) = 2 ký tự đầu là Mã loại + 3 ký tự sau là Mã Sản phẩm + 4 ký tự sau là int tự tạo tự tăng); Tên loại sản phẩm; Tên Sản phẩm  ; Tên Sản phẩm chi tiết (nvarchar, (Áo Polo ngắn tay Nam - Xanh phối Đen - XL)); Tên màu (nvarchar, (Xanh phối Đen); Tên Kích thước (nvarchar, (XL)); Trạng thái (0 [Đã ngừng kinh doanh](mặc định),1 [Đang kinh doanh])).
+-<<include>> Xem danh sách Sản phẩm Chi tiết (Mã Sản phẩm chi tiết (char(9) = 2 ký tự đầu là Mã loại + 3 ký tự sau là Mã Sản phẩm + 4 ký tự sau là int tự tạo tự tăng); Tên loại sản phẩm; Tên Sản phẩm  ; Tên Sản phẩm chi tiết (nvarchar, (Áo Polo ngắn tay Nam - Xanh phối Đen - XL)); Tên màu (nvarchar, (Xanh phối Đen); Tên Kích thước (nvarchar, (XL)); Ngày tạo; Ngày cập nhật; Trạng thái (0 [Đã ngừng kinh doanh](mặc định),1 [Đang kinh doanh])).
 -<<extend>> Thêm Sản phẩm Chi tiết (Mã Sản phẩm chi tiết (char(9) tự tạo tự tăng);Tên Sản phẩm chi tiết,Tên màu,Tên Kích thước,Trạng thái ). Quy trình thêm (Chọn loại sản phẩm, chọn sản phẩm, nhập tên sản phẩm, chọn màu, chọn kích thước, chọn trạng thái)
 -<<extend>> Sửa Sản phẩm Chi tiết  (trừ sửa mã)
 -<<extend>> Tìm Sản phẩm Chi tiết (tìm theo Mã, tên, màu, kích thước, trạng thái)
