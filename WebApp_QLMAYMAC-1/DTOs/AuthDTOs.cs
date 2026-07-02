@@ -1,3 +1,5 @@
+using System.ComponentModel.DataAnnotations;
+
 namespace WebApp_QLMAYMAC_1.DTOs
 {
     // ---- Auth ----
@@ -133,6 +135,58 @@ namespace WebApp_QLMAYMAC_1.DTOs
     {
         public string TenSize { get; set; } = string.Empty;
         public bool TrangThai { get; set; } = true;
+    }
+
+    //---- LoSanXuat ----
+    public class TaoLoSanXuatDTO
+    {
+
+
+        [Required(ErrorMessage = "Mã đơn hàng không được để trống")]
+        public string MaDonHang { get; set; }
+
+        [Required(ErrorMessage = "Người tạo lô không được để trống")]
+        public string NguoiTaoLoId { get; set; }
+
+        [Required]
+        [MinLength(1, ErrorMessage = "Phải có ít nhất 1 chi tiết sản phẩm trong lô")]
+        public List<TaoLoSanXuatChiTietDTO> ChiTietLos { get; set; }
+    }
+
+    public class TaoLoSanXuatChiTietDTO
+    {
+        [Required]
+        public string MaSPCT { get; set; }
+
+        [Required]
+        [Range(1, int.MaxValue, ErrorMessage = "Số lượng sản xuất phải lớn hơn 0")]
+        public int SoLuongSanXuat { get; set; }
+
+        [Required]
+        public DateOnly NgayBatDauMay { get; set; }
+    }
+
+    // ---- Kho ----
+    public class LapPhieuNhapKhoRequest
+    {
+        [Required] public string MaLo { get; set; } = null!;
+        [Required] public string LoaiPhieuNhap { get; set; } = null!;
+        [Required] public string NguoiLapId { get; set; } = null!;
+        [Required] public List<ChiTietPhieuRequest> ChiTiets { get; set; } = new();
+    }
+
+    public class LapPhieuXuatKhoRequest
+    {
+        [Required] public string MaLo { get; set; } = null!;
+        [Required] public string LoaiPhieuXuat { get; set; } = null!; // Đã bổ sung
+        [Required] public string NguoiLapId { get; set; } = null!;
+        [Required] public List<ChiTietPhieuRequest> ChiTiets { get; set; } = new();
+    }
+
+    public class ChiTietPhieuRequest
+    {
+        [Required] public string MaSpct { get; set; } = null!;
+        [Required][Range(1, int.MaxValue)] public int SoLuong { get; set; }
     }
 
 

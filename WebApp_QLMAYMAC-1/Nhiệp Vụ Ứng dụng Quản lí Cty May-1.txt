@@ -2,6 +2,8 @@ Nhiệp Vụ Ứng dụng Quản lí Cty May
 
 có các Actor sau: Giám đốc (Admin), Người Quản lý Sản xuất, Người Quản lý Kiểm định Chất lượng, Người Quản lý Kho, Người Quản lí Bán hàng, Người Quản lí Giao hàng.
 
+Các Roles User để phân quyền truy cập dựa vào Tên Bộ Phận và Tên Chức vụ: Ban Giám đốc - Giám đốc, Sản xuất - Quản lý, Kiểm định Chất lượng - Quản lý, Bán hàng - Quản lý, Giao hàng - Quản lý, Giao hàng - Nhân viên, Chưa Phân Công.
+
 các Module chính: Quản lý Tài khoản, Quản lý Nhân viên, Quản lý Sản phẩm,Quản lý Kho, Quản lý nhập xuất kho, Quản lý Đơn đặt hàng, Quản lý Khách hàng, Quản lý Giao hàng.
 
 
@@ -332,9 +334,9 @@ MaKH | TenKH                     | TongSoDonDaDat
 [Bước K & L] Quản lý Kho xuất hàng -> Điều vận lập Phiếu giao -> Hoàn tất
 -----------------------------------------------------------------------------------
 1. Thủ kho lập Phiếu Xuất Kho Giao Hàng: 
-   - PHIEU_XUAT_KHO: PX-290626-OUT | Loại: Xuất kho giao hàng | MaLo: LO-280626-001 | SL: 1000
+   - PHIEU_XUAT_KHO: PX-290626-001 | Loại: Xuất kho giao hàng | MaLo: LO-280626-001 | SL: 1000
 2. Điều vận lập Phiếu Giao Hàng gán cho tài xế Tài:
-   - PHIEU_GIAO_HANG: PG-290626-001 | Tham chiếu: PX-290626-OUT | Tài xế: NV007 | TrangThai = 0 (Chưa giao)
+   - PHIEU_GIAO_HANG: PG-290626-001 | Tham chiếu: PX-290626-001 | Tài xế: NV007 | TrangThai = 0 (Chưa giao)
 3. Xe lăn bánh -> Đổi TrangThai = 1 (Đang giao) -> *(DON_DAT_HANG đồng bộ sang 4: Đang giao)*.
 4. Khách ký nhận đủ 1000 áo -> Điều vận cập nhật PG-290626-001 sang TrangThai = 3 (Đã giao hoàn tất).
 5. Hệ thống đối chiếu: Tổng đã giao (1000) = Tổng đặt (1000).

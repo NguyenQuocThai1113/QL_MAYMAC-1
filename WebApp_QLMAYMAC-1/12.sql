@@ -741,13 +741,13 @@ INSERT INTO PhieuNhapKho_ChiTiet (MaPhieuNhap, MaSPCT, SoLuong) VALUES
 
 PRINT N'---> BƯỚC 4: Lập chứng từ Xuất kho & Gán vào Phiếu giao';
 INSERT INTO PhieuXuatKho (MaPhieuXuat, LoaiPhieuXuat, NgayLap, MaLo, MaDonHang, NguoiLapId)
-VALUES ('PX-290626-OUT', N'Xuất kho giao hàng', '2026-06-29 07:00:00', 'LO-280626-001', 'DH-280626-001', 'NV005');
+VALUES ('PX-290626-001', N'Xuất kho giao hàng', '2026-06-29 07:00:00', 'LO-280626-001', 'DH-280626-001', 'NV005');
 
 INSERT INTO PhieuXuatKho_ChiTiet (MaPhieuXuat, MaSPCT, SoLuong) VALUES 
-('PX-290626-OUT', '010010002', 600), ('PX-290626-OUT', '010010003', 400);
+('PX-290626-001', '010010002', 600), ('PX-290626-001', '010010003', 400);
 
 INSERT INTO PhieuGiaoHang (MaPhieuGiao, MaDonHang, MaPhieuXuat, MaLo, TenKH, DiaChiGiaoHang, MaNV, TenNguoiGiao, TrangThai, NgayLap)
-VALUES ('PG-290626-001', 'DH-280626-001', 'PX-290626-OUT', 'LO-280626-001', N'Công ty Thời trang Việt', N'KCN Tân Bình, HCM', 'NV007', N'Nguyễn Văn Tài', 0, '2026-06-29 07:30:00');
+VALUES ('PG-290626-001', 'DH-280626-001', 'PX-290626-001', 'LO-280626-001', N'Công ty Thời trang Việt', N'KCN Tân Bình, HCM', 'NV007', N'Nguyễn Văn Tài', 0, '2026-06-29 07:30:00');
 
 INSERT INTO PhieuGiaoHang_ChiTiet (MaPhieuGiao, MaSPCT, SoLuongCanGiao) VALUES 
 ('PG-290626-001', '010010002', 600), ('PG-290626-001', '010010003', 400);
