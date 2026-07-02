@@ -187,7 +187,7 @@ CREATE TABLE DonDatHang_ChiTiet (
     MaSPCT         CHAR(9)     NOT NULL,
     SoLuongDat     INT         NOT NULL,
     SoLuongDaGiao  INT         NOT NULL DEFAULT 0,
-    SoLuongConLai  AS (SoLuongDat - SoLuongDaGiao),
+    SoLuongConLai  AS (CASE WHEN SoLuongDat > SoLuongDaGiao THEN SoLuongDat - SoLuongDaGiao ELSE 0 END),
 
     CONSTRAINT PK_DonDatHang_ChiTiet PRIMARY KEY (MaDonHang, MaSPCT),
     CONSTRAINT FK_DDHCT_DonHang FOREIGN KEY (MaDonHang) REFERENCES DonDatHang(MaDonHang) ON DELETE CASCADE,
@@ -524,45 +524,55 @@ BEGIN
 END;
 GO
 
+-- ĐÃ FIX BỞI AI: Đồng bộ chính xác Đơn Hàng cho cả trạng thái Giao một phần (2) và Hoàn tất (3)
 CREATE TRIGGER TR_PhieuGiaoHang_MasterUpdate ON PhieuGiaoHang AFTER UPDATE AS
 BEGIN
     SET NOCOUNT ON;
-    IF NOT UPDATE(TrangThai) RETURN;
 
     IF EXISTS (SELECT 1 FROM inserted WHERE TrangThai = 1)
     BEGIN
-        UPDATE ddh SET ddh.TrangThai = 4 
-        FROM DonDatHang ddh JOIN inserted i ON ddh.MaDonHang = i.MaDonHang WHERE i.TrangThai = 1 AND ddh.TrangThai = 3;
+        UPDATE DonDatHang
+        SET TrangThai = 4
+        WHERE MaDonHang IN (SELECT MaDonHang FROM inserted WHERE TrangThai = 1)
+          AND TrangThai < 4;
     END
 
-    IF EXISTS (SELECT 1 FROM inserted WHERE TrangThai = 3)
+    IF EXISTS (SELECT 1 FROM inserted WHERE TrangThai IN (2, 3))
     BEGIN
         UPDATE ddct
-        SET ddct.SoLuongDaGiao = ISNULL((
-            SELECT SUM(pghct.SoLuongThucTe)
-            FROM PhieuGiaoHang pgh JOIN PhieuGiaoHang_ChiTiet pghct ON pgh.MaPhieuGiao = pghct.MaPhieuGiao
-            WHERE pgh.MaDonHang = ddct.MaDonHang AND pghct.MaSPCT = ddct.MaSPCT AND pgh.TrangThai = 3
-        ), 0)
+        SET 
+            ddct.SoLuongDaGiao = ISNULL((
+                SELECT SUM(pghct.SoLuongThucTe)
+                FROM PhieuGiaoHang pgh
+                JOIN PhieuGiaoHang_ChiTiet pghct ON pgh.MaPhieuGiao = pghct.MaPhieuGiao
+                WHERE pgh.MaDonHang = ddct.MaDonHang 
+                  AND pghct.MaSPCT = ddct.MaSPCT 
+                  AND pgh.TrangThai IN (2, 3) 
+            ), 0)
         FROM DonDatHang_ChiTiet ddct
-        WHERE ddct.MaDonHang IN (SELECT DISTINCT MaDonHang FROM inserted WHERE TrangThai = 3);
+        JOIN inserted i ON ddct.MaDonHang = i.MaDonHang
+        WHERE i.TrangThai IN (2, 3);
 
-        UPDATE ddh
-        SET ddh.TongSoLuongDaGiao = ISNULL((
-            SELECT SUM(SoLuongDaGiao) FROM DonDatHang_ChiTiet WHERE MaDonHang = ddh.MaDonHang
+        UPDATE dh
+        SET dh.TongSoLuongDaGiao = ISNULL((
+            SELECT SUM(SoLuongDaGiao) 
+            FROM DonDatHang_ChiTiet 
+            WHERE MaDonHang = dh.MaDonHang
         ), 0)
-        FROM DonDatHang ddh
-        WHERE ddh.MaDonHang IN (SELECT DISTINCT MaDonHang FROM inserted WHERE TrangThai = 3);
+        FROM DonDatHang dh
+        JOIN inserted i ON dh.MaDonHang = i.MaDonHang
+        WHERE i.TrangThai IN (2, 3);
 
-        UPDATE ddh
-        SET ddh.TrangThai = 5
-        FROM DonDatHang ddh
-        WHERE ddh.MaDonHang IN (SELECT DISTINCT MaDonHang FROM inserted WHERE TrangThai = 3)
-          AND ddh.TongSoLuongDaGiao >= ddh.TongSoLuongDat
-          AND ISNULL((
-              SELECT SUM(k.SoLuongNhapKho - k.SoLuongXuatKho) 
-              FROM Kho k JOIN LoSanXuat lsx ON k.MaLo = lsx.MaLo
-              WHERE lsx.MaDonHang = ddh.MaDonHang
-          ), 0) <= 0;
+        UPDATE dh
+        SET dh.TrangThai = 5
+        FROM DonDatHang dh
+        JOIN inserted i ON dh.MaDonHang = i.MaDonHang
+        WHERE i.TrangThai IN (2, 3)
+          AND NOT EXISTS (
+              SELECT 1 FROM DonDatHang_ChiTiet ddct 
+              WHERE ddct.MaDonHang = dh.MaDonHang 
+                AND ddct.SoLuongConLai > 0 
+          );
     END
 END;
 GO
@@ -739,6 +749,7 @@ INSERT INTO PhieuNhapKho_ChiTiet (MaPhieuNhap, MaSPCT, SoLuong) VALUES
 ('PN-280626-001', '010010002', 600), ('PN-280626-001', '010010003', 400);
 
 
+-- ĐÃ FIX BỞI AI: Đổi chữ OUT thành định dạng tăng dần 001
 PRINT N'---> BƯỚC 4: Lập chứng từ Xuất kho & Gán vào Phiếu giao';
 INSERT INTO PhieuXuatKho (MaPhieuXuat, LoaiPhieuXuat, NgayLap, MaLo, MaDonHang, NguoiLapId)
 VALUES ('PX-290626-001', N'Xuất kho giao hàng', '2026-06-29 07:00:00', 'LO-280626-001', 'DH-280626-001', 'NV005');
@@ -748,9 +759,6 @@ INSERT INTO PhieuXuatKho_ChiTiet (MaPhieuXuat, MaSPCT, SoLuong) VALUES
 
 INSERT INTO PhieuGiaoHang (MaPhieuGiao, MaDonHang, MaPhieuXuat, MaLo, TenKH, DiaChiGiaoHang, MaNV, TenNguoiGiao, TrangThai, NgayLap)
 VALUES ('PG-290626-001', 'DH-280626-001', 'PX-290626-001', 'LO-280626-001', N'Công ty Thời trang Việt', N'KCN Tân Bình, HCM', 'NV007', N'Nguyễn Văn Tài', 0, '2026-06-29 07:30:00');
-
-INSERT INTO PhieuGiaoHang_ChiTiet (MaPhieuGiao, MaSPCT, SoLuongCanGiao) VALUES 
-('PG-290626-001', '010010002', 600), ('PG-290626-001', '010010003', 400);
 
 
 PRINT N'---> BƯỚC 5: Giao hoàn tất -> Đối chiếu Đơn đặt hàng';
