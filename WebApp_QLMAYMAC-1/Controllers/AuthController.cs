@@ -37,7 +37,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 return Unauthorized(new DangNhapResponse
                 {
                     ThanhCong = false,
-                    ThongBao = "Tên Đăng nhập hoặc mật khẩu không đúng."
+                    ThongBao = "Tên đăng nhập hoặc mật khẩu không đúng."
                 });
 
             if (taiKhoan.TrangThaiTaiKhoan == 0)
@@ -49,6 +49,9 @@ namespace WebApp_QLMAYMAC_1.Controllers
 
             var token = _jwt.TaoToken(taiKhoan);
 
+            var boPhan = taiKhoan.MaNhanVienNavigation?.MaBoPhanNavigation?.TenBoPhan ?? "Chưa Phân Công";
+            var chucVu = taiKhoan.MaNhanVienNavigation?.MaChucVuNavigation?.TenChucVu ?? "Chưa Phân Công";
+
             return Ok(new DangNhapResponse
             {
                 ThanhCong = true,
@@ -56,8 +59,8 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 Token = token,
                 TenDangNhap = taiKhoan.MaNhanVien,
                 HoTen = taiKhoan.MaNhanVienNavigation?.HoTen,
-                VaiTro = taiKhoan.MaNhanVienNavigation?.MaChucVuNavigation?.TenChucVu,
-                BoPhan = taiKhoan.MaNhanVienNavigation?.MaBoPhanNavigation?.TenBoPhan,
+                VaiTro = $"{boPhan} - {chucVu}", // Trả về vai trò kết hợp cho Client xử lý giao diện
+                BoPhan = boPhan,
                 MaNhanVien = taiKhoan.MaNhanVien
             });
         }
@@ -87,9 +90,9 @@ namespace WebApp_QLMAYMAC_1.Controllers
             return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Đổi mật khẩu thành công." });
         }
 
-        // POST api/auth/datlaiquatkhau (Giám đốc Admin đặt lại mật khẩu của người khác về mặc định)
-        [HttpPost("datlaiquatkhau")]
-        [Authorize(Roles = "Giám đốc")]
+        // POST api/auth/datlaimatkhau (Chỉ Ban Giám đốc được phép reset mật khẩu của người khác)
+        [HttpPost("datlaimatkhau")]
+        [Authorize(Roles = "Ban Giám đốc - Giám đốc,Giám đốc")]
         public async Task<IActionResult> DatLaiMatKhau([FromBody] DatLaiMatKhauRequest req)
         {
             var taiKhoan = await _db.TaiKhoans.FindAsync(req.MaNhanVien);
@@ -103,7 +106,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
             return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Đặt lại mật khẩu thành công. Mật khẩu mặc định đã được thiết lập là '123456'." });
         }
 
-        // GET api/auth/me (xem thông tin cá nhân của chính mình - Xem đầy đủ thông tin)
+        // GET api/auth/me (xem thông tin cá nhân)
         [HttpGet("me")]
         [Authorize]
         public async Task<IActionResult> ThongTinCaNhan()
@@ -142,7 +145,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
             return result == null ? NotFound() : Ok(result);
         }
 
-        // PUT api/auth/capnhatthongtin (cho phép người dùng cập nhật mọi thông tin trừ ID, chức vụ, bộ phận, trạng thái làm việc)
+        // PUT api/auth/capnhatthongtin
         [HttpPut("capnhatthongtin")]
         [Authorize]
         public async Task<IActionResult> CapNhatThongTin([FromBody] CapNhatThongTinRequest req)

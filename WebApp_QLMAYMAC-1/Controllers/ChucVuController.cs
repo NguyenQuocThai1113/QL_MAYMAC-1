@@ -25,3 +25,24 @@ namespace WebApp_QLMAYMAC_1.Controllers
         }
     }
 }
+
+/*
+ [
+  {
+    "maChucVu": 1,
+    "tenChucVu": "Giám đốc"
+  },
+  {
+    "maChucVu": 2,
+    "tenChucVu": "Quản lý"
+  },
+  {
+    "maChucVu": 3,
+    "tenChucVu": "Nhân viên"
+  },
+  {
+    "maChucVu": 4,
+    "tenChucVu": "Chưa phân công"
+  }
+]
+ */

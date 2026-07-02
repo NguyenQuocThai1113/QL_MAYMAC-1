@@ -25,3 +25,36 @@ namespace WebApp_QLMAYMAC_1.Controllers
         }
     }
 }
+
+/*
+ [
+  {
+    "maBoPhan": 1,
+    "tenBoPhan": "Ban Giám đốc"
+  },
+  {
+    "maBoPhan": 2,
+    "tenBoPhan": "Bán hàng"
+  },
+  {
+    "maBoPhan": 3,
+    "tenBoPhan": "Sản xuất"
+  },
+  {
+    "maBoPhan": 4,
+    "tenBoPhan": "Kiểm định Chất lượng"
+  },
+  {
+    "maBoPhan": 5,
+    "tenBoPhan": "Kho"
+  },
+  {
+    "maBoPhan": 6,
+    "tenBoPhan": "Giao hàng"
+  },
+  {
+    "maBoPhan": 7,
+    "tenBoPhan": "Chưa phân công"
+  }
+]
+*/

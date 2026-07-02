@@ -7,11 +7,11 @@ using WebApp_QLMAYMAC_1.DTOs;
 namespace WebApp_QLMAYMAC_1.Controllers
 {
     /// <summary>
-    /// Quản lý Nhân viên — Admin (Giám đốc)
+    /// Quản lý Nhân viên — Admin (Ban Giám đốc - Giám đốc)
     /// </summary>
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize(Roles = "Giám đốc,Admin")]
+    [Authorize(Roles = "Ban Giám đốc - Giám đốc")]
     public class NhanVienController : ControllerBase
     {
         private readonly AppDbContext _db;
@@ -61,7 +61,6 @@ namespace WebApp_QLMAYMAC_1.Controllers
                               nv.TrangThaiLamViec == 2 ? "Nghỉ phép" :
                               nv.TrangThaiLamViec == 3 ? "Đã nghỉ việc" : "Chưa Phân Công",
                 TenDangNhap = nv.MaNhanVien,
-                VaiTro = nv.MaChucVuNavigation != null ? nv.MaChucVuNavigation.TenChucVu : "",
                 TrangThaiTK = nv.TaiKhoan == null ? "Đã khoá"
                               : nv.TaiKhoan.TrangThaiTaiKhoan == 1 ? "Hoạt động" : "Bị khoá"
             }).ToListAsync();
@@ -118,7 +117,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
             using var transaction = await _db.Database.BeginTransactionAsync();
             try
             {
-                // Dynamic NV-code auto-increment generation (NV001, NV002...)
+                // Tự động sinh mã nhân viên kế tiếp (NV001, NV002...)
                 var maxId = await _db.NhanViens
                     .Where(nv => nv.MaNhanVien.StartsWith("NV"))
                     .Select(nv => nv.MaNhanVien)
@@ -129,13 +128,9 @@ namespace WebApp_QLMAYMAC_1.Controllers
                     .Max() + 1;
                 var maNhanVien = $"NV{nextNumber:D3}";
 
-
-
-
                 // Gán trực tiếp default values là 7 (Bộ phận Chưa phân công) và 4 (Chức vụ Chưa phân công)
                 int maBoPhanValue = (req.MaBoPhan == null || req.MaBoPhan == 0) ? 7 : req.MaBoPhan.Value;
                 int maChucVuValue = (req.MaChucVu == null || req.MaChucVu == 0) ? 4 : req.MaChucVu.Value;
-
 
                 var nv = new Models.NhanVien
                 {
@@ -148,14 +143,14 @@ namespace WebApp_QLMAYMAC_1.Controllers
                     DiaChi = req.DiaChi,
                     MaBoPhan = maBoPhanValue,
                     MaChucVu = maChucVuValue,
-                    TrangThaiLamViec = 0, // "Chưa làm việc" as default
+                    TrangThaiLamViec = 0, // "Chưa làm việc" làm mặc định
                     NgayTao = DateTime.Now,
                     NgayCapNhat = DateTime.Now
                 };
                 _db.NhanViens.Add(nv);
                 await _db.SaveChangesAsync();
 
-                // Hashes "123456" as default using design specifications hash or BCrypt hashing on custom options
+                // Hashes "123456" làm mặc định bằng Bcrypt
                 string hashedPassword = "$2a$12$2rGy5lnIfY8uIetYHf2pGuXufJqdJyZ.vuiHw4fS5q/8a5YjR5ec2";
                 if (!string.IsNullOrWhiteSpace(req.MatKhauTamThoi) && req.MatKhauTamThoi != "123456")
                 {
@@ -212,7 +207,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
             if (tk == null)
                 return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Tài khoản không tồn tại." });
 
-            tk.MatKhau = "$2a$12$2rGy5lnIfY8uIetYHf2pGuXufJqdJyZ.vuiHw4fS5q/8a5YjR5ec2"; // Hash of "123456"
+            tk.MatKhau = "$2a$12$2rGy5lnIfY8uIetYHf2pGuXufJqdJyZ.vuiHw4fS5q/8a5YjR5ec2"; // Hash BCrypt của "123456"
             await _db.SaveChangesAsync();
 
             return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Đặt lại mật khẩu thành công. Mật khẩu mặc định là '123456'." });
@@ -241,13 +236,12 @@ namespace WebApp_QLMAYMAC_1.Controllers
             nv.SoDienThoai = req.SoDienThoai?.Trim() ?? nv.SoDienThoai;
             nv.Email = req.Email?.Trim() ?? nv.Email;
 
-            // Nếu cập nhật truyền lên 0 hoặc không truyền, gán fallback về 7 và 4
+            // Bộ phận và chức vụ fallback về 7 và 4
             if (req.MaBoPhan.HasValue)
                 nv.MaBoPhan = req.MaBoPhan.Value == 0 ? 7 : req.MaBoPhan.Value;
             if (req.MaChucVu.HasValue)
                 nv.MaChucVu = req.MaChucVu.Value == 0 ? 4 : req.MaChucVu.Value;
 
-            // Map standard work status
             nv.TrangThaiLamViec = req.TrangThai ? (byte)1 : (byte)3; // 1: Đang làm việc, 3: Đã nghỉ việc
             nv.NgayCapNhat = DateTime.Now;
 
@@ -288,7 +282,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
                     ThongBao = "Không thể xoá nhân viên chưa có trạng thái 'Đã nghỉ việc'."
                 });
 
-            // Ràng buộc 3: Không có dính ràng buộc khoá ngoại với các thực thể khác
+            // Ràng buộc 3: Không có dính ràng buộc khoá ngoại
             if (nv.DonDatHangs.Any() || nv.LoSanXuats.Any() || nv.PhieuGiaoHangs.Any() || nv.PhieuNhapKhos.Any() || nv.PhieuXuatKhos.Any())
                 return BadRequest(new ApiResponse
                 {

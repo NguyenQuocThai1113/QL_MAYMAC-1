@@ -115,13 +115,11 @@ namespace WebApp_QLMAYMAC_1.DTOs
     public class ThemMauSacRequest
     {
         public string TenMau { get; set; } = string.Empty;
-        public string? MaHex { get; set; }
     }
 
     public class CapNhatMauSacRequest
     {
         public string TenMau { get; set; } = string.Empty;
-        public string? MaHex { get; set; }
         public bool TrangThai { get; set; } = true;
     }
 

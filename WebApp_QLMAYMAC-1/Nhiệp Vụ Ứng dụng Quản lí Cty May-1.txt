@@ -39,7 +39,7 @@ Actor: Admin
 -<<extend>> Sửa loại sản phẩm (chỉ sửa Tên loại, Mô tả, đổi trạng thái)
 -<<extend>> Tìm loại sản phẩm (tìm theo Mã loại, Tên loại, Trạng thái)
 
-3.2. Quản lý Sản phẩm (1)
+3.2. Quản lý Sản phẩm (1) 
 Actor: Admin
 
 -<<include>> Xem danh sách Sản phẩm (Mã Sản phẩm; Tên Sản phẩm (nvarchar, (Áo Polo ngắn tay Nam,...)); Tên loại Sản phẩm; Đơn vị (nvarchar, Cái, Chiếc, Đôi,...); Trạng thái (0 [Đã ngừng kinh doanh](mặc định),1 [Đang kinh doanh]))
@@ -47,6 +47,8 @@ Actor: Admin
 -<<extend>> Sửa Sản phẩm (sửa mọi thông tin trừ mã sản phẩm)
 -<<extend>> Tìm Sản phẩm (Tìm theo Mã, tên, loại,đơn vị, trạng thái)
 -<<extend>> Chi tiết Sản phẩm (hiện chi tiết mọi thông tin sản phẩm đó cả mô tả, hình, file thiết kế, Ngày tạo, Ngày cập nhật)
+
+(Luồng xử lý Upload File: Lấy đường dẫn file gốc -> Kiểm tra cây thư mục FileSanPham\[MaSP]\..., NẾU CHƯA TỒN TẠI thì mới tạo mới (để bảo toàn dữ liệu cũ khi Update) -> Kiểm tra nếu tên file bị trùng thì tự động thêm (1), (2) -> Copy file vào thư mục đích -> Lấy đường dẫn tương đối lưu vào CSDL.)
 
 Actor: các User còn lại
 -<<include>> Xem danh sách Sản phẩm (Mã Sản phẩm; Tên Sản phẩm ; Tên loại Sản phẩm; Đơn vị; Trạng thái)
@@ -158,6 +160,7 @@ K. Ng QL Kho (Thủ kho) thấy lô của đơn đó đã chốt thì bắt đ�
 L. Khi giao xong 100% số lượng của đơn đó thì mới kết thúc bằng trạng thái 3: Đã giao hoàn tất. 
 M. Quan trọng nhất là xuyên suốt quá trình từ "Có đơn đặt hàng" tới "Đã giao hoàn tất" các trạng thái trên toàn database và cả giao diện phải đồng bộ với nhau.
 N. Khi giao Thất bại thì Ng QL Giao Hàng lập phiếu Nhập kho hàng bị hoàn trả và đưa lại vào kho.
+O. Người Giao hàng không được làm gì vì sẽ bị khoá tài khoản. Người cập nhật tiến độ giao hàng sẽ là Người Quản lý Giao hàng.
 
 
 ===================================================================================
