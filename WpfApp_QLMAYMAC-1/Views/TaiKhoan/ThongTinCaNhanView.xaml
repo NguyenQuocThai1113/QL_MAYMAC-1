@@ -1,148 +1,186 @@
 <?xml version="1.0" encoding="utf-8"?>
-<UserControl x:Class="WpfApp_QLMAYMAC_1.Views.ThongTinCaNhanView"
+<UserControl x:Class="WpfApp_QLMAYMAC_1.Views.TaiKhoan.ThongTinCaNhanView"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             Background="#F0F4F8">
+             Background="#F8F9FA">
+
+    <UserControl.Resources>
+        <Style TargetType="TextBlock" x:Key="LabelStyle">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#495057"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+        </Style>
+        <Style TargetType="Border" x:Key="InputBorderStyle">
+            <Setter Property="BorderBrush" Value="#CED4DA"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Background" Value="White"/>
+        </Style>
+        <Style TargetType="TextBox" x:Key="InputTextBoxStyle">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="Foreground" Value="#212529"/>
+        </Style>
+        <Style TargetType="TextBox" x:Key="ReadOnlyTextBoxStyle" BasedOn="{StaticResource InputTextBoxStyle}">
+            <Setter Property="IsReadOnly" Value="True"/>
+            <Setter Property="Foreground" Value="#6C757D"/>
+            <Setter Property="Background" Value="#E9ECEF"/>
+        </Style>
+        <Style TargetType="DatePicker" x:Key="InputDatePickerStyle">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="4,6"/>
+            <Setter Property="Foreground" Value="#212529"/>
+        </Style>
+        <Style TargetType="ComboBox" x:Key="InputComboBoxStyle">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="Foreground" Value="#212529"/>
+        </Style>
+    </UserControl.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="28,24" MaxWidth="600" HorizontalAlignment="Left">
+        <Grid Margin="24" MaxWidth="800">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
 
-            <!-- Tieu de -->
-            <StackPanel Margin="0,0,0,24">
-                <TextBlock Text="Thông Tin Cá Nhân" FontSize="22" FontWeight="Bold" Foreground="#1E3A5F"/>
-                <TextBlock Text="Xem và cập nhật thông tin của bạn"
-                           FontSize="13" Foreground="#64748B" Margin="0,4,0,0"/>
+            <StackPanel Grid.Row="0" Margin="0,0,0,20">
+                <TextBlock Text="👤  Thông Tin Cá Nhân" FontSize="24" FontWeight="Bold" Foreground="#212529"/>
+                <TextBlock Text="Xem và cập nhật thông tin tài khoản của bạn" FontSize="14" Foreground="#6C757D" Margin="0,4,0,0"/>
             </StackPanel>
 
-            <!-- Card thông tin -->
-            <Border Background="White" CornerRadius="12" Padding="28">
-                <Border.Effect>
-                    <DropShadowEffect BlurRadius="12" ShadowDepth="2" Opacity="0.08" Color="#000000"/>
-                </Border.Effect>
+            <Border Grid.Row="1" Background="White" CornerRadius="8" Padding="24" BorderBrush="#DEE2E6" BorderThickness="1">
                 <StackPanel>
-
-                    <!-- Avatar / tên -->
-                    <StackPanel Orientation="Horizontal" Margin="0,0,0,24">
-                        <Border Width="60" Height="60" CornerRadius="30" Background="#EFF6FF">
-                            <TextBlock Text="&#x1F464;" FontSize="28" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <StackPanel VerticalAlignment="Center" Margin="16,0,0,0">
-                            <TextBlock x:Name="TxtHoTen" FontSize="18" FontWeight="Bold" Foreground="#1E3A5F"/>
-                            <TextBlock x:Name="TxtVaiTro" FontSize="13" Foreground="#64748B" Margin="0,2,0,0"/>
-                        </StackPanel>
-                    </StackPanel>
-
-                    <Separator Background="#E2E8F0" Margin="0,0,0,20"/>
-
-                    <!-- Thong tin chi tiet -->
-                    <Grid>
+                    <!-- Row 1: MaNV, HoTen -->
+                    <Grid Margin="0,0,0,16">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="130"/>
                             <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="2*"/>
                         </Grid.ColumnDefinitions>
-                        <Grid.RowDefinitions>
-                            <RowDefinition Height="36"/>
-                            <RowDefinition Height="36"/>
-                            <RowDefinition Height="36"/>
-                            <RowDefinition Height="36"/>
-                            <RowDefinition Height="36"/>
-                            <RowDefinition Height="36"/>
-                        </Grid.RowDefinitions>
-
-                        <TextBlock Grid.Row="0" Grid.Column="0" Text="Bộ phận:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
-                        <TextBlock x:Name="TxtBoPhan" Grid.Row="0" Grid.Column="1" Foreground="#64748B" VerticalAlignment="Center"/>
-
-                        <TextBlock Grid.Row="1" Grid.Column="0" Text="Chức vụ:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
-                        <TextBlock x:Name="TxtChucVu" Grid.Row="1" Grid.Column="1" Foreground="#64748B" VerticalAlignment="Center"/>
-
-                        <TextBlock Grid.Row="2" Grid.Column="0" Text="Giới tính:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
-                        <TextBlock x:Name="TxtGioiTinh" Grid.Row="2" Grid.Column="1" Foreground="#64748B" VerticalAlignment="Center"/>
-
-                        <TextBlock Grid.Row="3" Grid.Column="0" Text="Ngày sinh:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
-                        <TextBlock x:Name="TxtNgaySinh" Grid.Row="3" Grid.Column="1" Foreground="#64748B" VerticalAlignment="Center"/>
-
-                        <TextBlock Grid.Row="4" Grid.Column="0" Text="Địa chỉ:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
-                        <TextBlock x:Name="TxtDiaChi" Grid.Row="4" Grid.Column="1" Foreground="#64748B" VerticalAlignment="Center" TextWrapping="Wrap"/>
-
-                        <TextBlock Grid.Row="5" Grid.Column="0" Text="Trạng thái:" FontWeight="SemiBold" Foreground="#374151" VerticalAlignment="Center"/>
-                        <TextBlock x:Name="TxtTrangThai" Grid.Row="5" Grid.Column="1" Foreground="#059669" VerticalAlignment="Center" FontWeight="SemiBold"/>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Mã nhân viên" Style="{StaticResource LabelStyle}"/>
+                            <Border Style="{StaticResource InputBorderStyle}">
+                                <TextBox x:Name="TxtMaNV" Style="{StaticResource ReadOnlyTextBoxStyle}"/>
+                            </Border>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Họ và tên (*)" Style="{StaticResource LabelStyle}"/>
+                            <Border Style="{StaticResource InputBorderStyle}">
+                                <TextBox x:Name="TxtHoTen" Style="{StaticResource InputTextBoxStyle}"/>
+                            </Border>
+                        </StackPanel>
                     </Grid>
 
-                    <Separator Background="#E2E8F0" Margin="0,20"/>
+                    <!-- Row 2: NgaySinh, GioiTinh -->
+                    <Grid Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Ngày sinh" Style="{StaticResource LabelStyle}"/>
+                            <Border Style="{StaticResource InputBorderStyle}">
+                                <DatePicker x:Name="DpNgaySinh" Style="{StaticResource InputDatePickerStyle}"/>
+                            </Border>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Giới tính" Style="{StaticResource LabelStyle}"/>
+                            <Border Style="{StaticResource InputBorderStyle}">
+                                <ComboBox x:Name="CboGioiTinh" Style="{StaticResource InputComboBoxStyle}">
+                                    <ComboBoxItem Content="Nam"/>
+                                    <ComboBoxItem Content="Nữ"/>
+                                </ComboBox>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
 
-                    <!-- Form cập nhật -->
-                    <TextBlock Text="Cập Nhật Thông Tin" FontSize="14" FontWeight="Bold"
-                               Foreground="#1E3A5F" Margin="0,0,0,4"/>
-                    <TextBlock Text="Bạn có thể cập nhật: giới tính, ngày sinh, địa chỉ, số điện thoại và email."
-                               FontSize="11" Foreground="#64748B" Margin="0,0,0,16" TextWrapping="Wrap"/>
+                    <!-- Row 3: SDT, Email -->
+                    <Grid Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Số điện thoại" Style="{StaticResource LabelStyle}"/>
+                            <Border Style="{StaticResource InputBorderStyle}">
+                                <TextBox x:Name="TxtSoDienThoai" Style="{StaticResource InputTextBoxStyle}"/>
+                            </Border>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Email" Style="{StaticResource LabelStyle}"/>
+                            <Border Style="{StaticResource InputBorderStyle}">
+                                <TextBox x:Name="TxtEmail" Style="{StaticResource InputTextBoxStyle}"/>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
 
-                    <!-- Giới tính -->
-                    <TextBlock Text="Giới tính" FontSize="12" FontWeight="SemiBold"
-                               Foreground="#374151" Margin="0,0,0,6"/>
-                    <Border BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="7" Background="#F8FAFC" Margin="0,0,0,14">
-                        <ComboBox x:Name="CboGioiTinh" BorderThickness="0" Background="Transparent"
-                                  FontSize="13" Padding="8,8">
-                            <ComboBoxItem Content="Nam"/>
-                            <ComboBoxItem Content="Nữ"/>
-                        </ComboBox>
+                    <!-- Row 4: DiaChi -->
+                    <TextBlock Text="Địa chỉ" Style="{StaticResource LabelStyle}"/>
+                    <Border Style="{StaticResource InputBorderStyle}" Margin="0,0,0,16">
+                        <TextBox x:Name="TxtDiaChi" Style="{StaticResource InputTextBoxStyle}" Height="60" AcceptsReturn="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"/>
                     </Border>
 
-                    <!-- Ngày sinh -->
-                    <TextBlock Text="Ngày sinh" FontSize="12" FontWeight="SemiBold"
-                               Foreground="#374151" Margin="0,0,0,6"/>
-                    <Border BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="7" Background="#F8FAFC" Margin="0,0,0,14">
-                        <DatePicker x:Name="DpkNgaySinh" BorderThickness="0" Background="Transparent"
-                                    FontSize="13" Padding="4,6"/>
+                    <!-- Row 5: BoPhan, ChucVu -->
+                    <Grid Margin="0,0,0,16">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="16"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Bộ phận" Style="{StaticResource LabelStyle}"/>
+                            <Border Style="{StaticResource InputBorderStyle}">
+                                <TextBox x:Name="TxtBoPhan" Style="{StaticResource ReadOnlyTextBoxStyle}"/>
+                            </Border>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Chức vụ" Style="{StaticResource LabelStyle}"/>
+                            <Border Style="{StaticResource InputBorderStyle}">
+                                <TextBox x:Name="TxtChucVu" Style="{StaticResource ReadOnlyTextBoxStyle}"/>
+                            </Border>
+                        </StackPanel>
+                    </Grid>
+
+                    <Border x:Name="PanelLoi" CornerRadius="4" Padding="12,10" Margin="0,10,0,0"
+                            Background="#F8D7DA" BorderBrush="#F5C6CB" BorderThickness="1" Visibility="Collapsed">
+                        <TextBlock x:Name="TxtLoi" FontSize="12" Foreground="#721C24" TextWrapping="Wrap"/>
                     </Border>
 
-                    <!-- Địa chỉ -->
-                    <TextBlock Text="Địa chỉ" FontSize="12" FontWeight="SemiBold"
-                               Foreground="#374151" Margin="0,0,0,6"/>
-                    <Border BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="7" Background="#F8FAFC" Margin="0,0,0,14">
-                        <TextBox x:Name="TxtDiaChi_Edit" BorderThickness="0" Background="Transparent"
-                                 FontSize="13" Padding="10,9"/>
-                    </Border>
-
-                    <TextBlock Text="Số điện thoại" FontSize="12" FontWeight="SemiBold"
-                               Foreground="#374151" Margin="0,0,0,6"/>
-                    <Border BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="7" Background="#F8FAFC">
-                        <TextBox x:Name="TxtSoDienThoai" BorderThickness="0" Background="Transparent"
-                                 FontSize="13" Padding="10,9"/>
-                    </Border>
-
-                    <TextBlock Text="Email" FontSize="12" FontWeight="SemiBold"
-                               Foreground="#374151" Margin="0,14,0,6"/>
-                    <Border BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="7" Background="#F8FAFC">
-                        <TextBox x:Name="TxtEmail" BorderThickness="0" Background="Transparent"
-                                 FontSize="13" Padding="10,9"/>
-                    </Border>
-
-                    <!-- Thong bao -->
-                    <Border x:Name="PanelThongBao" CornerRadius="6" Padding="10,8" Margin="0,14,0,0"
-                            Visibility="Collapsed">
-                        <TextBlock x:Name="TxtThongBao" FontSize="12" TextWrapping="Wrap"/>
-                    </Border>
-
-                    <Button x:Name="BtnLuuThongTin" Content="Lưu Thay Đổi"
-                            Click="BtnLuuThongTin_Click"
-                            Background="#2563EB" Foreground="White" BorderThickness="0"
-                            Height="40" Margin="0,16,0,0" Cursor="Hand">
-                        <Button.Template>
-                            <ControlTemplate TargetType="Button">
-                                <Border Background="{TemplateBinding Background}" CornerRadius="8">
-                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <ControlTemplate.Triggers>
-                                    <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter Property="Background" Value="#1D4ED8"/>
-                                    </Trigger>
-                                </ControlTemplate.Triggers>
-                            </ControlTemplate>
-                        </Button.Template>
-                    </Button>
-
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+                        <Button Content="Đổi Mật Khẩu" Click="BtnDoiMatKhau_Click" Style="{StaticResource {x:Static ToolBar.ButtonStyle}}"
+                                Background="#6C757D" Foreground="White" Height="38" Padding="20,0" Margin="0,0,10,0">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="{TemplateBinding Background}" CornerRadius="4">
+                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                        <Button x:Name="BtnLuu" Content="Lưu Thay Đổi" Click="BtnLuu_Click" Style="{StaticResource {x:Static ToolBar.ButtonStyle}}"
+                                Background="#007BFF" Foreground="White" Height="38" Padding="20,0">
+                            <Button.Template>
+                                <ControlTemplate TargetType="Button">
+                                    <Border Background="{TemplateBinding Background}" CornerRadius="4">
+                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Border>
+                                </ControlTemplate>
+                            </Button.Template>
+                        </Button>
+                    </StackPanel>
                 </StackPanel>
             </Border>
-        </StackPanel>
+        </Grid>
     </ScrollViewer>
 </UserControl>

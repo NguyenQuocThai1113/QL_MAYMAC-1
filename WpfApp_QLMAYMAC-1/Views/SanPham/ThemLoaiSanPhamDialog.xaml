@@ -6,77 +6,88 @@
         Width="460" SizeToContent="Height"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
-        Background="#F0F4F8">
+        Background="#F8F9FA">
 
-    <StackPanel Margin="28,24">
+    <Window.Resources>
+        <Style TargetType="TextBlock" x:Key="LabelStyle">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#495057"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+        </Style>
+        <Style TargetType="Border" x:Key="InputBorderStyle">
+            <Setter Property="BorderBrush" Value="#CED4DA"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Background" Value="White"/>
+        </Style>
+        <Style TargetType="TextBox" x:Key="InputTextBoxStyle">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="Foreground" Value="#212529"/>
+        </Style>
+    </Window.Resources>
 
-        <TextBlock Text="&#x1F5C2;  Thêm Loại Sản Phẩm" FontSize="18" FontWeight="Bold"
-                   Foreground="#1E3A5F" Margin="0,0,0,20"/>
+    <StackPanel Margin="24">
 
-        <Border Background="White" CornerRadius="10" Padding="24">
-            <Border.Effect>
-                <DropShadowEffect BlurRadius="10" ShadowDepth="1" Opacity="0.08" Color="#000000"/>
-            </Border.Effect>
+        <TextBlock Text="&#x1F5C2;  Thêm Loại Sản Phẩm" FontSize="20" FontWeight="Bold"
+                   Foreground="#212529" Margin="0,0,0,20"/>
+
+        <Border Background="White" CornerRadius="8" Padding="24" BorderBrush="#DEE2E6" BorderThickness="1">
             <StackPanel>
 
                 <!-- Tên loại -->
-                <TextBlock Text="Tên loại *" FontSize="12" FontWeight="SemiBold"
-                           Foreground="#374151" Margin="0,0,0,6"/>
-                <Border BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="7"
-                        Background="#F8FAFC" Margin="0,0,0,16">
-                    <TextBox x:Name="TxtTenLoai" BorderThickness="0" Background="Transparent"
-                             FontSize="13" Padding="10,9"/>
+                <TextBlock Text="Tên loại *" Style="{StaticResource LabelStyle}"/>
+                <Border Style="{StaticResource InputBorderStyle}" Margin="0,0,0,16">
+                    <TextBox x:Name="TxtTenLoai" Style="{StaticResource InputTextBoxStyle}"/>
                 </Border>
 
                 <!-- Mô tả -->
-                <TextBlock Text="Mô tả" FontSize="12" FontWeight="SemiBold"
-                           Foreground="#374151" Margin="0,0,0,6"/>
-                <Border BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="7"
-                        Background="#F8FAFC" Margin="0,0,0,6">
-                    <TextBox x:Name="TxtMoTa" BorderThickness="0" Background="Transparent"
-                             FontSize="13" Padding="10,9" Height="80"
+                <TextBlock Text="Mô tả" Style="{StaticResource LabelStyle}"/>
+                <Border Style="{StaticResource InputBorderStyle}" Margin="0,0,0,6">
+                    <TextBox x:Name="TxtMoTa" Style="{StaticResource InputTextBoxStyle}" Height="80"
                              AcceptsReturn="True" TextWrapping="Wrap"
                              VerticalScrollBarVisibility="Auto"/>
                 </Border>
 
                 <!-- Thông báo lỗi -->
-                <Border x:Name="PanelLoi" CornerRadius="6" Padding="10,8" Margin="0,12,0,0"
-                        Background="#FEF2F2" Visibility="Collapsed">
-                    <TextBlock x:Name="TxtLoi" FontSize="12" Foreground="#DC2626" TextWrapping="Wrap"/>
+                <Border x:Name="PanelLoi" CornerRadius="4" Padding="12,10" Margin="0,12,0,0"
+                        Background="#F8D7DA" BorderBrush="#F5C6CB" BorderThickness="1" Visibility="Collapsed">
+                    <TextBlock x:Name="TxtLoi" FontSize="12" Foreground="#721C24" TextWrapping="Wrap"/>
                 </Border>
 
             </StackPanel>
         </Border>
 
         <!-- Nút hành động -->
-        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
-            <Button Content="Hủy" Click="BtnHuy_Click"
-                    Background="#F1F5F9" Foreground="#374151" BorderThickness="0"
-                    Height="38" Padding="20,0" Margin="0,0,10,0" Cursor="Hand">
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+            <Button Content="Hủy" Click="BtnHuy_Click" Style="{StaticResource {x:Static ToolBar.ButtonStyle}}"
+                    Background="#6C757D" Foreground="White" Height="38" Padding="20,0" Margin="0,0,10,0">
                 <Button.Template>
                     <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}" CornerRadius="7" Padding="20,0">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="4">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="#E2E8F0"/>
+                                <Setter Property="Background" Value="#5A6268"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Button.Template>
             </Button>
-            <Button x:Name="BtnLuu" Content="Them Loai" Click="BtnLuu_Click"
-                    Background="#2563EB" Foreground="White" BorderThickness="0"
-                    Height="38" Padding="20,0" Cursor="Hand">
+            <Button x:Name="BtnLuu" Content="Thêm Loại" Click="BtnLuu_Click" Style="{StaticResource {x:Static ToolBar.ButtonStyle}}"
+                    Background="#007BFF" Foreground="White" Height="38" Padding="20,0">
                 <Button.Template>
                     <ControlTemplate TargetType="Button">
-                        <Border Background="{TemplateBinding Background}" CornerRadius="7" Padding="20,0">
+                        <Border Background="{TemplateBinding Background}" CornerRadius="4">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter Property="Background" Value="#1D4ED8"/>
+                                <Setter Property="Background" Value="#0056b3"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>

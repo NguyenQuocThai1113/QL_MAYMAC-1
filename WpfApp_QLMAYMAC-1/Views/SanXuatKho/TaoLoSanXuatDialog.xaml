@@ -1,138 +1,155 @@
 <Window x:Class="WpfApp_QLMAYMAC_1.Views.SanXuatKho.TaoLoSanXuatDialog"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:sys="clr-namespace:System;assembly=mscorlib"
         Title="Tạo Lô Sản Xuất Mới"
-        Width="500" SizeToContent="Height"
+        Width="520" SizeToContent="Height"
         WindowStartupLocation="CenterOwner"
         ResizeMode="NoResize"
-        Background="#F0F4F8">
+        Background="#F8F9FA">
+
+    <Window.Resources>
+        <Style TargetType="TextBlock" x:Key="LabelStyle">
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Foreground" Value="#495057"/>
+            <Setter Property="Margin" Value="0,0,0,6"/>
+        </Style>
+        <Style TargetType="Border" x:Key="InputBorderStyle">
+            <Setter Property="BorderBrush" Value="#CED4DA"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Background" Value="White"/>
+        </Style>
+        <Style TargetType="TextBox" x:Key="InputTextBoxStyle">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="Foreground" Value="#212529"/>
+        </Style>
+        <Style TargetType="ComboBox" x:Key="InputComboBoxStyle">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="Foreground" Value="#212529"/>
+        </Style>
+        <Style TargetType="DatePicker" x:Key="InputDatePickerStyle">
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Padding" Value="4,6"/>
+            <Setter Property="Foreground" Value="#212529"/>
+        </Style>
+    </Window.Resources>
 
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <StackPanel Margin="28,24">
+        <StackPanel Margin="24">
 
-            <TextBlock Text="＋  Tạo Lô Sản Xuất Mới" FontSize="18" FontWeight="Bold"
-                       Foreground="#1E3A5F" Margin="0,0,0,20"/>
+            <TextBlock Text="＋  Tạo Lô Sản Xuất Mới" FontSize="20" FontWeight="Bold"
+                       Foreground="#212529" Margin="0,0,0,20"/>
 
-            <Border Background="White" CornerRadius="10" Padding="24">
-                <Border.Effect>
-                    <DropShadowEffect BlurRadius="10" ShadowDepth="1" Opacity="0.08" Color="#000000"/>
-                </Border.Effect>
+            <Border Background="White" CornerRadius="8" Padding="24" BorderBrush="#DEE2E6" BorderThickness="1">
                 <StackPanel>
 
                     <!-- Sản phẩm -->
-                    <TextBlock Text="Sản phẩm *" FontSize="12" FontWeight="SemiBold"
-                               Foreground="#374151" Margin="0,0,0,6"/>
-                    <Border BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="7"
-                            Background="#F8FAFC" Margin="0,0,0,14">
-                        <ComboBox x:Name="CboSanPham" BorderThickness="0" Background="Transparent"
-                                  FontSize="13" Padding="8,9"
+                    <TextBlock Text="Sản phẩm *" Style="{StaticResource LabelStyle}"/>
+                    <Border Style="{StaticResource InputBorderStyle}" Margin="0,0,0,16">
+                        <ComboBox x:Name="CboSanPham" Style="{StaticResource InputComboBoxStyle}"
                                   DisplayMemberPath="TenSanPham" SelectedValuePath="MaSanPham"
                                   SelectionChanged="CboSanPham_SelectionChanged"/>
                     </Border>
 
                     <!-- Màu & Size -->
-                    <Grid Margin="0,0,0,14">
+                    <Grid Margin="0,0,0,16">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="16"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0">
-                            <TextBlock Text="Màu sắc *" FontSize="12" FontWeight="SemiBold"
-                                       Foreground="#374151" Margin="0,0,0,6"/>
-                            <Border BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="7" Background="#F8FAFC">
-                                <ComboBox x:Name="CboMau" BorderThickness="0" Background="Transparent"
-                                          FontSize="13" Padding="8,9"
+                            <TextBlock Text="Màu sắc *" Style="{StaticResource LabelStyle}"/>
+                            <Border Style="{StaticResource InputBorderStyle}">
+                                <ComboBox x:Name="CboMau" Style="{StaticResource InputComboBoxStyle}"
                                           DisplayMemberPath="TenMau" SelectedValuePath="MaMau"/>
                             </Border>
                         </StackPanel>
                         <StackPanel Grid.Column="2">
-                            <TextBlock Text="Kích thước *" FontSize="12" FontWeight="SemiBold"
-                                       Foreground="#374151" Margin="0,0,0,6"/>
-                            <Border BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="7" Background="#F8FAFC">
-                                <ComboBox x:Name="CboSize" BorderThickness="0" Background="Transparent"
-                                          FontSize="13" Padding="8,9"
+                            <TextBlock Text="Kích thước *" Style="{StaticResource LabelStyle}"/>
+                            <Border Style="{StaticResource InputBorderStyle}">
+                                <ComboBox x:Name="CboSize" Style="{StaticResource InputComboBoxStyle}"
                                           DisplayMemberPath="TenSize" SelectedValuePath="MaSize"/>
                             </Border>
                         </StackPanel>
                     </Grid>
 
                     <!-- Ngày SX & Số lượng -->
-                    <Grid Margin="0,0,0,14">
+                    <Grid Margin="0,0,0,16">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="16"/>
                             <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
                         <StackPanel Grid.Column="0">
-                            <TextBlock Text="Ngày sản xuất *" FontSize="12" FontWeight="SemiBold"
-                                       Foreground="#374151" Margin="0,0,0,6"/>
-                            <Border BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="7" Background="#F8FAFC">
-                                <DatePicker x:Name="DpNgaySanXuat" BorderThickness="0"
-                                            Background="Transparent" FontSize="13" Padding="4,6"
-                                            SelectedDate="{x:Static sys:DateTime.Today}"
-                                            xmlns:sys="clr-namespace:System;assembly=mscorlib"/>
+                            <TextBlock Text="Ngày sản xuất *" Style="{StaticResource LabelStyle}"/>
+                            <Border Style="{StaticResource InputBorderStyle}">
+                                <DatePicker x:Name="DpNgaySanXuat" Style="{StaticResource InputDatePickerStyle}"
+                                            SelectedDate="{x:Static sys:DateTime.Today}"/>
                             </Border>
                         </StackPanel>
                         <StackPanel Grid.Column="2">
-                            <TextBlock Text="Số lượng sản xuất *" FontSize="12" FontWeight="SemiBold"
-                                       Foreground="#374151" Margin="0,0,0,6"/>
-                            <Border BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="7" Background="#F8FAFC">
-                                <TextBox x:Name="TxtSoLuong" BorderThickness="0" Background="Transparent"
-                                         FontSize="13" Padding="10,9" Text="100"/>
+                            <TextBlock Text="Số lượng sản xuất *" Style="{StaticResource LabelStyle}"/>
+                            <Border Style="{StaticResource InputBorderStyle}">
+                                <TextBox x:Name="TxtSoLuong" Style="{StaticResource InputTextBoxStyle}" Text="100"/>
                             </Border>
                         </StackPanel>
                     </Grid>
 
                     <!-- Ghi chú -->
-                    <TextBlock Text="Ghi chú" FontSize="12" FontWeight="SemiBold"
-                               Foreground="#374151" Margin="0,0,0,6"/>
-                    <Border BorderBrush="#CBD5E1" BorderThickness="1" CornerRadius="7"
-                            Background="#F8FAFC" Margin="0,0,0,6">
-                        <TextBox x:Name="TxtGhiChu" BorderThickness="0" Background="Transparent"
-                                 FontSize="13" Padding="10,9" Height="60"
+                    <TextBlock Text="Ghi chú" Style="{StaticResource LabelStyle}"/>
+                    <Border Style="{StaticResource InputBorderStyle}" Margin="0,0,0,6">
+                        <TextBox x:Name="TxtGhiChu" Style="{StaticResource InputTextBoxStyle}" Height="60"
                                  AcceptsReturn="True" TextWrapping="Wrap"
                                  VerticalScrollBarVisibility="Auto"/>
                     </Border>
 
                     <!-- Thông báo lỗi -->
-                    <Border x:Name="PanelLoi" CornerRadius="6" Padding="10,8" Margin="0,10,0,0"
-                            Background="#FEF2F2" Visibility="Collapsed">
-                        <TextBlock x:Name="TxtLoi" FontSize="12" Foreground="#DC2626" TextWrapping="Wrap"/>
+                    <Border x:Name="PanelLoi" CornerRadius="4" Padding="12,10" Margin="0,10,0,0"
+                            Background="#F8D7DA" BorderBrush="#F5C6CB" BorderThickness="1" Visibility="Collapsed">
+                        <TextBlock x:Name="TxtLoi" FontSize="12" Foreground="#721C24" TextWrapping="Wrap"/>
                     </Border>
 
                 </StackPanel>
             </Border>
 
             <!-- Nút hành động -->
-            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
-                <Button Content="Hủy" Click="BtnHuy_Click"
-                        Background="#F1F5F9" Foreground="#374151" BorderThickness="0"
-                        Height="38" Padding="20,0" Margin="0,0,10,0" Cursor="Hand">
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,20,0,0">
+                <Button Content="Hủy" Click="BtnHuy_Click" Style="{StaticResource {x:Static ToolBar.ButtonStyle}}"
+                        Background="#6C757D" Foreground="White" Height="38" Padding="20,0" Margin="0,0,10,0">
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
-                            <Border Background="{TemplateBinding Background}" CornerRadius="7" Padding="20,0">
+                            <Border Background="{TemplateBinding Background}" CornerRadius="4">
                                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter Property="Background" Value="#E2E8F0"/>
+                                    <Setter Property="Background" Value="#5A6268"/>
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>
                     </Button.Template>
                 </Button>
-                <Button x:Name="BtnLuu" Content="Tạo Lô" Click="BtnLuu_Click"
-                        Background="#2563EB" Foreground="White" BorderThickness="0"
-                        Height="38" Padding="20,0" Cursor="Hand">
+                <Button x:Name="BtnLuu" Content="Tạo Lô" Click="BtnLuu_Click" Style="{StaticResource {x:Static ToolBar.ButtonStyle}}"
+                        Background="#007BFF" Foreground="White" Height="38" Padding="20,0">
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
-                            <Border Background="{TemplateBinding Background}" CornerRadius="7" Padding="20,0">
+                            <Border Background="{TemplateBinding Background}" CornerRadius="4">
                                 <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                             </Border>
                             <ControlTemplate.Triggers>
                                 <Trigger Property="IsMouseOver" Value="True">
-                                    <Setter Property="Background" Value="#1D4ED8"/>
+                                    <Setter Property="Background" Value="#0056b3"/>
                                 </Trigger>
                             </ControlTemplate.Triggers>
                         </ControlTemplate>

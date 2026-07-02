@@ -1,0 +1,59 @@
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using System.Windows.Documents;
+using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using System.Windows.Navigation;
+using System.Windows.Shapes;
+
+namespace WpfApp_QLMAYMAC_1.Views.KhachHang_DonDatHang
+{
+    /// <summary>
+    /// Interaction logic for KhachHangView.xaml
+    /// </summary>
+    public partial class KhachHangView : UserControl
+    {
+        public KhachHangView()
+        {
+            InitializeComponent();
+        }
+
+        private void BtnThem_Click(object sender, RoutedEventArgs e)
+        {
+            var dialog = new ThemKhachHangDialog();
+            dialog.Owner = Window.GetWindow(this);
+            dialog.ShowDialog();
+            // Refresh data
+        }
+
+        private void BtnSua_Click(object sender, RoutedEventArgs e)
+        {
+            var button = sender as Button;
+            if (button != null)
+            {
+                var khachHang = button.Tag;
+                var dialog = new SuaKhachHangDialog(khachHang);
+                dialog.Owner = Window.GetWindow(this);
+                dialog.ShowDialog();
+                // Refresh data
+            }
+        }
+
+        private void BtnXoa_Click(object sender, RoutedEventArgs e)
+        {
+            var button = sender as Button;
+            if (button != null)
+            {
+                var khachHang = button.Tag;
+                // Show confirmation dialog and delete if confirmed
+            }
+        }
+    }
+}
