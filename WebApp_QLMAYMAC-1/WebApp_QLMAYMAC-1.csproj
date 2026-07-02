@@ -8,6 +8,13 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <Compile Remove="FileSanPham\01002\NewFolder\**" />
+    <Content Remove="FileSanPham\01002\NewFolder\**" />
+    <EmbeddedResource Remove="FileSanPham\01002\NewFolder\**" />
+    <None Remove="FileSanPham\01002\NewFolder\**" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="BCrypt.Net-Next" Version="4.0.3" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.27" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.27" />
@@ -19,7 +26,6 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Folder Include="FileSanPham\01002\NewFolder\NewFolder\" />
     <Folder Include="Migrations\" />
     <Folder Include="Models\" />
   </ItemGroup>

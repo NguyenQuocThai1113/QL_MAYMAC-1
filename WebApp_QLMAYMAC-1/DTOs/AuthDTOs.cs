@@ -135,60 +135,6 @@ namespace WebApp_QLMAYMAC_1.DTOs
         public bool TrangThai { get; set; } = true;
     }
 
-    // ---- SanPhamChiTiet (Lô sản xuất) ----
-    public class TaoLoSanXuatRequest
-    {
-        public int MaSanPham { get; set; }
-        public int MaMau { get; set; }
-        public int MaSize { get; set; }
-        public DateOnly NgaySanXuat { get; set; }
-        public int SoLuongSanXuat { get; set; }
-        public int NguoiSanXuatId { get; set; }
-        public string? GhiChu { get; set; }
-    }
-
-    public class SuaLoSanXuatRequest
-    {
-        public DateOnly NgaySanXuat { get; set; }
-        public int SoLuongSanXuat { get; set; }
-        public int? NguoiSuaLoiId { get; set; }
-        public string? GhiChu { get; set; }
-    }
-
-    public class NhapKetQuaKiemDinhRequest
-    {
-        public int MaChiTiet { get; set; }
-        public int SoLuongDat { get; set; }
-        public int SoLuongKhongDat { get; set; }
-        public int NguoiKiemDinhId { get; set; }
-        public string? GhiChu { get; set; }
-    }
-
-    // ---- Kho / Phiếu ----
-    public class LapPhieuNhapKhoRequest
-    {
-        public int MaChiTiet { get; set; }
-        public string LoaiPhieu { get; set; } = string.Empty;
-        public int SoLuong { get; set; }
-        public int NguoiLapId { get; set; }
-        public string? GhiChu { get; set; }
-    }
-
-    public class LapPhieuXuatKhoRequest
-    {
-        public int MaChiTiet { get; set; }
-        public int SoLuong { get; set; }
-        public int NguoiLapId { get; set; }
-        public string? GhiChu { get; set; }
-    }
-
-    public class TimKiemPhieuRequest
-    {
-        public string? LoaiPhieu { get; set; }
-        public DateOnly? TuNgay { get; set; }
-        public DateOnly? DenNgay { get; set; }
-        public int? MaSanPham { get; set; }
-    }
 
     // ---- Chung ----
     public class ApiResponse
