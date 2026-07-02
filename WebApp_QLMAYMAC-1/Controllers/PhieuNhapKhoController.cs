@@ -95,9 +95,9 @@ namespace WebApp_QLMAYMAC_1.Controllers
                     var khoRecord = await _db.Khos.FirstOrDefaultAsync(k => k.MaLo == req.MaLo && k.MaSpct == detail.MaSpct);
                     if (khoRecord != null)
                     {
-                        // ĐÃ XÓA dòng lệnh: khoRecord.SoLuongNhapKho += detail.SoLuong; (Lỗi 1)
-                        
-                        // Cập nhật logic Nhập kho hoàn trả (Lỗi 4)
+                        // ĐÃ XÓA: khoRecord.SoLuongNhapKho += detail.SoLuong; (Sẽ tự tăng nhờ TR_PhieuNhapKho_XuLy)
+
+                        // Áp dụng Logic phân loại Nhập kho hoàn trả (Nhiệm vụ 3)
                         if (req.LoaiPhieuNhap == "Nhập kho hàng bị hoàn trả")
                         {
                             khoRecord.SoLuongQcdat += detail.SoLuong;
@@ -113,9 +113,9 @@ namespace WebApp_QLMAYMAC_1.Controllers
                         {
                             MaLo = req.MaLo,
                             MaSpct = detail.MaSpct,
-                            SoLuongNhapKho = 0, // Gán bằng 0 và để SQL Trigger tự cộng dồn khi chi tiết lưu
-                            SoLuongChuaKiemDinh = req.LoaiPhieuNhap == "Nhập kho hàng bị hoàn trả" ? 0 : detail.SoLuong,
-                            SoLuongQcdat = req.LoaiPhieuNhap == "Nhập kho hàng bị hoàn trả" ? detail.SoLuong : 0,
+                            SoLuongNhapKho = 0, // SQL Trigger tự tính cộng dồn từ 0 tránh nhân đôi
+                            SoLuongChuaKiemDinh = req.LoaiPhieuNhap == "Nhập kho hàng bị hoàn trả" ? 0 : detail.SoLuong, 
+                            SoLuongQcdat = req.LoaiPhieuNhap == "Nhập kho hàng bị hoàn trả" ? detail.SoLuong : 0, 
                             SoLuongXuatKho = 0,
                             TrangThaiKho = 1,
                             TrangThaiKiemDinh = 0

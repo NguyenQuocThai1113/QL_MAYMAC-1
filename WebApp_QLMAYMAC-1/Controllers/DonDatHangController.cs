@@ -196,8 +196,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
                     });
                 }
 
-                // Cập nhật tổng số lượng đơn của khách hàng
-                kh.TongSoDonDaDat += 1;
+                // XÓA dòng kh.TongSoDonDaDat += 1; vì trigger TR_DonDatHang_CountKhachHang đã tự làm dưới database
 
                 await _db.SaveChangesAsync();
                 await transaction.CommitAsync();
@@ -228,7 +227,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy đơn hàng chỉnh sửa." });
 
             if (don.TrangThai != 0)
-                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Đơn đặt hàng đã vượt quá giai đoạn xử lý thương thảo ban đầu, không được phép sửa." });
+                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Đơn đặt hàng đã vượt qua giai đoạn xử lý thương thảo ban đầu, không được phép sửa." });
 
             if (req.ChiTiets == null || !req.ChiTiets.Any())
                 return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Chi tiết đơn hàng sửa đổi không được rỗng." });

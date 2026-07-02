@@ -106,7 +106,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
                         SoLuong = detail.SoLuong
                     });
 
-                    // ĐÃ XÓA: khoRecord.SoLuongXuatKho += detail.SoLuong; (Lỗi 1 - Đã nhường cho SQL Trigger)
+                    // ĐÃ XÓA: khoRecord.SoLuongXuatKho += detail.SoLuong; (Nhường cho TR_PhieuXuatKho_XuLy tự tính cộng)
                 }
 
                 await _db.SaveChangesAsync();
@@ -121,13 +121,13 @@ namespace WebApp_QLMAYMAC_1.Controllers
             }
         }
 
-        // DELETE api/PhieuXuatKho/{id} - Hủy phiếu xuất kho (Nhiệm vụ 2)
+        // DELETE api/PhieuXuatKho/{id} - HỦY PHIẾU XUẤT KHO (Nhiệm vụ 2)
         [HttpDelete("{id}")]
         public async Task<IActionResult> HuyPhieuXuat(string id)
         {
             var phieu = await _db.PhieuXuatKhos.FindAsync(id);
             if (phieu == null)
-                return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy phiếu xuất kho." });
+                return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy phiếu xuất kho cần hủy." });
 
             try
             {
@@ -137,8 +137,12 @@ namespace WebApp_QLMAYMAC_1.Controllers
             }
             catch (DbUpdateException ex)
             {
-                // Bắt SQL Trigger RAISERROR khi phiếu xuất đã gắn với phiếu giao hàng
-                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Yêu cầu hủy thất bại: " + (ex.InnerException?.Message ?? ex.Message) });
+                // Bắt Trigger TR_PhieuXuatKho_SafeDelete ném RAISERROR 16 khi liên kết phiếu giao
+                return BadRequest(new ApiResponse 
+                { 
+                    ThanhCong = false, 
+                    ThongBao = "Không thể hủy: " + (ex.InnerException?.Message ?? ex.Message) 
+                });
             }
             catch (Exception ex)
             {

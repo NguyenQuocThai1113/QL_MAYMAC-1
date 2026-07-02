@@ -111,7 +111,6 @@ namespace WebApp_QLMAYMAC_1.Controllers
             if (string.IsNullOrWhiteSpace(maDonHang))
                 return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Vui lòng cung cấp mã đơn đặt hàng." });
 
-            // Lấy phiếu xuất kho loại "Xuất giao hàng" (hoặc "Xuất sản xuất") chưa có trong bảng PhieuGiaoHangs
             var assignedPhieuXuats = await _db.PhieuGiaoHangs.Select(pg => pg.MaPhieuXuat).ToListAsync();
 
             var phieuXuats = await _db.PhieuXuatKhos
@@ -237,7 +236,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
             }
         }
 
-        // PUT: api/GiaoHang/{id}/tien-do - Cập nhật tiến độ giao hàng & Xác nhận hoàn tất (Tối giản nhường việc cho SQL Trigger)
+        // PUT: api/GiaoHang/{id}/tien-do - Cập nhật tiến độ giao hàng & Xác nhận hoàn tất
         [HttpPut("{id}/tien-do")]
         public async Task<IActionResult> CapNhatTienDo(string id, [FromBody] CapNhatTienDoGiaoHangRequest req)
         {
@@ -263,7 +262,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 pg.TrangThai = req.TrangThai;
                 pg.GhiChu = req.GhiChu?.Trim() ?? string.Empty;
 
-                // Xử lý cập nhật số lượng chi tiết thực nhận nếu trạng thái là 2 (giao một phần), 3 (giao hoàn tất), 4 (thất bại)
+                // Xử lý cập nhật số lượng chi tiết thực nhận
                 if (req.TrangThai == 3) // Giao hoàn tất 100%
                 {
                     foreach (var ct in pg.PhieuGiaoHangChiTiets)
@@ -280,7 +279,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
                         ct.SoLuongChuaGiao = ct.SoLuongCanGiao;
                     }
                 }
-                else if (req.TrangThai == 2) // Giao một phần (Phải cung cấp danh sách số lượng thực tế nhận khách đã ký)
+                else if (req.TrangThai == 2) // Giao một phần
                 {
                     if (req.CapNhatChiTiets == null || !req.CapNhatChiTiets.Any())
                         return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Thiếu danh sách chi tiết cập nhật số lượng thực tế bàn giao." });
@@ -298,65 +297,13 @@ namespace WebApp_QLMAYMAC_1.Controllers
                     }
                 }
 
-                await _db.SaveChangesAsync();
-
-                // DƯỚI ĐÂY LÀ ĐOẠN ĐỒNG BỘ TRẠNG THÁI TOÀN DATABASE (TRIGGER NGHIỆP VỤ BẰNG CODE)
-                var donHang = await _db.DonDatHangs
-                    .Include(d => d.DonDatHangChiTiets)
-                    .FirstOrDefaultAsync(d => d.MaDonHang == pg.MaDonHang);
-
-                if (donHang != null)
-                {
-                    // 1. Nếu chuyển sang Đang giao (TrangThai = 1) -> Đơn hàng tự búng sang "4: Đang giao"
-                    if (pg.TrangThai == 1)
-                    {
-                        donHang.TrangThai = 4; // 4: Đang giao
-                    }
-                    // 2. Nếu phiếu giao hoàn tất thành công (TrangThai = 3) hoặc bàn giao 1 phần (TrangThai = 2)
-                    else if (pg.TrangThai == 3 || pg.TrangThai == 2)
-                    {
-                        // Truy vấn tổng số lượng thực tế nhận từ TOÀN Bộ các phiếu giao hàng đã thành công của đơn hàng này
-                        var tatCaPhieuGiaoThanhCong = await _db.PhieuGiaoHangs
-                            .Include(p => p.PhieuGiaoHangChiTiets)
-                            .Where(p => p.MaDonHang == donHang.MaDonHang && (p.TrangThai == 3 || p.TrangThai == 2))
-                            .ToListAsync();
-
-                        // Cộng dồn tiến độ giao hàng cho Đơn đặt hàng chi tiết
-                        int tongSoDaGiaoCuaDon = 0;
-                        foreach (var targetCt in donHang.DonDatHangChiTiets)
-                        {
-                            int tongThucGiaoSpct = tatCaPhieuGiaoThanhCong
-                                .SelectMany(p => p.PhieuGiaoHangChiTiets)
-                                .Where(ct => ct.MaSpct == targetCt.MaSpct)
-                                .Sum(ct => ct.SoLuongThucTe);
-
-                            targetCt.SoLuongDaGiao = tongThucGiaoSpct;
-                            targetCt.SoLuongConLai = targetCt.SoLuongDat - tongThucGiaoSpct;
-                            if (targetCt.SoLuongConLai < 0) targetCt.SoLuongConLai = 0;
-
-                            tongSoDaGiaoCuaDon += tongThucGiaoSpct;
-                        }
-
-                        donHang.TongSoLuongDaGiao = tongSoDaGiaoCuaDon;
-
-                        // Đối chiếu xem mọi mặt hàng chi tiết đã được giao đủ hết 100% chưa
-                        bool checkDaGiaoDuHeThong = donHang.DonDatHangChiTiets.All(ct => ct.SoLuongDaGiao >= ct.SoLuongDat);
-
-                        if (checkDaGiaoDuHeThong)
-                        {
-                            donHang.TrangThai = 5; // 5: Hoàn tất đơn hàng hoàn toàn
-                        }
-                        else
-                        {
-                            donHang.TrangThai = 4; // Vẫn đang tiếp tục gom hàng các đợt lắt nhắc khác
-                        }
-                    }
-                }
+                // XÓA TOÀN BỘ KHỐI CODE ĐỒNG BỘ TRẠNG THÁI VÀ SỐ LƯỢNG ĐƠN HÀNG (Lỗi 1)
+                // Trigger TR_PhieuGiaoHang_MasterUpdate sẽ tự xử lý hoàn toàn cho bạn một cách an toàn và đúng nghiệp vụ.
 
                 await _db.SaveChangesAsync();
                 await transaction.CommitAsync();
 
-                return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Cập nhật tiến độ giao hàng và đồng bộ hệ thống thành công." });
+                return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Cập nhật tiến độ giao hàng thành công." });
             }
             catch (Exception ex)
             {
