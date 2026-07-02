@@ -30,7 +30,6 @@ namespace WebApp_QLMAYMAC_1.Controllers
             if (denNgay.HasValue)
                 query = query.Where(p => p.NgayLap <= denNgay.Value.ToDateTime(TimeOnly.MaxValue));
 
-            // Không cần ép kiểu dynamic nữa vì danh sách này hoàn toàn đồng nhất
             var result = await query.Select(p => new
             {
                 MaPhieu = p.MaPhieuNhap,
@@ -57,7 +56,6 @@ namespace WebApp_QLMAYMAC_1.Controllers
             if (!await _db.NhanViens.AnyAsync(nv => nv.MaNhanVien == req.NguoiLapId && nv.TrangThaiLamViec == 1))
                 return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Nhân viên không hợp lệ." });
 
-            // FIX BUG 3: Gộp nhóm các chi tiết trùng MaSpct gửi từ client lên để tránh sập Tracking
             var groupedDetails = req.ChiTiets
                 .GroupBy(c => c.MaSpct)
                 .Select(g => new { MaSpct = g.Key, SoLuong = g.Sum(x => x.SoLuong) })
@@ -97,9 +95,17 @@ namespace WebApp_QLMAYMAC_1.Controllers
                     var khoRecord = await _db.Khos.FirstOrDefaultAsync(k => k.MaLo == req.MaLo && k.MaSpct == detail.MaSpct);
                     if (khoRecord != null)
                     {
-                        khoRecord.SoLuongNhapKho += detail.SoLuong;
-                        // FIX BUG 4: Nhập xong phải cho vào kho chờ QC để còn đi luân chuyển
-                        khoRecord.SoLuongChuaKiemDinh += detail.SoLuong;
+                        // ĐÃ XÓA dòng lệnh: khoRecord.SoLuongNhapKho += detail.SoLuong; (Lỗi 1)
+                        
+                        // Cập nhật logic Nhập kho hoàn trả (Lỗi 4)
+                        if (req.LoaiPhieuNhap == "Nhập kho hàng bị hoàn trả")
+                        {
+                            khoRecord.SoLuongQcdat += detail.SoLuong;
+                        }
+                        else
+                        {
+                            khoRecord.SoLuongChuaKiemDinh += detail.SoLuong;
+                        }
                     }
                     else
                     {
@@ -107,9 +113,9 @@ namespace WebApp_QLMAYMAC_1.Controllers
                         {
                             MaLo = req.MaLo,
                             MaSpct = detail.MaSpct,
-                            SoLuongNhapKho = detail.SoLuong,
-                            SoLuongChuaKiemDinh = detail.SoLuong, // FIX BUG 4
-                            SoLuongQcdat = 0,
+                            SoLuongNhapKho = 0, // Gán bằng 0 và để SQL Trigger tự cộng dồn khi chi tiết lưu
+                            SoLuongChuaKiemDinh = req.LoaiPhieuNhap == "Nhập kho hàng bị hoàn trả" ? 0 : detail.SoLuong,
+                            SoLuongQcdat = req.LoaiPhieuNhap == "Nhập kho hàng bị hoàn trả" ? detail.SoLuong : 0,
                             SoLuongXuatKho = 0,
                             TrangThaiKho = 1,
                             TrangThaiKiemDinh = 0

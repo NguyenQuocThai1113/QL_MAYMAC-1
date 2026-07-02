@@ -60,11 +60,10 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 .Select(g => new { MaSpct = g.Key, SoLuong = g.Sum(x => x.SoLuong) })
                 .ToList();
 
-            // FIX BUG 2 & 6: Validate và Update Tồn kho diễn ra BÊN TRONG Transaction để chống lỗi xuất âm.
             using var transaction = await _db.Database.BeginTransactionAsync();
             try
             {
-                // SINH MÃ TỰ ĐỘNG: PX-ddMMyy-XXX (Ví dụ: PX-290626-001)
+                // SINH MÃ TỰ ĐỘNG: PX-ddMMyy-XXX
                 var prefix = $"PX-{DateTime.Today:ddMMyy}-";
                 var maxPhieu = await _db.PhieuXuatKhos
                     .Where(p => p.MaPhieuXuat.StartsWith(prefix))
@@ -107,8 +106,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
                         SoLuong = detail.SoLuong
                     });
 
-                    // Cập nhật xuất kho chỉ bằng 1 lần chọc Database (Fix BUG 6)
-                    khoRecord.SoLuongXuatKho += detail.SoLuong;
+                    // ĐÃ XÓA: khoRecord.SoLuongXuatKho += detail.SoLuong; (Lỗi 1 - Đã nhường cho SQL Trigger)
                 }
 
                 await _db.SaveChangesAsync();
@@ -119,6 +117,31 @@ namespace WebApp_QLMAYMAC_1.Controllers
             catch (Exception ex)
             {
                 await transaction.RollbackAsync();
+                return StatusCode(500, new ApiResponse { ThanhCong = false, ThongBao = "Lỗi hệ thống: " + ex.Message });
+            }
+        }
+
+        // DELETE api/PhieuXuatKho/{id} - Hủy phiếu xuất kho (Nhiệm vụ 2)
+        [HttpDelete("{id}")]
+        public async Task<IActionResult> HuyPhieuXuat(string id)
+        {
+            var phieu = await _db.PhieuXuatKhos.FindAsync(id);
+            if (phieu == null)
+                return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy phiếu xuất kho." });
+
+            try
+            {
+                _db.PhieuXuatKhos.Remove(phieu);
+                await _db.SaveChangesAsync();
+                return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Hủy phiếu xuất kho thành công." });
+            }
+            catch (DbUpdateException ex)
+            {
+                // Bắt SQL Trigger RAISERROR khi phiếu xuất đã gắn với phiếu giao hàng
+                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Yêu cầu hủy thất bại: " + (ex.InnerException?.Message ?? ex.Message) });
+            }
+            catch (Exception ex)
+            {
                 return StatusCode(500, new ApiResponse { ThanhCong = false, ThongBao = "Lỗi hệ thống: " + ex.Message });
             }
         }

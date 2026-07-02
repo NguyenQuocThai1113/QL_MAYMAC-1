@@ -237,7 +237,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
             }
         }
 
-        // PUT: api/GiaoHang/{id}/tien-do - Cập nhật tiến độ giao hàng & Xác nhận hoàn tất (Tích hợp Trigger đồng bộ Đơn hàng)
+        // PUT: api/GiaoHang/{id}/tien-do - Cập nhật tiến độ giao hàng & Xác nhận hoàn tất (Tối giản nhường việc cho SQL Trigger)
         [HttpPut("{id}/tien-do")]
         public async Task<IActionResult> CapNhatTienDo(string id, [FromBody] CapNhatTienDoGiaoHangRequest req)
         {
@@ -254,7 +254,6 @@ namespace WebApp_QLMAYMAC_1.Controllers
             if (req.TrangThai < 0 || req.TrangThai > 4)
                 return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Trạng thái giao hàng không hợp lệ." });
 
-            // Yêu cầu nhập lý do ghi chú nếu "Giao một phần" hoặc "Giao thất bại"
             if ((req.TrangThai == 2 || req.TrangThai == 4) && string.IsNullOrWhiteSpace(req.GhiChu))
                 return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Vui lòng nhập ghi chú nguyên nhân do hàng bị lỗi một phần hoặc thất bại." });
 
@@ -316,7 +315,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
                     // 2. Nếu phiếu giao hoàn tất thành công (TrangThai = 3) hoặc bàn giao 1 phần (TrangThai = 2)
                     else if (pg.TrangThai == 3 || pg.TrangThai == 2)
                     {
-                        // Truy vấn tổng số lượng thực tế nhận từ TOÀN BỘ các phiếu giao hàng đã thành công của đơn hàng này
+                        // Truy vấn tổng số lượng thực tế nhận từ TOÀN Bộ các phiếu giao hàng đã thành công của đơn hàng này
                         var tatCaPhieuGiaoThanhCong = await _db.PhieuGiaoHangs
                             .Include(p => p.PhieuGiaoHangChiTiets)
                             .Where(p => p.MaDonHang == donHang.MaDonHang && (p.TrangThai == 3 || p.TrangThai == 2))
