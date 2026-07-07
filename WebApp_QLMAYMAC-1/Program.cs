@@ -76,6 +76,8 @@ app.UseHttpsRedirection();
 app.UseAuthentication();   // Phải trước UseAuthorization
 app.UseAuthorization();
 
+app.UseStaticFiles(); // Lệnh này mặc định sẽ cho phép đọc file bên trong thư mục wwwroot
+
 app.MapControllers();
 
 app.Run();

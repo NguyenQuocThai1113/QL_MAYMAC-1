@@ -166,6 +166,14 @@ namespace WebApp_QLMAYMAC_1.DTOs
         public DateOnly NgayBatDauMay { get; set; }
     }
 
+    // Cập nhật riêng TIẾN ĐỘ SẢN XUÁT của Lô (không liên quan tới kiểm định/QC)
+    public class CapNhatTrangThaiSanXuatDTO
+    {
+        [Required]
+        [Range(0, 2, ErrorMessage = "Trạng thái sản xuất chỉ nhận 0 (Chưa SX), 1 (Đang SX) hoặc 2 (Đã SX xong).")]
+        public byte TrangThaiSanXuat { get; set; }
+    }
+
     // ---- Kho ----
     public class LapPhieuNhapKhoRequest
     {

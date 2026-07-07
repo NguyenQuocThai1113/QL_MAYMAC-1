@@ -1,4 +1,4 @@
-<Project Sdk="Microsoft.NET.Sdk.Web">
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
 
   <PropertyGroup>
     <TargetFramework>net8.0</TargetFramework>
@@ -8,10 +8,10 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="FileSanPham\01002\NewFolder\**" />
-    <Content Remove="FileSanPham\01002\NewFolder\**" />
-    <EmbeddedResource Remove="FileSanPham\01002\NewFolder\**" />
-    <None Remove="FileSanPham\01002\NewFolder\**" />
+    <Compile Remove="wwwroot\FileSanPham\01002\NewFolder\**" />
+    <Content Remove="wwwroot\FileSanPham\01002\NewFolder\**" />
+    <EmbeddedResource Remove="wwwroot\FileSanPham\01002\NewFolder\**" />
+    <None Remove="wwwroot\FileSanPham\01002\NewFolder\**" />
   </ItemGroup>
 
   <ItemGroup>
@@ -27,7 +27,16 @@
 
   <ItemGroup>
     <Folder Include="Migrations\" />
-    <Folder Include="Models\" />
+    <Folder Include="wwwroot\FilePhieuNhapXuat\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="wwwroot\FileSanPham\01002\HinhAnh\AoKhoacHoodieNam-1.webp" />
+    <None Include="wwwroot\FileSanPham\01002\HinhAnh\AoKhoacHoodieNam.webp" />
+    <None Include="wwwroot\FileSanPham\01002\ThietKe\AoKhoacHoodieNam.pdf" />
+    <None Include="wwwroot\FileSanPham\02002\HinhAnh\QuanTayCongSoNu-1.webp" />
+    <None Include="wwwroot\FileSanPham\02002\HinhAnh\QuanTayCongSoNu.webp" />
+    <None Include="wwwroot\FileSanPham\02002\ThietKe\QuanTayCongSoNu.pdf" />
   </ItemGroup>
 
 </Project>

@@ -106,22 +106,22 @@ CREATE TABLE SanPham (
     CONSTRAINT FK_SanPham_LoaiSP FOREIGN KEY (MaLoai) REFERENCES LoaiSanPham(MaLoai)
 );
 
-CREATE TABLE SanPham_HinhAnh (
+CREATE TABLE SanPham_FileHinhAnh (
     MaHinhAnh   INT           NOT NULL IDENTITY(1,1),
     MaSanPham   CHAR(5)       NOT NULL,
     DuongDan    NVARCHAR(500) NOT NULL,
     LaAnhChinh  BIT           NOT NULL DEFAULT 0, 
     NgayTao     DATETIME      NOT NULL DEFAULT GETDATE(),
 
-    CONSTRAINT PK_SanPham_HinhAnh PRIMARY KEY (MaHinhAnh),
+    CONSTRAINT PK_SanPham_FileHinhAnh PRIMARY KEY (MaHinhAnh),
     CONSTRAINT FK_SPHA_SanPham FOREIGN KEY (MaSanPham) REFERENCES SanPham(MaSanPham) ON DELETE CASCADE
 );
 GO
 
-CREATE UNIQUE NONCLUSTERED INDEX IX_SPHA_MotAnhChinh ON SanPham_HinhAnh (MaSanPham) WHERE LaAnhChinh = 1;
+CREATE UNIQUE NONCLUSTERED INDEX IX_SPHA_MotAnhChinh ON SanPham_FileHinhAnh (MaSanPham) WHERE LaAnhChinh = 1;
 GO
 
-CREATE TABLE SanPham_ThietKe (
+CREATE TABLE SanPham_FileThietKe (
     MaThietKe   INT           NOT NULL IDENTITY(1,1),
     MaSanPham   CHAR(5)       NOT NULL,
     TenTaiLieu  NVARCHAR(150) NOT NULL, 
@@ -129,7 +129,7 @@ CREATE TABLE SanPham_ThietKe (
     LoaiFile    VARCHAR(20)   NOT NULL, 
     NgayTao     DATETIME      NOT NULL DEFAULT GETDATE(),
 
-    CONSTRAINT PK_SanPham_ThietKe PRIMARY KEY (MaThietKe),
+    CONSTRAINT PK_SanPham_FileThietKe PRIMARY KEY (MaThietKe),
     CONSTRAINT FK_SPTK_SanPham FOREIGN KEY (MaSanPham) REFERENCES SanPham(MaSanPham) ON DELETE CASCADE
 );
 GO
@@ -691,12 +691,12 @@ INSERT INTO SanPham (MaSanPham, TenSanPham, MaLoai, DonVi, MoTa, TrangThai) VALU
 ('02001', N'Quần Tây công sở Nam', 2, N'Chiếc', N'Quần âu đứng dáng',   1),
 ('03001', N'Đầm dáng chữ A Nữ',    3, N'Cái',   N'Đầm dạo phố công sở', 1);
 
-INSERT INTO SanPham_HinhAnh (MaSanPham, DuongDan, LaAnhChinh) VALUES
+INSERT INTO SanPham_FileHinhAnh (MaSanPham, DuongDan, LaAnhChinh) VALUES
 ('01001', N'http://ctymay.com/img/p1_main.jpg', 1), ('01001', N'http://ctymay.com/img/p1_side.jpg', 0),
 ('02001', N'http://ctymay.com/img/p2_1.jpg',    1),
 ('03001', N'http://ctymay.com/img/p3_1.jpg',    1), ('03001', N'http://ctymay.com/img/p3_2.jpg',    0);
 
-INSERT INTO SanPham_ThietKe (MaSanPham, TenTaiLieu, DuongDan, LoaiFile) VALUES
+INSERT INTO SanPham_FileThietKe (MaSanPham, TenTaiLieu, DuongDan, LoaiFile) VALUES
 ('01001', N'Rập DXF',  N'http://ctymay.com/rap/p1_rap.dxf',  'DXF'),
 ('01001', N'Spec PDF', N'http://ctymay.com/doc/p1_spec.pdf', 'PDF'),
 ('02001', N'Rập DXF',  N'http://ctymay.com/rap/p2_rap.dxf',  'DXF'),

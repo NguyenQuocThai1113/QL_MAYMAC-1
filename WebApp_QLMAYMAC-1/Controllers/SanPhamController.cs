@@ -202,7 +202,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
                     if (string.IsNullOrWhiteSpace(path)) continue;
                     string processedPath = ProcessLocalFile(rootPath, maSp, "HinhAnh", path);
 
-                    var hinhAnh = new SanPhamHinhAnh
+                    var hinhAnh = new SanPhamFileHinhAnh
                     {
                         MaSanPham = maSp,
                         DuongDan = processedPath,
@@ -225,7 +225,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
                     string fileName = Path.GetFileName(processedPath);
                     string ext = Path.GetExtension(fileName).ToLower().TrimStart('.');
 
-                    var thietKe = new SanPhamThietKe
+                    var thietKe = new SanPhamFileThietKe
                     {
                         MaSanPham = maSp,
                         TenTaiLieu = fileName,
@@ -284,7 +284,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
                     if (string.IsNullOrWhiteSpace(path)) continue;
                     string processedPath = ProcessLocalFile(rootPath, id, "HinhAnh", path);
 
-                    var hinhAnh = new SanPhamHinhAnh
+                    var hinhAnh = new SanPhamFileHinhAnh
                     {
                         MaSanPham = id,
                         DuongDan = processedPath,
@@ -310,7 +310,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
                     string fileName = Path.GetFileName(processedPath);
                     string ext = Path.GetExtension(fileName).ToLower().TrimStart('.');
 
-                    var thietKe = new SanPhamThietKe
+                    var thietKe = new SanPhamFileThietKe
                     {
                         MaSanPham = id,
                         TenTaiLieu = fileName,
@@ -355,7 +355,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 return sourcePath;
             }
 
-            // Tạo cấu trúc thư mục dạng FileSanPham/[MaSP]/[subFolder] (Ví dụ: FileSanPham/01002/HinhAnh)
+            // Tạo cấu trúc thư mục dạng wwwroot/FileSanPham/[MaSP]/[subFolder] (Ví dụ: wwwroot/FileSanPham/01002/HinhAnh)
             string targetFolder = Path.Combine(prefixRoot, "FileSanPham", maSp, subFolder);
             if (!Directory.Exists(targetFolder))
             {

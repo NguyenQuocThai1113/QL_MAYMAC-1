@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace WebApp_QLMAYMAC_1.Models;
 
-public partial class SanPhamHinhAnh
+public partial class SanPhamFileHinhAnh
 {
     public int MaHinhAnh { get; set; }
 

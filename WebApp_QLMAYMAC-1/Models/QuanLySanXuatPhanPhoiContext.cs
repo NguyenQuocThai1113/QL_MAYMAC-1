@@ -55,9 +55,9 @@ public partial class QuanLySanXuatPhanPhoiContext : DbContext
 
     public virtual DbSet<SanPhamChiTiet> SanPhamChiTiets { get; set; }
 
-    public virtual DbSet<SanPhamHinhAnh> SanPhamHinhAnhs { get; set; }
+    public virtual DbSet<SanPhamFileHinhAnh> SanPhamHinhAnhs { get; set; }
 
-    public virtual DbSet<SanPhamThietKe> SanPhamThietKes { get; set; }
+    public virtual DbSet<SanPhamFileThietKe> SanPhamThietKes { get; set; }
 
     public virtual DbSet<TaiKhoan> TaiKhoans { get; set; }
 
@@ -580,11 +580,11 @@ public partial class QuanLySanXuatPhanPhoiContext : DbContext
                 .HasConstraintName("FK_SPCT_SanPham");
         });
 
-        modelBuilder.Entity<SanPhamHinhAnh>(entity =>
+        modelBuilder.Entity<SanPhamFileHinhAnh>(entity =>
         {
             entity.HasKey(e => e.MaHinhAnh);
 
-            entity.ToTable("SanPham_HinhAnh");
+            entity.ToTable("SanPham_FileHinhAnh");
 
             entity.HasIndex(e => e.MaSanPham, "IX_SPHA_MotAnhChinh")
                 .IsUnique()
@@ -599,16 +599,16 @@ public partial class QuanLySanXuatPhanPhoiContext : DbContext
                 .HasDefaultValueSql("(getdate())")
                 .HasColumnType("datetime");
 
-            entity.HasOne(d => d.MaSanPhamNavigation).WithOne(p => p.SanPhamHinhAnh)
-                .HasForeignKey<SanPhamHinhAnh>(d => d.MaSanPham)
+            entity.HasOne(d => d.MaSanPhamNavigation).WithMany(p => p.SanPhamFileHinhAnhs)
+                .HasForeignKey(d => d.MaSanPham)
                 .HasConstraintName("FK_SPHA_SanPham");
         });
 
-        modelBuilder.Entity<SanPhamThietKe>(entity =>
+        modelBuilder.Entity<SanPhamFileThietKe>(entity =>
         {
             entity.HasKey(e => e.MaThietKe);
 
-            entity.ToTable("SanPham_ThietKe");
+            entity.ToTable("SanPham_FileThietKe");
 
             entity.Property(e => e.DuongDan).HasMaxLength(500);
             entity.Property(e => e.LoaiFile)
@@ -623,7 +623,7 @@ public partial class QuanLySanXuatPhanPhoiContext : DbContext
                 .HasColumnType("datetime");
             entity.Property(e => e.TenTaiLieu).HasMaxLength(150);
 
-            entity.HasOne(d => d.MaSanPhamNavigation).WithMany(p => p.SanPhamThietKes)
+            entity.HasOne(d => d.MaSanPhamNavigation).WithMany(p => p.SanPhamFileThietKes)
                 .HasForeignKey(d => d.MaSanPham)
                 .HasConstraintName("FK_SPTK_SanPham");
         });

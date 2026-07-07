@@ -223,51 +223,48 @@ namespace WebApp_QLMAYMAC_1.Controllers
             }
         }
 
-        // PUT: api/LoSanXuat/{id}/HoanTat
-        // Cập nhật trạng thái Lô thành Hoàn tất & Kiểm định Đạt
-        [HttpPut("{id}/HoanTat")]
-        public async Task<IActionResult> ChotHoanTatLo(string id)
+        // PUT: api/LoSanXuat/{id}/trang-thai-san-xuat
+        // Cập nhật TIẾN ĐỘ SẢN XUẤT của Lô (0: Chưa SX -> 1: Đang SX -> 2: Đã SX xong).
+        // KHÔNG đụng chạm tới Kho hay Kiểm định (QC). Việc kiểm định do QC nhập tay qua api/kho/kiem-dinh,
+        // và chốt đạt chuẩn do Admin thực hiện qua api/kho/chot-lo (đúng luồng E -> F -> I của đặc tả).
+        // Actor: Admin, Quản lý Sản xuất.
+        [HttpPut("{id}/trang-thai-san-xuat")]
+        [Authorize(Roles = "Ban Giám đốc - Giám đốc, Sản xuất - Quản lý")]
+        public async Task<IActionResult> CapNhatTrangThaiSanXuat(string id, [FromBody] CapNhatTrangThaiSanXuatDTO dto)
         {
+            if (!ModelState.IsValid)
+                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Trạng thái sản xuất không hợp lệ." });
+
             var loSanXuat = await _db.LoSanXuats.FindAsync(id);
-            if (loSanXuat == null) 
+            if (loSanXuat == null)
                 return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy mã Lô này!" });
 
+            // Lô đã đạt chuẩn QC (đã chốt) thì khóa luôn tiến độ sản xuất để bảo toàn dữ liệu
             if (loSanXuat.TrangThaiKiemDinh == 3)
-                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Lô này đã được chốt đạt QC từ trước, không thể chốt lại!" });
+                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Lô đã đạt chuẩn QC (đã chốt), không thể thay đổi trạng thái sản xuất." });
 
-            // Mở transaction vì tác động đồng loạt đến LoSanXuat và Kho
-            using var transaction = await _db.Database.BeginTransactionAsync();
+            // Không cho lùi tiến độ về mốc thấp hơn (chỉ tiến 0 -> 1 -> 2)
+            if (dto.TrangThaiSanXuat < loSanXuat.TrangThaiSanXuat)
+                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Không thể lùi trạng thái sản xuất về mốc trước đó." });
+
+            loSanXuat.TrangThaiSanXuat = dto.TrangThaiSanXuat;
+
             try
             {
-                // 1. Cập nhật Lô
-                loSanXuat.TrangThaiSanXuat = 2;  // 2: Đã SX xong
-                loSanXuat.TrangThaiKiemDinh = 3; // 3: Đạt QC
-
-                // 2. Cập nhật Kho (Chuyển số lượng chờ QC sang số lượng đạt QC của lô hàng này trong kho)
-                var dsKho = await _db.Khos.Where(k => k.MaLo == id).ToListAsync();
-                foreach (var k in dsKho)
-                {
-                    k.SoLuongQcdat = k.SoLuongChuaKiemDinh;
-                    k.SoLuongChuaKiemDinh = 0;
-                    k.TrangThaiKiemDinh = 3;
-                }
-
                 await _db.SaveChangesAsync();
-                await transaction.CommitAsync();
-
                 return Ok(new ApiResponse
                 {
                     ThanhCong = true,
-                    ThongBao = "Đã chốt lô thành công, sẵn sàng chờ thủ kho nhập thành phẩm!"
+                    ThongBao = "Cập nhật trạng thái sản xuất thành công.",
+                    Data = new { loSanXuat.MaLo, loSanXuat.TrangThaiSanXuat }
                 });
             }
             catch (Exception ex)
             {
-                await transaction.RollbackAsync();
                 return StatusCode(500, new ApiResponse
                 {
                     ThanhCong = false,
-                    ThongBao = "Lỗi hệ thống khi chốt lô: " + ex.Message
+                    ThongBao = "Lỗi hệ thống khi cập nhật trạng thái sản xuất: " + ex.Message
                 });
             }
         }
