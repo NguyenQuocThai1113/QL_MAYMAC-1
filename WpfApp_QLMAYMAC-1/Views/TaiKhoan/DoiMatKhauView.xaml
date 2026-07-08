@@ -1,12 +1,30 @@
-﻿<Window x:Class="WpfApp_QLMAYMAC_1.Views.TaiKhoan.DoiMatKhauView"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:WpfApp_QLMAYMAC_1.Views.TaiKhoan"
-        mc:Ignorable="d"
-        Title="DoiMatKhauView" Height="450" Width="800">
-    <StackPanel>
-        
+﻿<UserControl x:Class="WpfApp_QLMAYMAC_1.Views.TaiKhoan.DoiMatKhauView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             d:DesignHeight="400" d:DesignWidth="500"
+             Background="White">
+
+    <StackPanel Margin="30,25" MaxWidth="400" HorizontalAlignment="Left">
+        <TextBlock Text="ĐỔI MẬT KHẨU" FontSize="18" FontWeight="Bold" 
+                   Foreground="#1E3A5F" Margin="0,0,0,20"/>
+
+        <TextBlock Text="Mật khẩu hiện tại *:" Margin="0,0,0,5"/>
+        <PasswordBox x:Name="TxtMatKhauCu" Height="32" Padding="6,0" VerticalContentAlignment="Center" Margin="0,0,0,12"/>
+
+        <TextBlock Text="Mật khẩu mới *:" Margin="0,0,0,5"/>
+        <PasswordBox x:Name="TxtMatKhauMoi" Height="32" Padding="6,0" VerticalContentAlignment="Center" Margin="0,0,0,12"/>
+
+        <TextBlock Text="Xác nhận mật khẩu mới *:" Margin="0,0,0,5"/>
+        <PasswordBox x:Name="TxtXacNhanMatKhau" Height="32" Padding="6,0" VerticalContentAlignment="Center" Margin="0,0,0,15"/>
+
+        <TextBlock x:Name="TxtThongBao" Foreground="Red" FontSize="13" 
+                   TextWrapping="Wrap" Margin="0,0,0,10" Visibility="Collapsed"/>
+
+        <Button x:Name="BtnXacNhan" Content="Xác Nhận Đổi" Width="130" Height="35" HorizontalAlignment="Left"
+                Background="#2563EB" Foreground="White" FontWeight="Bold" BorderThickness="0" Margin="0,5,0,0"
+                Click="BtnXacNhan_Click"/>
     </StackPanel>
-</Window>
+</UserControl>

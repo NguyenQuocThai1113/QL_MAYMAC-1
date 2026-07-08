@@ -1,27 +1,71 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
-using System.Windows.Input;
-using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
 
 namespace WpfApp_QLMAYMAC_1.Views.TaiKhoan
 {
-    /// <summary>
-    /// Interaction logic for DoiMatKhauView.xaml
-    /// </summary>
-    public partial class DoiMatKhauView : Window
+    public partial class DoiMatKhauView : UserControl
     {
         public DoiMatKhauView()
         {
             InitializeComponent();
+        }
+
+        private async void BtnXacNhan_Click(object sender, RoutedEventArgs e)
+        {
+            string passCu = TxtMatKhauCu.Password;
+            string passMoi = TxtMatKhauMoi.Password;
+            string xacNhan = TxtXacNhanMatKhau.Password;
+
+            if (string.IsNullOrEmpty(passCu) || string.IsNullOrEmpty(passMoi))
+            {
+                ShowError("Vui lòng nhập đầy đủ mật khẩu!");
+                return;
+            }
+
+            if (passMoi.Length < 6)
+            {
+                ShowError("Mật khẩu mới phải từ 6 ký tự trở lên!");
+                return;
+            }
+
+            if (passMoi != xacNhan)
+            {
+                ShowError("Xác nhận mật khẩu mới không khớp!");
+                return;
+            }
+
+            try
+            {
+                TxtThongBao.Visibility = Visibility.Collapsed;
+                BtnXacNhan.IsEnabled = false;
+                BtnXacNhan.Content = "Đang xử lý...";
+
+                // TODO: Gọi API đổi mật khẩu ở đây
+                await System.Threading.Tasks.Task.Delay(500);
+
+                MessageBox.Show("Đổi mật khẩu thành công!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+
+                // Xóa form sau khi đổi thành công
+                TxtMatKhauCu.Clear();
+                TxtMatKhauMoi.Clear();
+                TxtXacNhanMatKhau.Clear();
+            }
+            catch (Exception ex)
+            {
+                ShowError("Lỗi: " + ex.Message);
+            }
+            finally
+            {
+                BtnXacNhan.IsEnabled = true;
+                BtnXacNhan.Content = "Xác Nhận Đổi";
+            }
+        }
+
+        private void ShowError(string msg)
+        {
+            TxtThongBao.Text = msg;
+            TxtThongBao.Visibility = Visibility.Visible;
         }
     }
 }

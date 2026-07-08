@@ -1,156 +1,65 @@
 ﻿<Window x:Class="WpfApp_QLMAYMAC_1.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="Quản Lý cty May" Height="700" Width="1100"
+        Title="Hệ Thống Quản Lý May Mặc — Nguyễn Quốc Thái" 
+        Height="700" Width="1200"
         WindowStartupLocation="CenterScreen"
-        Background="#F0F4F8">
+        Background="White">
 
-    <Window.Resources>
-        <!-- Style cho nút menu sidebar -->
-        <Style x:Key="MenuButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Foreground" Value="#CBD5E1"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="HorizontalContentAlignment" Value="Left"/>
-            <Setter Property="Padding" Value="16,10"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
-                                CornerRadius="6" Margin="6,2">
-                            <ContentPresenter Margin="{TemplateBinding Padding}"
-                                              HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                              VerticalAlignment="Center"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#2D4F7C"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
+    <DockPanel>
 
-        <!-- Style cho tiêu đề nhóm menu -->
-        <Style x:Key="MenuGroupHeaderStyle" TargetType="TextBlock">
-            <Setter Property="Foreground" Value="#64748B"/>
-            <Setter Property="FontSize" Value="10"/>
-            <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Margin" Value="16,14,16,4"/>
-        </Style>
-    </Window.Resources>
+        <Border DockPanel.Dock="Left" Width="240" Background="#1E3A5F">
+            <StackPanel Margin="15,20">
 
-    <Grid>
-        <Grid.RowDefinitions>
-            <RowDefinition Height="60"/>
-            <RowDefinition Height="*"/>
-        </Grid.RowDefinitions>
+                <TextBlock Text="👗 QL MAY MẶC" FontSize="20" FontWeight="Bold" 
+                           Foreground="White" HorizontalAlignment="Center" Margin="0,0,0,25"/>
 
-        <!-- ===== HEADER ===== -->
-        <Border Grid.Row="0" Background="#1E3A5F">
-            <Grid Margin="20,0">
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="👗" FontSize="22" VerticalAlignment="Center" Margin="0,0,10,0"/>
-                    <TextBlock Text="Hệ Thống Quản Lý cty May" FontSize="16" FontWeight="Bold"
-                               Foreground="White" VerticalAlignment="Center"/>
+                <StackPanel Background="#2D4D76" Margin="0,0,0,20">
+                    <TextBlock x:Name="TxtXinChao" Text="Xin chào: NV001" Foreground="White" FontWeight="Bold" Margin="10,8,10,2"/>
+                    <TextBlock x:Name="TxtChucVu" Text="Chức vụ: Giám đốc" Foreground="#93C5FD" FontSize="12" Margin="10,0,10,8"/>
                 </StackPanel>
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                    <TextBlock x:Name="TxtNguoiDung" FontSize="13" Foreground="#CBD5E1"
-                               VerticalAlignment="Center" Margin="0,0,16,0"/>
-                    <Button Content="Đăng xuất" Click="BtnDangXuat_Click"
-                            Background="#DC2626" Foreground="White"
-                            BorderThickness="0" Padding="12,6" Cursor="Hand">
-                        <Button.Template>
-                            <ControlTemplate TargetType="Button">
-                                <Border Background="{TemplateBinding Background}" CornerRadius="6" Padding="12,6">
-                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                </Border>
-                                <ControlTemplate.Triggers>
-                                    <Trigger Property="IsMouseOver" Value="True">
-                                        <Setter Property="Background" Value="#B91C1C"/>
-                                    </Trigger>
-                                </ControlTemplate.Triggers>
-                            </ControlTemplate>
-                        </Button.Template>
-                    </Button>
-                </StackPanel>
-            </Grid>
+
+                <TextBlock Text="--- TÀI KHOẢN ---" Foreground="#94A3B8" FontSize="11" FontWeight="Bold" Margin="5,0,0,5"/>
+
+                <Button Content="👤 Thông tin cá nhân" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
+                        Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
+                        Click="Menu_ThongTinCaNhan_Click"/>
+
+                <Button Content="🔒 Đổi mật khẩu" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
+                        Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,15"
+                        Click="Menu_DoiMatKhau_Click"/>
+
+                <TextBlock Text="--- NGHIỆP VỤ ---" Foreground="#94A3B8" FontSize="11" FontWeight="Bold" Margin="5,0,0,5"/>
+
+                <Button x:Name="MenuNhanVien" Content="👥 Quản lý Nhân viên" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
+                        Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
+                        Click="Menu_NhanVien_Click"/>
+
+                <Button Content="📦 Quản lý Sản phẩm" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
+                        Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
+                        Click="Menu_SanPham_Click"/>
+
+                <Button Content="🏢 Quản lý Kho &amp; Lô" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
+                        Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
+                        Click="Menu_Kho_Click"/>
+
+                <Button Content="🛒 Quản lý Đơn hàng" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
+                        Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
+                        Click="Menu_DonHang_Click"/>
+
+                <Button Content="🚚 Quản lý Giao hàng" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
+                        Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,25"
+                        Click="Menu_GiaoHang_Click"/>
+
+                <Button Content="🚪 Đăng xuất" Height="40" HorizontalContentAlignment="Center"
+                        Background="#DC2626" Foreground="White" FontWeight="Bold" BorderThickness="0" Cursor="Hand"
+                        Click="Menu_DangXuat_Click"/>
+            </StackPanel>
         </Border>
 
-        <!-- ===== BODY: SIDEBAR + CONTENT ===== -->
-        <Grid Grid.Row="1">
-            <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="220"/>
-                <ColumnDefinition Width="*"/>
-            </Grid.ColumnDefinitions>
+        <Border Background="#F8FAFC">
+            <Frame x:Name="MainFrame" NavigationUIVisibility="Hidden"/>
+        </Border>
 
-            <!-- ===== SIDEBAR ===== -->
-            <Border Grid.Column="0" Background="#162B45">
-                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                    <StackPanel Margin="0,10,0,20">
-
-                        <!-- NHÓM: TỔNG QUAN (tất cả role) -->
-                        <TextBlock Text="Tổng Quan" Style="{StaticResource MenuGroupHeaderStyle}"/>
-                        <Button Content="🏠  Dashboard" Style="{StaticResource MenuButtonStyle}"
-                                Tag="Dashboard" Click="MenuButton_Click"/>
-
-                        <!-- NHÓM: QUẢN LÝ SẢN PHẨM (Admin, QuanLy, NhanVien) -->
-                        <TextBlock x:Name="GrpSanPham" Text="Sản Phẩm" Style="{StaticResource MenuGroupHeaderStyle}"/>
-                        <Button x:Name="BtnSanPham" Content="👕  Sản Phẩm"
-                                Style="{StaticResource MenuButtonStyle}"
-                                Tag="SanPham" Click="MenuButton_Click"/>
-                        <Button x:Name="BtnLoaiSanPham" Content="🗂️  Loại Sản Phẩm"
-                                Style="{StaticResource MenuButtonStyle}"
-                                Tag="LoaiSanPham" Click="MenuButton_Click"/>
-                        <Button x:Name="BtnMauSac" Content="🎨  Màu Sắc"
-                                Style="{StaticResource MenuButtonStyle}"
-                                Tag="MauSac" Click="MenuButton_Click"/>
-                        <Button x:Name="BtnKichThuoc" Content="📐  Kích Thước"
-                                Style="{StaticResource MenuButtonStyle}"
-                                Tag="KichThuoc" Click="MenuButton_Click"/>
-
-                        <!-- NHÓM: LÔ SẢN XUẤT (Admin, QuanLySanXuat, QuanLyKiemDinh, QuanLyKho) -->
-                        <TextBlock x:Name="GrpSanXuat" Text="Sản Xuất &amp; Kiểm Định" Style="{StaticResource MenuGroupHeaderStyle}"/>
-                        <Button x:Name="BtnLoSanXuat" Content="🏭  Lô Sản Xuất"
-                                Style="{StaticResource MenuButtonStyle}"
-                                Tag="LoSanXuat" Click="MenuButton_Click"/>
-
-                        <!-- NHÓM: KHO (Admin, QuanLySanXuat, QuanLyKiemDinh, QuanLyKho) -->
-                        <TextBlock x:Name="GrpKho" Text="Kho" Style="{StaticResource MenuGroupHeaderStyle}"/>
-                        <Button x:Name="BtnTonKho" Content="📦  Tồn Kho"
-                                Style="{StaticResource MenuButtonStyle}"
-                                Tag="TonKho" Click="MenuButton_Click"/>
-                        <Button x:Name="BtnPhieuKho" Content="📋  Phiếu Nhập/Xuất"
-                                Style="{StaticResource MenuButtonStyle}"
-                                Tag="PhieuKho" Click="MenuButton_Click"/>
-
-                        <!-- NHÓM: NHÂN SỰ (chỉ Admin) -->
-                        <TextBlock x:Name="GrpNhanSu" Text="Nhân Sự" Style="{StaticResource MenuGroupHeaderStyle}"/>
-                        <Button x:Name="BtnNhanVien" Content="👤  Nhân Viên"
-                                Style="{StaticResource MenuButtonStyle}"
-                                Tag="NhanVien" Click="MenuButton_Click"/>
-
-                        <!-- NHÓM: TÀI KHOẢN (tất cả role) -->
-                        <TextBlock x:Name="GrpTaiKhoan" Text="Tài Khoản" Style="{StaticResource MenuGroupHeaderStyle}"/>
-                        <Button x:Name="BtnThongTinCaNhan" Content="🪪  Thông Tin Cá Nhân"
-                                Style="{StaticResource MenuButtonStyle}"
-                                Tag="ThongTinCaNhan" Click="MenuButton_Click"/>
-                        <Button x:Name="BtnDoiMatKhau" Content="🔒  Đổi Mật Khẩu"
-                                Style="{StaticResource MenuButtonStyle}"
-                                Tag="DoiMatKhau" Click="MenuButton_Click"/>
-
-                    </StackPanel>
-                </ScrollViewer>
-            </Border>
-
-            <!-- ===== CONTENT AREA ===== -->
-            <Border Grid.Column="1" Background="#F0F4F8">
-                <ContentControl x:Name="ContentArea"/>
-            </Border>
-
-        </Grid>
-    </Grid>
+    </DockPanel>
 </Window>

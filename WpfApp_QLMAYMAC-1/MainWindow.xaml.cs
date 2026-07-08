@@ -1,6 +1,6 @@
-﻿using System.Windows;
-using System.Windows.Controls;
-using WpfApp_QLMAYMAC_1.Views;
+﻿using System;
+using System.Windows;
+using WpfApp_QLMAYMAC_1.Views.TaiKhoan;
 
 namespace WpfApp_QLMAYMAC_1
 {
@@ -9,97 +9,59 @@ namespace WpfApp_QLMAYMAC_1
         public MainWindow()
         {
             InitializeComponent();
-            HienThiThongTinNguoiDung();
-            ApDungQuyenMenu();
-            // Mặc định hiển thị Dashboard
-            ContentArea.Content = new DashboardView();
+
+            // 1. Phân quyền sơ bộ khi mở app
+            PhanQuyenMenu();
+
+            // 2. Mặc định vừa vào app sẽ nạp màn hình "Thông tin cá nhân" vào khung bên phải
+            MainFrame.Navigate(new ThongTinCaNhanView());
         }
 
-        private void HienThiThongTinNguoiDung()
+        private void PhanQuyenMenu()
         {
-            TxtNguoiDung.Text = $"👤 {PhienLamViec.HoTen}  |  {PhienLamViec.VaiTro}";
-        }
+            // Giả sử lấy từ PhienLamViec hiện tại
+            string maNV = "NV001";
+            string chucVu = "Giám đốc";
 
-        private void ApDungQuyenMenu()
-        {
-            string vaiTro = PhienLamViec.VaiTro?.Trim() ?? "";
-            bool laAdmin   = vaiTro == "Admin";
-            bool laSanXuat = vaiTro == "QuanLySanXuat";
-            bool laKiemDinh = vaiTro == "QuanLyKiemDinhChatLuong";
-            bool laKho     = vaiTro == "QuanLyKho";
+            TxtXinChao.Text = $"Xin chào: {maNV}";
+            TxtChucVu.Text = $"Chức vụ: {chucVu}";
 
-            // ── Nhóm Sản Phẩm ──────────────────────────────────────────────
-            // Tất cả role đều thấy SP (SanPhamView tự ẩn nút admin với non-Admin)
-            GrpSanPham.Visibility = Visibility.Visible;
-            BtnSanPham.Visibility = Visibility.Visible;
-            // Loại/Màu/Kích thước: chỉ Admin
-            SetVisible(BtnLoaiSanPham, laAdmin);
-            SetVisible(BtnMauSac,      laAdmin);
-            SetVisible(BtnKichThuoc,   laAdmin);
-
-            // ── Nhóm Sản Xuất & Kiểm Định ──────────────────────────────────
-            // Tất cả 4 role đều thấy Lô Sản Xuất
-            bool thayLoSanXuat = laAdmin || laSanXuat || laKiemDinh || laKho;
-            SetVisible(GrpSanXuat,   thayLoSanXuat);
-            SetVisible(BtnLoSanXuat, thayLoSanXuat);
-
-            // ── Nhóm Kho ───────────────────────────────────────────────────
-            // Phiếu NK/XK: tất cả 4 role xem được
-            bool thayPhieu = laAdmin || laSanXuat || laKiemDinh || laKho;
-            // Tồn kho: chỉ Admin và QuanLyKho
-            bool thayTonKho = laAdmin || laKho;
-            // Hiện nhóm Kho nếu thấy ít nhất một mục
-            SetVisible(GrpKho,      thayPhieu);
-            SetVisible(BtnTonKho,   thayTonKho);
-            SetVisible(BtnPhieuKho, thayPhieu);
-
-            // ── Nhóm Nhân Sự — chỉ Admin ───────────────────────────────────
-            SetVisible(GrpNhanSu,   laAdmin);
-            SetVisible(BtnNhanVien, laAdmin);
-
-            // ── Nhóm Tài Khoản — tất cả role (luôn hiển thị) ──────────────
-        }
-
-        private static void SetVisible(UIElement element, bool hienThi)
-            => element.Visibility = hienThi ? Visibility.Visible : Visibility.Collapsed;
-
-        private void MenuButton_Click(object sender, RoutedEventArgs e)
-        {
-            if (sender is Button btn && btn.Tag is string tag)
+            // Nghiệp vụ Module 2: Chỉ Admin mới được quản lý nhân viên
+            if (chucVu != "Giám đốc")
             {
-                ContentArea.Content = tag switch
-                {
-                    "Dashboard"      => (object)new DashboardView(),
-                    "SanPham"        => new SanPhamView(),
-                    "LoaiSanPham"    => new LoaiSanPhamView(),
-                    "MauSac"         => new MauSacView(),
-                    "KichThuoc"      => new KichThuocView(),
-                    "LoSanXuat"      => new Views.SanXuatKho.LoSanXuatView(),
-                    "TonKho"         => new Views.SanXuatKho.TonKhoView(),
-                    "PhieuKho"       => new Views.SanXuatKho.PhieuKhoView(),
-                    "NhanVien"       => new NhanVienView(),
-                    "ThongTinCaNhan" => new ThongTinCaNhanView(),
-                    "DoiMatKhau"     => new DoiMatKhauView(),
-                    _                => new DashboardView()
-                };
+                MenuNhanVien.Visibility = Visibility.Collapsed;
             }
         }
 
-        private void BtnDangXuat_Click(object sender, RoutedEventArgs e)
+        // --- ĐIỀU HƯỚNG NHÓM TÀI KHOẢN ---
+        private void Menu_ThongTinCaNhan_Click(object sender, RoutedEventArgs e)
         {
-            var confirm = MessageBox.Show("Bạn có chắc muốn đăng xuất?", "Xác nhận",
-                MessageBoxButton.YesNo, MessageBoxImage.Question);
+            MainFrame.Navigate(new ThongTinCaNhanView());
+        }
 
-            if (confirm == MessageBoxResult.Yes)
+        private void Menu_DoiMatKhau_Click(object sender, RoutedEventArgs e)
+        {
+            MainFrame.Navigate(new DoiMatKhauView());
+        }
+
+        // --- ĐIỀU HƯỚNG CÁC MODULE NGHIỆP VỤ ---
+        private void Menu_NhanVien_Click(object sender, RoutedEventArgs e)
+        {
+            // MainFrame.Navigate(new NhanVienPage()); // Mở Module 2 ở đây
+        }
+
+        private void Menu_SanPham_Click(object sender, RoutedEventArgs e) { /* ... */ }
+        private void Menu_Kho_Click(object sender, RoutedEventArgs e) { /* ... */ }
+        private void Menu_DonHang_Click(object sender, RoutedEventArgs e) { /* ... */ }
+        private void Menu_GiaoHang_Click(object sender, RoutedEventArgs e) { /* ... */ }
+
+        // --- ĐĂNG XUẤT ---
+        private void Menu_DangXuat_Click(object sender, RoutedEventArgs e)
+        {
+            if (MessageBox.Show("Bạn có chắc chắn muốn đăng xuất?", "Xác nhận", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
             {
-                PhienLamViec.Token       = "";
-                PhienLamViec.TenDangNhap = "";
-                PhienLamViec.HoTen       = "";
-                PhienLamViec.VaiTro      = "";
-                PhienLamViec.BoPhan      = "";
-
-                var loginWindow = new LoginWindow();
-                loginWindow.Show();
+                Views.LoginWindow login = new Views.LoginWindow();
+                login.Show();
                 this.Close();
             }
         }
