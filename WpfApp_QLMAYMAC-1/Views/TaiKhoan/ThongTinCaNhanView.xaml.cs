@@ -4,7 +4,6 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using WpfApp_QLMAYMAC_1.Services;
-using WpfApp_QLMAYMAC_1.Services.WpfApp_QLMAYMAC_1.Services;
 
 namespace WpfApp_QLMAYMAC_1.Views.TaiKhoan
 {

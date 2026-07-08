@@ -2,7 +2,6 @@ using System;
 using System.Windows;
 using System.Windows.Input;
 using WpfApp_QLMAYMAC_1.Services;
-using WpfApp_QLMAYMAC_1.Services.WpfApp_QLMAYMAC_1.Services;
 
 namespace WpfApp_QLMAYMAC_1.Views
 {
@@ -58,7 +57,7 @@ namespace WpfApp_QLMAYMAC_1.Views
                     // LƯU VÀO PHIÊN LÀM VIỆC
                     PhienLamViec.Token = res.Token ?? "";
                     PhienLamViec.HoTen = res.HoTen ?? "";
-                    PhienLamViec.ChucVu = res.VaiTro ?? "";
+                    PhienLamViec.VaiTro = res.VaiTro ?? "";
                     PhienLamViec.BoPhan = res.BoPhan ?? "";
                     PhienLamViec.MaNhanVien = res.MaNhanVien ?? "";
 
