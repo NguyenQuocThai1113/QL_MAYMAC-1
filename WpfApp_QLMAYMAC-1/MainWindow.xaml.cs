@@ -25,12 +25,13 @@ namespace WpfApp_QLMAYMAC_1
         private void PhanQuyenMenu()
         {
             // Đọc thông tin thực tế từ phiên làm việc
-            string maNV = PhienLamViec.TenDangNhap ?? "";
+            string maNV = PhienLamViec.MaNhanVien ?? "";
             string hoTen = PhienLamViec.HoTen ?? "Người dùng";
             string vaiTro = PhienLamViec.VaiTro?.Trim() ?? ""; // VD: "Ban Giám đốc - Giám đốc"
 
             // Hiển thị lên Header Sidebar
-            TxtXinChao.Text = $"👤 {hoTen} ({maNV})";
+            TxtXinChao.Text = $"👤 {hoTen}";
+            TxtMaNV.Text = $"🆔 {maNV}";
             TxtChucVu.Text = $"🏢 {vaiTro}";
 
             // =========================================================================
@@ -93,8 +94,15 @@ namespace WpfApp_QLMAYMAC_1
 
         private void Menu_SanPham_Click(object sender, RoutedEventArgs e) { /* MainFrame.Navigate(new SanPhamView()); */ }
 
-        private void Menu_MauSac_Click(object sender, RoutedEventArgs e) { /* ... */ }
-        private void Menu_KichThuoc_Click(object sender, RoutedEventArgs e) { /* ... */ }
+        private void Menu_MauSac_Click(object sender, RoutedEventArgs e)
+        {
+            MainFrame.Navigate(new Views.MauSac.MauSacView());
+        }
+
+        private void Menu_KichThuoc_Click(object sender, RoutedEventArgs e)
+        {
+            MainFrame.Navigate(new Views.KichThuoc.KichThuocView());
+        }
 
 
         private void Menu_Kho_Click(object sender, RoutedEventArgs e) { /* ... */ }
