@@ -66,25 +66,25 @@ namespace WpfApp_QLMAYMAC_1.Views.NhanVien
 
         private void LoadComboBoxData()
         {
-            // Danh sách Bộ phận tiêu chuẩn theo SQL DB
+            // Danh sách Bộ phận khớp 100% với bảng BoPhan trong SQL
             CmbBoPhan.ItemsSource = new List<ItemCombo>
             {
                 new ItemCombo { Ma = 1, Ten = "Ban Giám đốc" },
-                new ItemCombo { Ma = 2, Ten = "Phòng Kỹ thuật & Quản lý Sản xuất" },
-                new ItemCombo { Ma = 3, Ten = "Phòng Quản lý Kho" },
-                new ItemCombo { Ma = 4, Ten = "Phòng Kiểm định Chất lượng (QC)" },
-                new ItemCombo { Ma = 5, Ten = "Phòng Bán hàng & Chăm sóc Khách hàng" },
-                new ItemCombo { Ma = 6, Ten = "Phòng Điều vận & Giao hàng" },
-                new ItemCombo { Ma = 7, Ten = "Chưa Phân Công" }
+                new ItemCombo { Ma = 2, Ten = "Bán hàng" },
+                new ItemCombo { Ma = 3, Ten = "Sản xuất" },
+                new ItemCombo { Ma = 4, Ten = "Kiểm định Chất lượng" },
+                new ItemCombo { Ma = 5, Ten = "Kho" },
+                new ItemCombo { Ma = 6, Ten = "Giao hàng" },
+                new ItemCombo { Ma = 7, Ten = "Chưa phân công" }
             };
 
-            // Danh sách Chức vụ tiêu chuẩn theo SQL DB
+            // Danh sách Chức vụ khớp 100% với bảng ChucVu trong SQL
             CmbChucVu.ItemsSource = new List<ItemCombo>
             {
                 new ItemCombo { Ma = 1, Ten = "Giám đốc" },
-                new ItemCombo { Ma = 2, Ten = "Trưởng phòng" },
+                new ItemCombo { Ma = 2, Ten = "Quản lý" },
                 new ItemCombo { Ma = 3, Ten = "Nhân viên" },
-                new ItemCombo { Ma = 4, Ten = "Chưa Phân Công" }
+                new ItemCombo { Ma = 4, Ten = "Chưa phân công" }
             };
         }
 

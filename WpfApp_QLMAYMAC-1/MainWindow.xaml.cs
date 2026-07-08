@@ -24,53 +24,50 @@ namespace WpfApp_QLMAYMAC_1
 
         private void PhanQuyenMenu()
         {
-            // Lấy thông tin thực tế từ phiên đăng nhập (Không hardcode nữa)
-            string maNV = PhienLamViec.MaNhanVien ?? "Chưa đăng nhập";
+            // Đọc thông tin thực tế từ phiên làm việc
+            string maNV = PhienLamViec.TenDangNhap ?? "";
             string hoTen = PhienLamViec.HoTen ?? "Người dùng";
-            string vaiTro = PhienLamViec.VaiTro ?? ""; // VD: "Ban Giám đốc - Giám đốc"
+            string vaiTro = PhienLamViec.VaiTro?.Trim() ?? ""; // VD: "Ban Giám đốc - Giám đốc"
 
             // Hiển thị lên Header Sidebar
-            TxtXinChao.Text = $"👤 {hoTen}";
-            TxtMaNV.Text = $"🆔 {maNV}";
+            TxtXinChao.Text = $"👤 {hoTen} ({maNV})";
             TxtChucVu.Text = $"🏢 {vaiTro}";
 
             // =========================================================================
-            // ĐỊNH NGHĨA CÁC CỜ PHÂN QUYỀN (Dựa trên từ khóa trong Bộ phận / Chức vụ)
+            // 1. PHÂN QUYỀN CHÍNH XÁC THEO TỪNG ROLE (BỘ PHẬN - CHỨC VỤ)
             // =========================================================================
-            bool laAdmin = vaiTro.Contains("Giám đốc") || vaiTro.Contains("Admin") || maNV == "NV001";
-            bool laSanXuat = vaiTro.Contains("Sản xuất") || laAdmin;
-            bool laQC = vaiTro.Contains("Kiểm định") || laAdmin;
-            bool laKho = vaiTro.Contains("Kho") || laAdmin;
-            bool laBanHang = vaiTro.Contains("Bán hàng") || laAdmin;
-            bool laGiaoHang = vaiTro.Contains("Giao hàng") || vaiTro.Contains("Điều vận") || laAdmin;
+            bool laAdmin = vaiTro == "Ban Giám đốc - Giám đốc" || maNV == "NV001";
+            bool laQuanLySanXuat = vaiTro == "Sản xuất - Quản lý" || laAdmin;
+            bool laQuanLyQC = vaiTro == "Kiểm định Chất lượng - Quản lý" || laAdmin;
+            bool laQuanLyKho = vaiTro == "Kho - Quản lý" || laAdmin;
+            bool laQuanLyBanHang = vaiTro == "Bán hàng - Quản lý" || laAdmin;
+            bool laQuanLyGiaoHang = vaiTro == "Giao hàng - Quản lý" || laAdmin;
+            bool laNhanVienGiaoHang = vaiTro == "Giao hàng - Nhân viên" || laQuanLyGiaoHang;
 
             // =========================================================================
-            // ÁP DỤNG ẨN / HIỆN CÁC NÚT MENU (Gọi hàm phụ trợ SetVisible)
+            // 2. ẨN / HIỆN MENU THEO NGHIỆP VỤ
             // =========================================================================
 
-            // 1. Nhóm Tài khoản: Tất cả mọi người đều được dùng (Luôn hiện)
-
-            // 2. Nhóm Quản trị hệ thống (Chỉ Admin / Giám đốc)
+            // Nhóm 1: Quản trị Hệ thống & Danh mục (CHỈ ADMIN: Ban Giám đốc - Giám đốc)
             SetVisible(MenuNhanVien, laAdmin);
-            SetVisible(MenuLoaiSanPham, laAdmin); // Và tương tự cho MauSac, KichThuoc nếu có
+            SetVisible(MenuLoaiSanPham, laAdmin);
             SetVisible(MenuMauSac, laAdmin);
             SetVisible(MenuKichThuoc, laAdmin);
 
-            // 3. Nhóm Sản phẩm (Admin, Bán hàng, Sản xuất, QC, Kho đều cần xem để làm việc)
-            SetVisible(MenuSanPham, laAdmin || laBanHang || laSanXuat || laQC || laKho);
+            // Nhóm 2: Quản lý Sản phẩm (Admin, QL Sản xuất, QL QC, QL Kho, QL Bán hàng)
+            SetVisible(MenuSanPham, laAdmin || laQuanLySanXuat || laQuanLyQC || laQuanLyKho || laQuanLyBanHang);
 
-            // 4. Nhóm Quản lý Kho & Lô sản xuất (Admin, Kho, Sản xuất, QC)
-            SetVisible(MenuKho, laKho || laSanXuat || laQC);
+            // Nhóm 3: Quản lý Kho & Lô sản xuất (Admin, QL Kho, QL Sản xuất, QL QC)
+            SetVisible(MenuKho, laQuanLySanXuat || laQuanLyQC || laQuanLyKho);
 
-            // 5. Nhóm Đơn đặt hàng & Khách hàng (Admin, Bán hàng)
-            SetVisible(MenuDonHang, laBanHang);
-            // SetVisible(MenuKhachHang, laBanHang); // Mở ra khi bạn có nút này trong XAML
+            // Nhóm 4: Quản lý Đơn đặt hàng & Khách hàng (Admin, QL Bán hàng)
+            SetVisible(MenuDonHang, laQuanLyBanHang);
 
-            // 6. Nhóm Giao hàng (Admin, Giao hàng / Điều vận, Kho)
-            SetVisible(MenuGiaoHang, laGiaoHang || laKho);
+            // Nhóm 5: Quản lý Giao hàng (Admin, QL Giao hàng, Nhân viên Giao hàng, QL Kho)
+            SetVisible(MenuGiaoHang, laQuanLyGiaoHang || laNhanVienGiaoHang || laQuanLyKho);
         }
 
-        // Hàm phụ trợ giúp ẩn/hiện control an toàn, tránh lỗi Null nếu XAML chưa đặt x:Name
+        // Hàm phụ trợ giúp ẩn/hiện control an toàn
         private void SetVisible(UIElement? element, bool hienThi)
         {
             if (element != null)
