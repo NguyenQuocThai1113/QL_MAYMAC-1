@@ -92,7 +92,10 @@ namespace WpfApp_QLMAYMAC_1
             MainFrame.Navigate(new LoaiSanPhamView()); // Đã nối Module Quản lý Loại Sản phẩm
         }
 
-        private void Menu_SanPham_Click(object sender, RoutedEventArgs e) { /* MainFrame.Navigate(new SanPhamView()); */ }
+        private void Menu_SanPham_Click(object sender, RoutedEventArgs e)
+        {
+            MainFrame.Navigate(new Views.SanPham.SanPhamView());
+        }
 
         private void Menu_MauSac_Click(object sender, RoutedEventArgs e)
         {
