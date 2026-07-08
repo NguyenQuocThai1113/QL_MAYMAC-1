@@ -54,7 +54,7 @@ namespace WpfApp_QLMAYMAC_1.Services
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"L?i k?t n?i: {ex.Message}", "L?i", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show($"Lỗi kết nối: {ex.Message}", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
                 return default;
             }
         }
@@ -78,7 +78,7 @@ namespace WpfApp_QLMAYMAC_1.Services
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"L?i k?t n?i: {ex.Message}", "L?i", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show($"Lỗi kết nối: {ex.Message}", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
                 return default;
             }
         }
@@ -102,7 +102,7 @@ namespace WpfApp_QLMAYMAC_1.Services
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"L?i k?t n?i: {ex.Message}", "L?i", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show($"Lỗi kết nối: {ex.Message}", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
                 return default;
             }
         }
@@ -124,7 +124,7 @@ namespace WpfApp_QLMAYMAC_1.Services
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"L?i k?t n?i: {ex.Message}", "L?i", MessageBoxButton.OK, MessageBoxImage.Error);
+                MessageBox.Show($"Lỗi kết nối: {ex.Message}", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
                 return false;
             }
         }
@@ -132,7 +132,7 @@ namespace WpfApp_QLMAYMAC_1.Services
         private async void HandleApiError(HttpResponseMessage response)
         {
             var errorContent = await response.Content.ReadAsStringAsync();
-            string errorMessage = $"L?i API: {response.StatusCode}";
+            string errorMessage = $"Lỗi API: {response.StatusCode}";
             if (!string.IsNullOrEmpty(errorContent))
             {
                 try
@@ -149,7 +149,7 @@ namespace WpfApp_QLMAYMAC_1.Services
                 }
                 catch { /* Ignore parsing error */ }
             }
-            MessageBox.Show(errorMessage, "L?i", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(errorMessage, "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
         }
     }
 }

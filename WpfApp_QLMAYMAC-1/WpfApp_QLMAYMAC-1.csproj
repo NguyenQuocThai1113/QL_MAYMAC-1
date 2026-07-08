@@ -14,4 +14,14 @@
     <PackageReference Include="System.Net.Http.Json" Version="10.0.8" />
   </ItemGroup>
 
+  <ItemGroup>
+    <Folder Include="Views\LoSanXuat\" />
+    <Folder Include="Views\Kho\" />
+    <Folder Include="Views\DonDatHang\" />
+    <Folder Include="Views\GiaoHang\" />
+    <Folder Include="Views\NhapXuatKho\" />
+    <Folder Include="Views\SanPhamChiTiet\" />
+    <Folder Include="Views\NhanVien\" />
+  </ItemGroup>
+
 </Project>
