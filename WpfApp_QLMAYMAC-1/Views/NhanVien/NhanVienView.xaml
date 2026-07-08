@@ -1,12 +1,125 @@
-﻿<Window x:Class="WpfApp_QLMAYMAC_1.Views.NhanVien.NhanVienView"
-        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
-        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
-        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:WpfApp_QLMAYMAC_1.Views.NhanVien"
-        mc:Ignorable="d"
-        Title="NhanVienView" Height="450" Width="800">
-    <StackPanel>
-        
-    </StackPanel>
-</Window>
+﻿<UserControl x:Class="WpfApp_QLMAYMAC_1.Views.NhanVien.NhanVienView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             d:DesignHeight="650" d:DesignWidth="1050"
+             Background="White">
+
+    <Grid Margin="20">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="6*"/>
+            <ColumnDefinition Width="20"/>
+            <ColumnDefinition Width="4*"/>
+        </Grid.ColumnDefinitions>
+
+        <DockPanel Grid.Column="0">
+            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,15">
+                <TextBlock Text="👥 QUẢN LÝ NHÂN VIÊN (ADMIN)" FontSize="18" FontWeight="Bold" Foreground="#1E3A5F" Margin="0,0,0,10"/>
+
+                <StackPanel Orientation="Horizontal">
+                    <TextBox x:Name="TxtTimKiem" Width="250" Height="32" Padding="6,0" VerticalContentAlignment="Center" 
+                             Tag="Nhập mã hoặc họ tên..." KeyDown="TxtTimKiem_KeyDown"/>
+                    <Button Content="🔍 Tìm kiếm" Width="90" Height="32" Margin="10,0,0,0" Background="#2563EB" Foreground="White" FontWeight="SemiBold" BorderThickness="0" Click="BtnTimKiem_Click"/>
+                    <Button Content="🔄 Làm mới" Width="80" Height="32" Margin="10,0,0,0" Background="#E2E8F0" Click="BtnLamMoi_Click"/>
+                </StackPanel>
+            </StackPanel>
+
+            <DataGrid x:Name="DgNhanVien" AutoGenerateColumns="False" IsReadOnly="True" 
+                      SelectionMode="Single" SelectionUnit="FullRow" HeadersVisibility="Column"
+                      GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E2E8F0"
+                      Background="White" RowHeight="35" SelectionChanged="DgNhanVien_SelectionChanged">
+                <DataGrid.Columns>
+                    <DataGridTextColumn Header="Mã NV" Binding="{Binding MaNhanVien}" Width="70" FontWeight="Bold"/>
+                    <DataGridTextColumn Header="Họ và Tên" Binding="{Binding HoTen}" Width="*"/>
+                    <DataGridTextColumn Header="Bộ Phận" Binding="{Binding BoPhan}" Width="120"/>
+                    <DataGridTextColumn Header="Chức Vụ" Binding="{Binding ChucVu}" Width="110"/>
+                    <DataGridTextColumn Header="Làm Việc" Binding="{Binding TrangThaiNV}" Width="100"/>
+                    <DataGridTextColumn Header="Tài Khoản" Binding="{Binding TrangThaiTK}" Width="90"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </DockPanel>
+
+        <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="5,0,0,0">
+                <TextBlock Text="--- THÔNG TIN CHI TIẾT ---" FontSize="14" FontWeight="Bold" Foreground="#2563EB" Margin="0,0,0,15"/>
+
+                <TextBlock Text="Mã nhân viên (Tự động):" Margin="0,0,0,4"/>
+                <TextBox x:Name="TxtMaNV" Height="32" Padding="6,0" IsReadOnly="True" Background="#F1F5F9" Foreground="#64748B" Margin="0,0,0,10"
+                         Text="--- Thêm mới sẽ tự sinh ---"/>
+
+                <TextBlock Text="Họ và tên *:" Margin="0,0,0,4"/>
+                <TextBox x:Name="TxtHoTen" Height="32" Padding="6,0" VerticalContentAlignment="Center" Margin="0,0,0,10"/>
+
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Giới tính:" Margin="0,0,0,4"/>
+                        <ComboBox x:Name="CmbGioiTinh" Height="32" Padding="6,4">
+                            <ComboBoxItem Content="Nam"/>
+                            <ComboBoxItem Content="Nữ"/>
+                        </ComboBox>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Ngày sinh:" Margin="0,0,0,4"/>
+                        <DatePicker x:Name="DpNgaySinh" Height="32"/>
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock Text="Số điện thoại:" Margin="0,0,0,4"/>
+                <TextBox x:Name="TxtSoDienThoai" Height="32" Padding="6,0" VerticalContentAlignment="Center" Margin="0,0,0,10"/>
+
+                <TextBlock Text="Email:" Margin="0,0,0,4"/>
+                <TextBox x:Name="TxtEmail" Height="32" Padding="6,0" VerticalContentAlignment="Center" Margin="0,0,0,10"/>
+
+                <TextBlock Text="Địa chỉ:" Margin="0,0,0,4"/>
+                <TextBox x:Name="TxtDiaChi" Height="45" Padding="6" TextWrapping="Wrap" VerticalContentAlignment="Top" Margin="0,0,0,10"/>
+
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Bộ phận:" Margin="0,0,0,4"/>
+                        <ComboBox x:Name="CmbBoPhan" Height="32" Padding="6,4" DisplayMemberPath="Ten" SelectedValuePath="Ma"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Chức vụ:" Margin="0,0,0,4"/>
+                        <ComboBox x:Name="CmbChucVu" Height="32" Padding="6,4" DisplayMemberPath="Ten" SelectedValuePath="Ma"/>
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock Text="Trạng thái làm việc:" Margin="0,0,0,4"/>
+                <ComboBox x:Name="CmbTrangThaiLamViec" Height="32" Padding="6,4" Margin="0,0,0,15">
+                    <ComboBoxItem Content="Đang làm việc" Tag="True"/>
+                    <ComboBoxItem Content="Đã nghỉ việc" Tag="False"/>
+                </ComboBox>
+
+                <TextBlock x:Name="TxtThongBao" FontWeight="Medium" TextWrapping="Wrap" Margin="0,0,0,10"/>
+
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                    <Button x:Name="BtnThemMoi" Content="➕ Tạo Form Mới" Width="110" Height="35" Margin="0,0,10,0" Background="#10B981" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="BtnThemMoi_Click"/>
+                    <Button x:Name="BtnLuu" Content="💾 Lưu Dữ Liệu" Width="120" Height="35" Background="#2563EB" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="BtnLuu_Click"/>
+                </StackPanel>
+
+                <StackPanel x:Name="PanelThaoTacTaiKhoan" IsEnabled="False">
+                    <TextBlock Text="--- QUẢN LÝ TÀI KHOẢN &amp; HỆ THỐNG ---" FontSize="11" FontWeight="Bold" Foreground="#64748B" Margin="0,10,0,8"/>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                        <Button x:Name="BtnKhoaTK" Content="🔒 Khóa / Mở TK" Width="115" Height="32" Margin="0,0,10,0" Background="#F59E0B" Foreground="White" FontWeight="SemiBold" BorderThickness="0" Click="BtnKhoaMoKhoa_Click"/>
+                        <Button x:Name="BtnResetPass" Content="🔑 Reset Pass" Width="115" Height="32" Background="#6366F1" Foreground="White" FontWeight="SemiBold" BorderThickness="0" Click="BtnResetPass_Click"/>
+                    </StackPanel>
+
+                    <Button x:Name="BtnXoa" Content="🗑️ Xoá Nhân Viên Này" Height="32" Background="#DC2626" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="BtnXoa_Click"/>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>

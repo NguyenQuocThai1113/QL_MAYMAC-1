@@ -1,27 +1,295 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
+using WpfApp_QLMAYMAC_1.Services;
 
 namespace WpfApp_QLMAYMAC_1.Views.NhanVien
 {
-    /// <summary>
-    /// Interaction logic for NhanVienView.xaml
-    /// </summary>
-    public partial class NhanVienView : Window
+    public partial class NhanVienView : UserControl
     {
+        // --- CÁC CLASS DTO KHỚP VỚI BACKEND ---
+        public class NhanVienDTO
+        {
+            public string MaNhanVien { get; set; } = "";
+            public string HoTen { get; set; } = "";
+            public string GioiTinh { get; set; } = "";
+            public string? SoDienThoai { get; set; }
+            public string? Email { get; set; }
+            public string? DiaChi { get; set; }
+            public string BoPhan { get; set; } = "";
+            public string ChucVu { get; set; } = "";
+            public string TrangThaiNV { get; set; } = "";
+            public string TrangThaiTK { get; set; } = "";
+        }
+
+        public class ChiTietNhanVienDTO
+        {
+            public string MaNhanVien { get; set; } = "";
+            public string HoTen { get; set; } = "";
+            public string? NgaySinh { get; set; }
+            public string GioiTinh { get; set; } = "";
+            public string? SoDienThoai { get; set; }
+            public string? Email { get; set; }
+            public string? DiaChi { get; set; }
+            public int? MaBoPhan { get; set; }
+            public int? MaChucVu { get; set; }
+            public byte TrangThai { get; set; }
+            public TaiKhoanInfo? TaiKhoan { get; set; }
+        }
+
+        public class TaiKhoanInfo
+        {
+            public string TrangThaiTK { get; set; } = "";
+        }
+
+        public class ApiResponseDTO
+        {
+            public bool ThanhCong { get; set; }
+            public string ThongBao { get; set; } = "";
+        }
+
+        public class ItemCombo { public int Ma { get; set; } public string Ten { get; set; } = ""; }
+
+        private string _selectedMaNV = "";
+        private string _currentTrangThaiTK = "";
+
         public NhanVienView()
         {
             InitializeComponent();
+            LoadComboBoxData();
+            this.Loaded += (s, e) => LoadDanhSach();
+        }
+
+        private void LoadComboBoxData()
+        {
+            // Danh sách Bộ phận tiêu chuẩn theo SQL DB
+            CmbBoPhan.ItemsSource = new List<ItemCombo>
+            {
+                new ItemCombo { Ma = 1, Ten = "Ban Giám đốc" },
+                new ItemCombo { Ma = 2, Ten = "Phòng Kỹ thuật & Quản lý Sản xuất" },
+                new ItemCombo { Ma = 3, Ten = "Phòng Quản lý Kho" },
+                new ItemCombo { Ma = 4, Ten = "Phòng Kiểm định Chất lượng (QC)" },
+                new ItemCombo { Ma = 5, Ten = "Phòng Bán hàng & Chăm sóc Khách hàng" },
+                new ItemCombo { Ma = 6, Ten = "Phòng Điều vận & Giao hàng" },
+                new ItemCombo { Ma = 7, Ten = "Chưa Phân Công" }
+            };
+
+            // Danh sách Chức vụ tiêu chuẩn theo SQL DB
+            CmbChucVu.ItemsSource = new List<ItemCombo>
+            {
+                new ItemCombo { Ma = 1, Ten = "Giám đốc" },
+                new ItemCombo { Ma = 2, Ten = "Trưởng phòng" },
+                new ItemCombo { Ma = 3, Ten = "Nhân viên" },
+                new ItemCombo { Ma = 4, Ten = "Chưa Phân Công" }
+            };
+        }
+
+        private async void LoadDanhSach(string? tuKhoa = null)
+        {
+            try
+            {
+                string endpoint = "nhanvien";
+                if (!string.IsNullOrWhiteSpace(tuKhoa))
+                    endpoint += $"?tuKhoa={Uri.EscapeDataString(tuKhoa)}";
+
+                var list = await ApiClient.Instance.GetAsync<List<NhanVienDTO>>(endpoint);
+                DgNhanVien.ItemsSource = list;
+            }
+            catch (Exception ex)
+            {
+                ShowMessage("Lỗi tải danh sách: " + ex.Message, true);
+            }
+        }
+
+        // --- TÌM KIẾM & LÀM MỚI ---
+        private void BtnTimKiem_Click(object sender, RoutedEventArgs e) => LoadDanhSach(TxtTimKiem.Text.Trim());
+        private void TxtTimKiem_KeyDown(object sender, KeyEventArgs e) { if (e.Key == Key.Enter) BtnTimKiem_Click(sender, e); }
+        private void BtnLamMoi_Click(object sender, RoutedEventArgs e)
+        {
+            TxtTimKiem.Clear();
+            LoadDanhSach();
+            LamTrongForm();
+        }
+
+        // --- CHỌN 1 DÒNG TRÊN BẢNG HIỆN CHI TIẾT ---
+        private async void DgNhanVien_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (DgNhanVien.SelectedItem is NhanVienDTO row)
+            {
+                _selectedMaNV = row.MaNhanVien;
+                PanelThaoTacTaiKhoan.IsEnabled = true;
+
+                var chiTiet = await ApiClient.Instance.GetAsync<ChiTietNhanVienDTO>($"nhanvien/{_selectedMaNV}");
+                if (chiTiet != null)
+                {
+                    TxtMaNV.Text = chiTiet.MaNhanVien;
+                    TxtHoTen.Text = chiTiet.HoTen;
+                    CmbGioiTinh.SelectedIndex = chiTiet.GioiTinh == "Nam" ? 0 : 1;
+
+                    if (DateTime.TryParse(chiTiet.NgaySinh, out DateTime ns)) DpNgaySinh.SelectedDate = ns;
+                    else DpNgaySinh.SelectedDate = null;
+
+                    TxtSoDienThoai.Text = chiTiet.SoDienThoai ?? "";
+                    TxtEmail.Text = chiTiet.Email ?? "";
+                    TxtDiaChi.Text = chiTiet.DiaChi ?? "";
+
+                    CmbBoPhan.SelectedValue = chiTiet.MaBoPhan ?? 7;
+                    CmbChucVu.SelectedValue = chiTiet.MaChucVu ?? 4;
+                    CmbTrangThaiLamViec.SelectedIndex = chiTiet.TrangThai == 1 ? 0 : 1;
+
+                    _currentTrangThaiTK = chiTiet.TaiKhoan?.TrangThaiTK ?? "Bị khoá";
+                    BtnKhoaTK.Content = _currentTrangThaiTK == "Hoạt động" ? "🔒 Khóa Tài Khoản" : "🔓 Mở Khóa TK";
+
+                    ShowMessage($"Đang chọn: {chiTiet.HoTen} ({chiTiet.MaNhanVien})", false);
+                }
+            }
+        }
+
+        // --- LÀM TRỐNG FORM ĐỂ THÊM MỚI ---
+        private void BtnThemMoi_Click(object sender, RoutedEventArgs e) => LamTrongForm();
+
+        private void LamTrongForm()
+        {
+            DgNhanVien.SelectedItem = null;
+            _selectedMaNV = "";
+            TxtMaNV.Text = "--- Thêm mới sẽ tự sinh ---";
+            TxtHoTen.Clear();
+            TxtSoDienThoai.Clear();
+            TxtEmail.Clear();
+            TxtDiaChi.Clear();
+            DpNgaySinh.SelectedDate = null;
+            CmbGioiTinh.SelectedIndex = 0;
+            CmbBoPhan.SelectedIndex = 6; // Chưa phân công
+            CmbChucVu.SelectedIndex = 3; // Chưa phân công
+            CmbTrangThaiLamViec.SelectedIndex = 0; // Đang làm việc
+            PanelThaoTacTaiKhoan.IsEnabled = false;
+            ShowMessage("Hãy nhập thông tin và nhấn Lưu Dữ Liệu để tạo mới.", false);
+        }
+
+        // --- LƯU (THÊM MỚI HOẶC CẬP NHẬT) ---
+        private async void BtnLuu_Click(object sender, RoutedEventArgs e)
+        {
+            if (string.IsNullOrWhiteSpace(TxtHoTen.Text))
+            {
+                ShowMessage("Họ tên không được để trống!", true);
+                return;
+            }
+
+            try
+            {
+                BtnLuu.IsEnabled = false;
+                BtnLuu.Content = "⏳ Đang lưu...";
+
+                if (string.IsNullOrEmpty(_selectedMaNV))
+                {
+                    // THÊM MỚI (POST /api/nhanvien)
+                    var createReq = new
+                    {
+                        HoTen = TxtHoTen.Text.Trim(),
+                        NgaySinh = DpNgaySinh.SelectedDate?.ToString("yyyy-MM-dd"),
+                        GioiTinh = (byte)(CmbGioiTinh.SelectedIndex == 0 ? 0 : 1),
+                        SoDienThoai = TxtSoDienThoai.Text.Trim(),
+                        Email = TxtEmail.Text.Trim(),
+                        DiaChi = TxtDiaChi.Text.Trim(),
+                        MaBoPhan = CmbBoPhan.SelectedValue ?? 7,
+                        MaChucVu = CmbChucVu.SelectedValue ?? 4,
+                        MatKhauTamThoi = "123456" // Mặc định theo nghiệp vụ
+                    };
+
+                    var res = await ApiClient.Instance.PostAsync<object, ApiResponseDTO>("nhanvien", createReq);
+                    if (res != null && res.ThanhCong)
+                    {
+                        ShowMessage("✔ Thêm nhân viên mới thành công (Mật khẩu mặc định: 123456)!", false);
+                        LoadDanhSach();
+                        LamTrongForm();
+                    }
+                    else ShowMessage(res?.ThongBao ?? "Thêm thất bại!", true);
+                }
+                else
+                {
+                    // CẬP NHẬT (PUT /api/nhanvien/{id}/thongtin)
+                    bool isWorking = CmbTrangThaiLamViec.SelectedIndex == 0;
+                    var updateReq = new
+                    {
+                        HoTen = TxtHoTen.Text.Trim(),
+                        GioiTinh = (byte)(CmbGioiTinh.SelectedIndex == 0 ? 0 : 1),
+                        NgaySinh = DpNgaySinh.SelectedDate?.ToString("yyyy-MM-dd"),
+                        SoDienThoai = TxtSoDienThoai.Text.Trim(),
+                        Email = TxtEmail.Text.Trim(),
+                        DiaChi = TxtDiaChi.Text.Trim(),
+                        MaBoPhan = CmbBoPhan.SelectedValue ?? 7,
+                        MaChucVu = CmbChucVu.SelectedValue ?? 4,
+                        TrangThai = isWorking
+                    };
+
+                    var res = await ApiClient.Instance.PutAsync<object, ApiResponseDTO>($"nhanvien/{_selectedMaNV}/thongtin", updateReq);
+                    if (res != null && res.ThanhCong)
+                    {
+                        ShowMessage("✔ Cập nhật thông tin nhân viên thành công!", false);
+                        LoadDanhSach();
+                    }
+                    else ShowMessage(res?.ThongBao ?? "Cập nhật thất bại!", true);
+                }
+            }
+            catch (Exception ex) { ShowMessage("Lỗi: " + ex.Message, true); }
+            finally { BtnLuu.IsEnabled = true; BtnLuu.Content = "💾 Lưu Dữ Liệu"; }
+        }
+
+        // --- KHÓA / MỞ KHÓA TÀI KHOẢN ---
+        private async void BtnKhoaMoKhoa_Click(object sender, RoutedEventArgs e)
+        {
+            if (string.IsNullOrEmpty(_selectedMaNV)) return;
+            byte trangThaiMoi = (byte)(_currentTrangThaiTK == "Hoạt động" ? 0 : 1); // 0: Khóa, 1: Mở
+
+            var res = await ApiClient.Instance.PutAsync<object, ApiResponseDTO>($"nhanvien/{_selectedMaNV}/trangthai-taikhoan", new { TrangThaiMoi = trangThaiMoi });
+            if (res != null && res.ThanhCong)
+            {
+                ShowMessage(res.ThongBao, false);
+                _currentTrangThaiTK = trangThaiMoi == 1 ? "Hoạt động" : "Bị khoá";
+                BtnKhoaTK.Content = _currentTrangThaiTK == "Hoạt động" ? "🔒 Khóa Tài Khoản" : "🔓 Mở Khóa TK";
+                LoadDanhSach();
+            }
+            else ShowMessage(res?.ThongBao ?? "Thao tác thất bại!", true);
+        }
+
+        // --- RESET MẬT KHẨU VỀ 123456 ---
+        private async void BtnResetPass_Click(object sender, RoutedEventArgs e)
+        {
+            if (string.IsNullOrEmpty(_selectedMaNV)) return;
+            if (MessageBox.Show($"Bạn có chắc muốn khôi phục mật khẩu của {_selectedMaNV} về '123456'?", "Xác nhận", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+            {
+                var res = await ApiClient.Instance.PostAsync<object, ApiResponseDTO>($"nhanvien/{_selectedMaNV}/reset-password", new { });
+                if (res != null && res.ThanhCong) ShowMessage("✔ " + res.ThongBao, false);
+                else ShowMessage(res?.ThongBao ?? "Reset thất bại!", true);
+            }
+        }
+
+        // --- XOÁ NHÂN VIÊN ---
+        private async void BtnXoa_Click(object sender, RoutedEventArgs e)
+        {
+            if (string.IsNullOrEmpty(_selectedMaNV)) return;
+            var confirm = MessageBox.Show($"⚠️ CẢNH BÁO: Xóa nhân viên {_selectedMaNV}?\n\nLưu ý: Hệ thống chỉ cho phép xóa nếu nhân viên đã 'Nghỉ việc', tài khoản đã 'Bị khóa' và không dính ràng buộc đơn hàng/chứng từ.", "Xác nhận xóa", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+
+            if (confirm == MessageBoxResult.Yes)
+            {
+                var success = await ApiClient.Instance.DeleteAsync($"nhanvien/{_selectedMaNV}");
+                if (success)
+                {
+                    ShowMessage($"✔ Đã xóa nhân viên {_selectedMaNV} khỏi hệ thống!", false);
+                    LoadDanhSach();
+                    LamTrongForm();
+                }
+            }
+        }
+
+        private void ShowMessage(string msg, bool isError)
+        {
+            TxtThongBao.Text = msg;
+            TxtThongBao.Foreground = isError ? Brushes.Red : Brushes.Green;
         }
     }
 }

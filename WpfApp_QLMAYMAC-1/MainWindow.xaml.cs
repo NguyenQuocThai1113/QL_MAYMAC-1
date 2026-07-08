@@ -45,7 +45,10 @@ namespace WpfApp_QLMAYMAC_1
         private void Menu_DoiMatKhau_Click(object sender, RoutedEventArgs e) => MainFrame.Navigate(new DoiMatKhauView());
 
         // --- ĐIỀU HƯỚNG CÁC MODULE NGHIỆP VỤ ---
-        private void Menu_NhanVien_Click(object sender, RoutedEventArgs e) { /* ... */ }
+        private void Menu_NhanVien_Click(object sender, RoutedEventArgs e)
+        {
+            MainFrame.Navigate(new Views.NhanVien.NhanVienView());
+        }
         private void Menu_SanPham_Click(object sender, RoutedEventArgs e) { /* ... */ }
         private void Menu_Kho_Click(object sender, RoutedEventArgs e) { /* ... */ }
         private void Menu_DonHang_Click(object sender, RoutedEventArgs e) { /* ... */ }
