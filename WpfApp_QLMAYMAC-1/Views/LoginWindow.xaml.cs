@@ -1,11 +1,26 @@
 using System;
 using System.Windows;
 using System.Windows.Input;
+using WpfApp_QLMAYMAC_1.Services;
+using WpfApp_QLMAYMAC_1.Services.WpfApp_QLMAYMAC_1.Services;
 
 namespace WpfApp_QLMAYMAC_1.Views
 {
     public partial class LoginWindow : Window
     {
+        // Class DTO nhận dữ liệu từ API đăng nhập trả về
+        public class DangNhapResponseDTO
+        {
+            public bool ThanhCong { get; set; }
+            public string ThongBao { get; set; } = "";
+            public string? Token { get; set; }
+            public string? TenDangNhap { get; set; }
+            public string? HoTen { get; set; }
+            public string? VaiTro { get; set; }
+            public string? BoPhan { get; set; }
+            public string? MaNhanVien { get; set; }
+        }
+
         public LoginWindow()
         {
             InitializeComponent();
@@ -34,17 +49,35 @@ namespace WpfApp_QLMAYMAC_1.Views
                 BtnDangNhap.IsEnabled = false;
                 TxtDangXuLy.Visibility = Visibility.Visible;
 
-                // TODO: Gọi API kiểm tra đăng nhập tại đây
-                await System.Threading.Tasks.Task.Delay(500); // Giả lập chờ mạng
+                // GỌI API ĐĂNG NHẬP THẬT
+                var req = new { TenDangNhap = maNV, MatKhau = matKhau };
+                var res = await ApiClient.Instance.PostAsync<object, DangNhapResponseDTO>("auth/dangnhap", req);
 
-                // Giả lập đăng nhập thành công
-                MainWindow main = new MainWindow();
-                main.Show();
-                this.Close();
+                if (res != null && res.ThanhCong)
+                {
+                    // LƯU VÀO PHIÊN LÀM VIỆC
+                    PhienLamViec.Token = res.Token ?? "";
+                    PhienLamViec.TenDangNhap = res.TenDangNhap ?? "";
+                    PhienLamViec.HoTen = res.HoTen ?? "";
+                    PhienLamViec.VaiTro = res.VaiTro ?? "";
+                    PhienLamViec.BoPhan = res.BoPhan ?? "";
+                    PhienLamViec.MaNhanVien = res.MaNhanVien ?? "";
+
+                    // Cập nhật Token vào Header cho các request sau
+                    ApiClient.Instance.UpdateAuthorizationHeader();
+
+                    MainWindow main = new MainWindow();
+                    main.Show();
+                    this.Close();
+                }
+                else
+                {
+                    ShowError(res?.ThongBao ?? "Tên đăng nhập hoặc mật khẩu không đúng!");
+                }
             }
             catch (Exception ex)
             {
-                ShowError("Đăng nhập thất bại: " + ex.Message);
+                ShowError("Lỗi kết nối: " + ex.Message);
             }
             finally
             {

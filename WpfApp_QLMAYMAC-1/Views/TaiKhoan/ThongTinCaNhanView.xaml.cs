@@ -1,32 +1,83 @@
 ﻿using System;
+using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
+using WpfApp_QLMAYMAC_1.Services;
+using WpfApp_QLMAYMAC_1.Services.WpfApp_QLMAYMAC_1.Services;
 
 namespace WpfApp_QLMAYMAC_1.Views.TaiKhoan
 {
     public partial class ThongTinCaNhanView : UserControl
     {
+        // Class DTO khớp 100% với JSON từ GET /api/auth/me trả về
+        public class ThongTinCaNhanDTO
+        {
+            public string MaNhanVien { get; set; } = "";
+            public string HoTen { get; set; } = "";
+            public byte GioiTinh { get; set; }
+            public string? NgaySinh { get; set; } // "2000-07-01"
+            public string? SoDienThoai { get; set; }
+            public string? Email { get; set; }
+            public string? DiaChi { get; set; }
+            public int MaBoPhan { get; set; }
+            public string? BoPhan { get; set; }
+            public int MaChucVu { get; set; }
+            public string? ChucVu { get; set; }
+            public byte TrangThaiLamViec { get; set; }
+            public string? TrangThai { get; set; }
+        }
+
+        public class ApiResponseDTO
+        {
+            public bool ThanhCong { get; set; }
+            public string ThongBao { get; set; } = "";
+        }
+
         public ThongTinCaNhanView()
         {
             InitializeComponent();
-            LoadDuLieuMau();
+            this.Loaded += ThongTinCaNhanView_Loaded;
         }
 
-        private void LoadDuLieuMau()
+        private async void ThongTinCaNhanView_Loaded(object sender, RoutedEventArgs e)
         {
-            // Lấy trực tiếp từ PhienLamViec đang đăng nhập
-            TxtMaNV.Text = PhienLamViec.TenDangNhap ?? "NV001";
-            TxtBoPhan.Text = PhienLamViec.BoPhan ?? "Ban Giám đốc";
-            TxtChucVu.Text = PhienLamViec.VaiTro ?? "Giám đốc";
-            TxtTrangThai.Text = "Đang làm việc";
+            await LoadDuLieuThucTe();
+        }
 
-            TxtHoTen.Text = PhienLamViec.HoTen ?? "Giám đốc Admin";
-            CmbGioiTinh.SelectedIndex = 0; // Nam
-            DpNgaySinh.SelectedDate = new DateTime(1990, 1, 1);
-            TxtSoDienThoai.Text = "0901234567";
-            TxtEmail.Text = "admin@ctymay.com";
-            TxtDiaChi.Text = "KCN Tân Bình, TP. Hồ Chí Minh";
+        private async Task LoadDuLieuThucTe()
+        {
+            try
+            {
+                // GỌI API GET /api/auth/me
+                var data = await ApiClient.Instance.GetAsync<ThongTinCaNhanDTO>("auth/me");
+                if (data != null)
+                {
+                    // NẠP VÀO CÁC Ô KHÔNG ĐƯỢC SỬA (CỐ ĐỊNH)
+                    TxtMaNV.Text = data.MaNhanVien;
+                    TxtBoPhan.Text = data.BoPhan ?? "Chưa phân công";
+                    TxtChucVu.Text = data.ChucVu ?? "Chưa phân công";
+                    TxtTrangThai.Text = data.TrangThai ?? "Đang làm việc";
+
+                    // NẠP VÀO CÁC Ô ĐƯỢC PHÉP CHỈNH SỬA
+                    TxtHoTen.Text = data.HoTen;
+                    CmbGioiTinh.SelectedIndex = (data.GioiTinh == 0) ? 0 : 1; // 0: Nam, 1: Nữ
+
+                    // Parse Ngày sinh
+                    if (!string.IsNullOrEmpty(data.NgaySinh) && DateTime.TryParse(data.NgaySinh, out DateTime ns))
+                    {
+                        DpNgaySinh.SelectedDate = ns;
+                    }
+
+                    TxtSoDienThoai.Text = data.SoDienThoai ?? "";
+                    TxtEmail.Text = data.Email ?? "";
+                    TxtDiaChi.Text = data.DiaChi ?? "";
+                }
+            }
+            catch (Exception ex)
+            {
+                ShowMessage("Lỗi tải dữ liệu: " + ex.Message, isError: true);
+            }
         }
 
         private async void BtnLuu_Click(object sender, RoutedEventArgs e)
@@ -42,10 +93,28 @@ namespace WpfApp_QLMAYMAC_1.Views.TaiKhoan
                 BtnLuu.IsEnabled = false;
                 BtnLuu.Content = "Đang lưu...";
 
-                // TODO: Gọi API cập nhật thông tin cá nhân ở đây
-                await System.Threading.Tasks.Task.Delay(500);
+                // GỬI REQUEST CẬP NHẬT LÊN API PUT /api/auth/capnhatthongtin
+                var req = new
+                {
+                    HoTen = TxtHoTen.Text.Trim(),
+                    GioiTinh = (byte)(CmbGioiTinh.SelectedIndex == 0 ? 0 : 1),
+                    NgaySinh = DpNgaySinh.SelectedDate?.ToString("yyyy-MM-dd"),
+                    SoDienThoai = TxtSoDienThoai.Text.Trim(),
+                    Email = TxtEmail.Text.Trim(),
+                    DiaChi = TxtDiaChi.Text.Trim()
+                };
 
-                ShowMessage("✔ Cập nhật thông tin thành công!", isError: false);
+                var res = await ApiClient.Instance.PutAsync<object, ApiResponseDTO>("auth/capnhatthongtin", req);
+                if (res != null && res.ThanhCong)
+                {
+                    ShowMessage("✔ Cập nhật thông tin cá nhân thành công!", isError: false);
+                    // Đồng bộ lại Tên mới vào phiên làm việc
+                    PhienLamViec.HoTen = TxtHoTen.Text.Trim();
+                }
+                else
+                {
+                    ShowMessage(res?.ThongBao ?? "Cập nhật thất bại!", isError: true);
+                }
             }
             catch (Exception ex)
             {
