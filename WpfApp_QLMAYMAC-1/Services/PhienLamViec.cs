@@ -11,9 +11,8 @@ namespace WpfApp_QLMAYMAC_1.Services
         public static class PhienLamViec
         {
             public static string Token { get; set; } = "";
-            public static string TenDangNhap { get; set; } = "";
             public static string HoTen { get; set; } = "";
-            public static string VaiTro { get; set; } = "";
+            public static string ChucVu { get; set; } = "";
             public static string BoPhan { get; set; } = "";
             public static string MaNhanVien { get; set; } = "";
 
@@ -21,9 +20,8 @@ namespace WpfApp_QLMAYMAC_1.Services
             public static void XoaPhien()
             {
                 Token = "";
-                TenDangNhap = "";
                 HoTen = "";
-                VaiTro = "";
+                ChucVu = "";
                 BoPhan = "";
                 MaNhanVien = "";
             }

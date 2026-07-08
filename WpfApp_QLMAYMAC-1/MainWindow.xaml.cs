@@ -22,22 +22,30 @@ namespace WpfApp_QLMAYMAC_1
         private void PhanQuyenMenu()
         {
             // ĐỌC THÔNG TIN TỪ PHIÊN LÀM VIỆC (Không hardcode nữa)
-            string maNV = PhienLamViec.TenDangNhap;
+            string maNV = PhienLamViec.MaNhanVien;
             string hoTen = PhienLamViec.HoTen;
-            string vaiTro = PhienLamViec.VaiTro; // Ví dụ: "Ban Giám đốc - Giám đốc"
+            string chucvu = PhienLamViec.ChucVu; //(Giám đốc; Quản lý; Nhân viên; Chưa phân công)
+            string bophan = PhienLamViec.BoPhan; //(Ban Giám đốc; Bán hàng; Sản xuất; Kiểm định Chất lượng; Kho; Giao hàng; Chưa phân công)
+                                                 //ví dụ : Bán hàng - Quản lý
 
-            TxtXinChao.Text = $"Xin chào: {hoTen} ({maNV})";
-            TxtChucVu.Text = $"Chức vụ: {vaiTro}";
 
-            // Chỉ Admin hoặc Giám đốc mới thấy menu Quản lý Nhân viên
-            if (!vaiTro.Contains("Giám đốc") && !vaiTro.Contains("Admin") && maNV != "NV001")
-            {
-                MenuNhanVien.Visibility = Visibility.Collapsed;
-            }
-            else
-            {
-                MenuNhanVien.Visibility = Visibility.Visible;
-            }
+
+            TxtXinChao.Text = $"Xin chào: {hoTen}";
+            TxtMaNV.Text = $"Mã NV: {maNV}";
+            TxtChucVu.Text = $"Chức vụ: {chucvu}";
+
+            // Kiểm tra quyền Giám đốc / Admin
+            bool laGiamDoc = chucvu.Contains("Giám đốc");
+
+            // 1. Quản lý Nhân viên: Chỉ Giám đốc
+            SetVisible(MenuNhanVien, laGiamDoc);
+
+            // 2. Quản lý Loại sản phẩm: CHỈ GIÁM ĐỐC ĐƯỢC DÙNG
+            SetVisible(MenuLoaiSanPham, laGiamDoc);
+
+            // (Nếu Màu sắc và Kích thước cũng chỉ Giám đốc dùng thì thêm vào đây)
+            // SetVisible(MenuMauSac, laGiamDoc);
+            // SetVisible(MenuKichThuoc, laGiamDoc);
         }
 
         // --- ĐIỀU HƯỚNG NHÓM TÀI KHOẢN ---
@@ -50,6 +58,12 @@ namespace WpfApp_QLMAYMAC_1
             MainFrame.Navigate(new Views.NhanVien.NhanVienView());
         }
         private void Menu_SanPham_Click(object sender, RoutedEventArgs e) { /* ... */ }
+
+        private void Menu_LoaiSanPham_Click(object sender, RoutedEventArgs e) 
+        {
+            MainFrame.Navigate(new Views.LoaiSanPham.LoaiSanPhamView());
+        }
+
         private void Menu_Kho_Click(object sender, RoutedEventArgs e) { /* ... */ }
         private void Menu_DonHang_Click(object sender, RoutedEventArgs e) { /* ... */ }
         private void Menu_GiaoHang_Click(object sender, RoutedEventArgs e) { /* ... */ }

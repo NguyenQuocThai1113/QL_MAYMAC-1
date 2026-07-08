@@ -57,9 +57,8 @@ namespace WpfApp_QLMAYMAC_1.Views
                 {
                     // LƯU VÀO PHIÊN LÀM VIỆC
                     PhienLamViec.Token = res.Token ?? "";
-                    PhienLamViec.TenDangNhap = res.TenDangNhap ?? "";
                     PhienLamViec.HoTen = res.HoTen ?? "";
-                    PhienLamViec.VaiTro = res.VaiTro ?? "";
+                    PhienLamViec.ChucVu = res.VaiTro ?? "";
                     PhienLamViec.BoPhan = res.BoPhan ?? "";
                     PhienLamViec.MaNhanVien = res.MaNhanVien ?? "";
 
