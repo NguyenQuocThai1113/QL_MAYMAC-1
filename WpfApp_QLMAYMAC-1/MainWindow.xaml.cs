@@ -66,6 +66,8 @@ namespace WpfApp_QLMAYMAC_1
 
             // Nhóm 5: Quản lý Giao hàng (Admin, QL Giao hàng, Nhân viên Giao hàng, QL Kho)
             SetVisible(MenuGiaoHang, laQuanLyGiaoHang || laNhanVienGiaoHang || laQuanLyKho);
+
+            SetVisible(MenuSanPhamChiTiet, laAdmin || laQuanLySanXuat || laQuanLyQC || laQuanLyKho || laQuanLyBanHang);
         }
 
         // Hàm phụ trợ giúp ẩn/hiện control an toàn
@@ -96,6 +98,12 @@ namespace WpfApp_QLMAYMAC_1
         {
             MainFrame.Navigate(new Views.SanPham.SanPhamView());
         }
+
+        private void Menu_SanPhamChiTiet_Click(object sender, RoutedEventArgs e)
+        {
+            MainFrame.Navigate(new Views.SanPhamChiTiet.SanPhamChiTietView());
+        }
+
 
         private void Menu_MauSac_Click(object sender, RoutedEventArgs e)
         {

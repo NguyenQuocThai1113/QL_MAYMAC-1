@@ -43,6 +43,10 @@
                         Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
                         Click="Menu_SanPham_Click"/>
 
+                <Button x:Name="MenuSanPhamChiTiet" Content="📦 Quản lý Sản phẩm Chi Tiết" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
+                        Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
+                        Click="Menu_SanPhamChiTiet_Click"/>
+
                 <Button x:Name="MenuMauSac" Content="📦 Quản lý Màu sắc" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
                         Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
                         Click="Menu_MauSac_Click"/>
