@@ -6,7 +6,7 @@
         xmlns:local="clr-namespace:WpfApp_QLMAYMAC_1.Views"
         mc:Ignorable="d"
         Title="DashboardView" Height="450" Width="800">
-    <Grid>
+    <StackPanel>
         
-    </Grid>
+    </StackPanel>
 </Window>
