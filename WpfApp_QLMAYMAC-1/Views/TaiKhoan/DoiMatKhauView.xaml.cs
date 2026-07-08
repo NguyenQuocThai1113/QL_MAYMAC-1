@@ -1,11 +1,19 @@
 ﻿using System;
 using System.Windows;
 using System.Windows.Controls;
+using WpfApp_QLMAYMAC_1.Services; // Thêm using này để dùng ApiClient
 
 namespace WpfApp_QLMAYMAC_1.Views.TaiKhoan
 {
     public partial class DoiMatKhauView : UserControl
     {
+        // DTO hứng kết quả từ API trả về (khớp với ApiResponse trong Backend)
+        public class ApiResponseDTO
+        {
+            public bool ThanhCong { get; set; }
+            public string ThongBao { get; set; } = "";
+        }
+
         public DoiMatKhauView()
         {
             InitializeComponent();
@@ -35,25 +43,49 @@ namespace WpfApp_QLMAYMAC_1.Views.TaiKhoan
                 return;
             }
 
+            if (passCu == passMoi)
+            {
+                ShowError("Mật khẩu mới không được trùng với mật khẩu hiện tại!");
+                return;
+            }
+
             try
             {
                 TxtThongBao.Visibility = Visibility.Collapsed;
                 BtnXacNhan.IsEnabled = false;
-                BtnXacNhan.Content = "Đang xử lý...";
+                BtnXacNhan.Content = "⏳ Đang xử lý...";
 
-                // TODO: Gọi API đổi mật khẩu ở đây
-                await System.Threading.Tasks.Task.Delay(500);
+                // GỌI API ĐỔI MẬT KHẨU XUỐNG SERVER
+                var req = new
+                {
+                    MatKhauCu = passCu,
+                    MatKhauMoi = passMoi
+                };
 
-                MessageBox.Show("Đổi mật khẩu thành công!", "Thông báo", MessageBoxButton.OK, MessageBoxImage.Information);
+                var res = await ApiClient.Instance.PostAsync<object, ApiResponseDTO>("auth/doimatkhau", req);
 
-                // Xóa form sau khi đổi thành công
-                TxtMatKhauCu.Clear();
-                TxtMatKhauMoi.Clear();
-                TxtXacNhanMatKhau.Clear();
+                if (res != null && res.ThanhCong)
+                {
+                    MessageBox.Show(
+                        "✔ Đổi mật khẩu thành công!\nVui lòng sử dụng mật khẩu mới cho lần đăng nhập tiếp theo.",
+                        "Thông báo",
+                        MessageBoxButton.OK,
+                        MessageBoxImage.Information
+                    );
+
+                    // Xóa form sau khi đổi thành công
+                    TxtMatKhauCu.Clear();
+                    TxtMatKhauMoi.Clear();
+                    TxtXacNhanMatKhau.Clear();
+                }
+                else
+                {
+                    ShowError(res?.ThongBao ?? "Mật khẩu hiện tại không đúng hoặc đổi mật khẩu thất bại!");
+                }
             }
             catch (Exception ex)
             {
-                ShowError("Lỗi: " + ex.Message);
+                ShowError("Lỗi kết nối: " + ex.Message);
             }
             finally
             {
