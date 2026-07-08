@@ -36,12 +36,29 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
             public string NgayBatDauMay { get; set; } = "";
         }
 
-        public class LoSanXuatChiTietResponse
+        // =========================================================================
+        // ĐÃ SỬA: WRAPPER CLASS ĐỂ ĐỌC ĐÚNG ĐỊNH DẠNG "ApiResponse" TỪ BACKEND
+        // =========================================================================
+        public class LoSanXuatListResponse
+        {
+            public bool ThanhCong { get; set; }
+            public string ThongBao { get; set; } = "";
+            public List<LoSanXuatDTO> Data { get; set; } = new List<LoSanXuatDTO>();
+        }
+
+        public class LoSanXuatDetailResponse
+        {
+            public bool ThanhCong { get; set; }
+            public string ThongBao { get; set; } = "";
+            public LoSanXuatDetailData Data { get; set; } = new LoSanXuatDetailData();
+        }
+
+        public class LoSanXuatDetailData
         {
             public List<ChiTietLoDTO> ChiTietLos { get; set; } = new List<ChiTietLoDTO>();
         }
+        // =========================================================================
 
-        // --- DTO ĐỂ ĐỔ VÀO COMBOBOX KHI TẠO MỚI ---
         public class ComboSanPhamChiTietDTO { public string MaSpct { get; set; } = ""; public string TenSpct { get; set; } = ""; }
         public class ApiResponseDTO { public bool ThanhCong { get; set; } public string ThongBao { get; set; } = ""; }
 
@@ -82,8 +99,12 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
                 if (CmbLocTTQC.SelectedValue != null && CmbLocTTQC.SelectedValue.ToString() != "")
                     endpoint += $"trangThaiKiemDinh={CmbLocTTQC.SelectedValue}&";
 
-                var list = await ApiClient.Instance.GetAsync<List<LoSanXuatDTO>>(endpoint.TrimEnd('?', '&'));
-                DgLoSanXuat.ItemsSource = list;
+                // ĐÃ SỬA: Gọi API và ép kiểu vào LoSanXuatListResponse thay vì List trực tiếp
+                var res = await ApiClient.Instance.GetAsync<LoSanXuatListResponse>(endpoint.TrimEnd('?', '&'));
+                if (res != null && res.ThanhCong)
+                {
+                    DgLoSanXuat.ItemsSource = res.Data; // Lấy danh sách từ thuộc tính Data
+                }
             }
             catch (Exception ex) { ShowMessage("Lỗi tải danh sách Lô: " + ex.Message, true); }
         }
@@ -113,14 +134,20 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
                 TxtMaLo.Text = row.MaLo;
                 TxtMaDonHang.Text = row.MaDonHang;
                 TxtTrangThaiQC.Text = row.TTKiemDinhText;
+
+                // Tránh lỗi null khi gán SelectedValue
                 CmbTrangThaiSX.SelectedValue = row.TrangThaiSanXuat.ToString();
 
-                // Lấy danh sách Chi tiết SKU từ API
-                var chiTietObj = await ApiClient.Instance.GetAsync<LoSanXuatChiTietResponse>($"losanxuat/{_selectedMaLo}");
+                // ĐÃ SỬA: Lấy chi tiết bằng Wrapper và chui vào trong .Data.ChiTietLos
+                var resDetail = await ApiClient.Instance.GetAsync<LoSanXuatDetailResponse>($"losanxuat/{_selectedMaLo}");
                 _tempChiTietLos.Clear();
-                if (chiTietObj != null && chiTietObj.ChiTietLos != null)
+
+                if (resDetail != null && resDetail.ThanhCong && resDetail.Data != null && resDetail.Data.ChiTietLos != null)
                 {
-                    foreach (var item in chiTietObj.ChiTietLos) _tempChiTietLos.Add(item);
+                    foreach (var item in resDetail.Data.ChiTietLos)
+                    {
+                        _tempChiTietLos.Add(item);
+                    }
                 }
 
                 ShowMessage($"Đang xem chi tiết Lô: {_selectedMaLo}", false);
@@ -189,12 +216,12 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
                 {
                     // TẠO MỚI (POST)
                     if (string.IsNullOrWhiteSpace(TxtMaDonHang.Text)) { ShowMessage("Vui lòng nhập Mã Đơn Hàng!", true); return; }
-                    if (_tempChiTietLos.Count == 0) { ShowMessage("Lô sản xuất phải có ít nhất 1 SKU (Sản phẩm chi tiết)!", true); return; }
+                    if (_tempChiTietLos.Count == 0) { ShowMessage("Lô sản xuất phải có ít nhất 1 SKU!", true); return; }
 
                     var reqCreate = new
                     {
                         MaDonHang = TxtMaDonHang.Text.Trim(),
-                        NguoiTaoLoId = PhienLamViec.TenDangNhap, // Lấy ID tài khoản đang đăng nhập
+                        NguoiTaoLoId = PhienLamViec.TenDangNhap,
                         ChiTietLos = _tempChiTietLos.Select(x => new
                         {
                             MaSPCT = x.MaSpct,
