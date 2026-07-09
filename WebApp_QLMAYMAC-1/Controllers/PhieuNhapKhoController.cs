@@ -65,7 +65,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
             try
             {
                 // Sinh mã tự động
-                var prefix = $"PNK-{DateTime.Today:ddMMyy}-";
+                var prefix = $"PN-{DateTime.Today:ddMMyy}-";
                 var maxPhieu = await _db.PhieuNhapKhos.Where(p => p.MaPhieuNhap.StartsWith(prefix)).MaxAsync(p => (string?)p.MaPhieuNhap);
                 int nextNum = maxPhieu == null ? 1 : int.Parse(maxPhieu.Substring(prefix.Length)) + 1;
                 var finalMaPhieu = $"{prefix}{nextNum:D3}";
