@@ -106,7 +106,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
 
         // GET: api/GiaoHang/phieu-xuat-kha-dung - Lọc danh sách Phiếu xuất kho giao hàng Chưa được gán vào phiếu giao nào
         [HttpGet("phieu-xuat-kha-dung")]
-        public async Task<IActionResult> GetPhieuXuatKhaDung([FromQuery] string maDonHang)
+        public async Task<IActionResult> GetPhieuXuatKhaDung([FromQuery] string? maDonHang = null)
         {
             if (string.IsNullOrWhiteSpace(maDonHang))
                 return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Vui lòng cung cấp mã đơn đặt hàng." });

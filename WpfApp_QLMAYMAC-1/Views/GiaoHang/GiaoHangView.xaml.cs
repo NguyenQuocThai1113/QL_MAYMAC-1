@@ -115,7 +115,7 @@ namespace WpfApp_QLMAYMAC_1.Views.GiaoHang
                 var tTaiXe = ApiClient.Instance.GetAsync<TaiXeListResponse>("GiaoHang/tai-xe-kha-dung");
 
                 // ĐÃ SỬA: Thêm "?maDonHang=" ở cuối để ASP.NET Core nhận giá trị rỗng thay vì Null (Hết lỗi 400 Bad Request)
-                var tPhieuXuat = ApiClient.Instance.GetAsync<PhieuXuatKhaDungResponse>("GiaoHang/phieu-xuat-kha-dung?maDonHang=");
+                var tPhieuXuat = ApiClient.Instance.GetAsync<PhieuXuatKhaDungResponse>("GiaoHang/phieu-xuat-kha-dung");
 
                 await Task.WhenAll(tTaiXe, tPhieuXuat);
 
@@ -134,7 +134,7 @@ namespace WpfApp_QLMAYMAC_1.Views.GiaoHang
                 else if (tPhieuXuat.Result == null)
                 {
                     // ĐÃ SỬA: Thêm "?maDonHang=" ở đây nữa cho đồng bộ
-                    var rawPX = await ApiClient.Instance.GetAsync<List<PhieuXuatKhaDungDTO>>("GiaoHang/phieu-xuat-kha-dung?maDonHang=");
+                    var rawPX = await ApiClient.Instance.GetAsync<List<PhieuXuatKhaDungDTO>>("GiaoHang/phieu-xuat-kha-dung");
                     if (rawPX != null)
                     {
                         _allPhieuXuatKhaDung = rawPX;
