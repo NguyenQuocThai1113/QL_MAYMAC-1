@@ -144,7 +144,11 @@ namespace WpfApp_QLMAYMAC_1.Views.NhapXuatKho
 
                 await Task.WhenAll(tLo, tSPCT);
 
-                if (tLo.Result != null && tLo.Result.ThanhCong) CmbLoSXNhap.ItemsSource = tLo.Result.Data;
+                if (tLo.Result != null && tLo.Result.ThanhCong)
+                {
+                    CmbLoSXNhap.ItemsSource = tLo.Result.Data;
+                    CmbLoSXXuat.ItemsSource = tLo.Result.Data;
+                }
                 if (tSPCT.Result != null)
                 {
                     _allSPCT = tSPCT.Result;
@@ -343,6 +347,7 @@ namespace WpfApp_QLMAYMAC_1.Views.NhapXuatKho
         // =========================================================================
         // 6. NGHIỆP VỤ TAB 2: PHIẾU XUẤT KHO (GET, POST, DELETE /api/PhieuXuatKho)
         // =========================================================================
+
         private async void LoadDanhSachPhieuXuat()
         {
             try
@@ -365,6 +370,52 @@ namespace WpfApp_QLMAYMAC_1.Views.NhapXuatKho
         private void TxtTimKiemXuat_KeyDown(object sender, KeyEventArgs e) { if (e.Key == Key.Enter) LoadDanhSachPhieuXuat(); }
         private void BtnLamMoiXuat_Click(object sender, RoutedEventArgs e) { TxtTimKiemXuat.Clear(); LoadDanhSachPhieuXuat(); LamTrongFormXuat(); }
 
+        // =========================================================================
+        // SỰ KIỆN TAB 2: CHỌN LÔ SẢN XUẤT -> TỰ ĐỘNG LỌC SKU THUỘC LÔ VÀO COMBOBOX XUẤT
+        // =========================================================================
+        private async void CmbLoSXXuat_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (CmbLoSXXuat.SelectedValue == null) return;
+
+            string maLoChon = CmbLoSXXuat.SelectedValue.ToString() ?? "";
+            if (string.IsNullOrEmpty(maLoChon)) return;
+
+            try
+            {
+                ShowMsg(TxtThongBaoXuat, $"⏳ Đang lọc danh sách SKU thành phẩm thuộc Lô '{maLoChon}'...", false);
+
+                // Gọi API lấy chi tiết của Lô Sản Xuất (Hệt như Tab Nhập)
+                var res = await ApiClient.Instance.GetAsync<LoDetailResponse>($"LoSanXuat/{maLoChon}");
+
+                if (res != null && res.ThanhCong && res.Data != null && res.Data.ChiTietLos != null)
+                {
+                    var skuInLo = res.Data.ChiTietLos.Select(x => new SanPhamChiTietComboDTO
+                    {
+                        MaSpct = x.MaSpct,
+                        TenSpct = !string.IsNullOrWhiteSpace(x.TenSpct) && x.TenSpct != "N/A"
+                                  ? x.TenSpct
+                                  : (_allSPCT.FirstOrDefault(s => s.MaSpct == x.MaSpct)?.TenSpct ?? $"SKU: {x.MaSpct}")
+                    }).ToList();
+
+                    CmbSKUXuat.ItemsSource = skuInLo;
+
+                    if (skuInLo.Count > 0)
+                    {
+                        CmbSKUXuat.SelectedIndex = 0;
+                        ShowMsg(TxtThongBaoXuat, $"✔ Đã lọc ra {skuInLo.Count} SKU thành phẩm trong Lô '{maLoChon}'.", false);
+                    }
+                    else
+                    {
+                        ShowMsg(TxtThongBaoXuat, $"⚠️ Lô '{maLoChon}' chưa có danh sách sản phẩm chi tiết!", true);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ShowMsg(TxtThongBaoXuat, "Lỗi tải SKU của Lô xuất: " + ex.Message, true);
+            }
+        }
+
         private void DgPhieuXuat_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (DgPhieuXuat.SelectedItem is PhieuXuatDTO row)
@@ -372,7 +423,9 @@ namespace WpfApp_QLMAYMAC_1.Views.NhapXuatKho
                 _selectedMaPhieuXuat = row.MaPhieu;
                 TxtMaPhieuXuat.Text = row.MaPhieu;
                 DpNgayXuat.SelectedDate = row.NgayLap;
-                TxtMaLoXuat.Text = row.MaLo;
+                // CŨ: TxtMaLoXuat.Text = row.MaLo;
+                // ĐÃ SỬA:
+                CmbLoSXXuat.SelectedValue = row.MaLo;
 
                 _tempXuatList.Clear();
                 if (row.ChiTiets != null)
@@ -405,7 +458,10 @@ namespace WpfApp_QLMAYMAC_1.Views.NhapXuatKho
             _selectedMaPhieuXuat = "";
             TxtMaPhieuXuat.Text = "--- Tự động tạo ---";
             DpNgayXuat.SelectedDate = DateTime.Now;
-            TxtMaLoXuat.Clear();
+            // CŨ: TxtMaLoXuat.Clear();
+            // ĐÃ SỬA:
+            CmbLoSXXuat.SelectedIndex = -1;
+            CmbSKUXuat.ItemsSource = null; // Khóa không cho chọn SKU khi chưa chọn Lô
             if (TxtMaDonHangXuat != null) TxtMaDonHangXuat.Clear();
             if (TxtGhiChuXuat != null) TxtGhiChuXuat.Clear();
             _tempXuatList.Clear();
@@ -436,9 +492,9 @@ namespace WpfApp_QLMAYMAC_1.Views.NhapXuatKho
 
         private async void BtnLuuPhieuXuat_Click(object sender, RoutedEventArgs e)
         {
-            if (string.IsNullOrWhiteSpace(TxtMaLoXuat.Text))
+            if (CmbLoSXXuat.SelectedValue == null)
             {
-                ShowMsg(TxtThongBaoXuat, "Vui lòng nhập Mã Lô Sản Xuất để xuất kho!", true); return;
+                ShowMsg(TxtThongBaoXuat, "Vui lòng chọn Mã Lô Sản Xuất để xuất kho!", true); return;
             }
 
             if (_tempXuatList.Count == 0 && CmbSKUXuat.SelectedValue != null && int.TryParse(TxtSoLuongXuat.Text, out int slTam) && slTam > 0)
@@ -457,7 +513,7 @@ namespace WpfApp_QLMAYMAC_1.Views.NhapXuatKho
                 // Tạo object khớp 100% JSON POST của bạn
                 var req = new TaoPhieuXuatRequest
                 {
-                    MaLo = TxtMaLoXuat.Text.Trim(),
+                    MaLo = CmbLoSXXuat.SelectedValue.ToString() ?? "",
                     LoaiPhieuXuat = "Xuất kho giao hàng",
                     NguoiLapId = maNV,
                     ChiTiets = _tempXuatList.Select(x => new ChiTietReq { MaSpct = x.MaSpct, SoLuong = x.SoLuong }).ToList()
