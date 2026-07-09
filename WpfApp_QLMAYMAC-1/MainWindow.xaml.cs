@@ -70,6 +70,8 @@ namespace WpfApp_QLMAYMAC_1
             SetVisible(MenuSanPhamChiTiet, laAdmin || laQuanLySanXuat || laQuanLyQC || laQuanLyKho || laQuanLyBanHang);
 
             SetVisible(MenuLoSanXuat, laAdmin || laQuanLySanXuat || laQuanLyQC || laQuanLyKho);
+
+            SetVisible(MenuKhachHang, laQuanLyBanHang || laAdmin);
         }
 
         // Hàm phụ trợ giúp ẩn/hiện control an toàn
@@ -125,6 +127,11 @@ namespace WpfApp_QLMAYMAC_1
         private void Menu_Kho_Click(object sender, RoutedEventArgs e) { /* ... */ }
         private void Menu_DonHang_Click(object sender, RoutedEventArgs e) { /* ... */ }
         private void Menu_GiaoHang_Click(object sender, RoutedEventArgs e) { /* ... */ }
+
+        private void Menu_KhachHang_Click(object sender, RoutedEventArgs e)
+        {
+            MainFrame.Navigate(new Views.KhachHang.KhachHangView());
+        }
 
         // --- ĐĂNG XUẤT ---
         private void Menu_DangXuat_Click(object sender, RoutedEventArgs e)
