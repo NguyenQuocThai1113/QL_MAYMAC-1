@@ -307,7 +307,7 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
                     var reqCreate = new
                     {
                         MaDonHang = CmbDonHang.SelectedValue.ToString(),
-                        NguoiTaoLoId = PhienLamViec.TenDangNhap ?? "NV001",
+                        NguoiTaoLoId = PhienLamViec.MaNhanVien ?? "NV001",
                         ChiTietLos = _tempChiTietLos.Select(x => new
                         {
                             MaSpct = x.MaSpct,
