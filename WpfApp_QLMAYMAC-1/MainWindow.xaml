@@ -8,76 +8,87 @@
 
     <DockPanel>
 
-        <Border DockPanel.Dock="Left" Width="240" Background="#1E3A5F">
-            <StackPanel Margin="15,20">
+        <Border DockPanel.Dock="Left" Width="240" Background="#1E3A5F" Padding="15,20">
 
-                <TextBlock Text="👗 QL MAY MẶC" FontSize="20" FontWeight="Bold" 
-                           Foreground="White" HorizontalAlignment="Center" Margin="0,0,0,25"/>
+            <DockPanel LastChildFill="True">
 
-                <StackPanel Background="#2D4D76" Margin="0,0,0,20">
+                <TextBlock DockPanel.Dock="Top" Text="👗 QL MAY MẶC" FontSize="20" FontWeight="Bold" 
+                           Foreground="White" HorizontalAlignment="Center" Margin="0,0,0,20"/>
+
+                <StackPanel DockPanel.Dock="Top" Background="#2D4D76" Margin="0,0,0,15" >
                     <TextBlock x:Name="TxtXinChao" Text="Xin chào: NV001" Foreground="White" FontWeight="Bold" Margin="10,8,10,2"/>
-                    <TextBlock x:Name="TxtMaNV" Text="Mã NV: NV001" Foreground="#93C5FD" FontSize="12" Margin="10,8,10,2"/>
-                    <TextBlock x:Name="TxtChucVu" Text="Chức vụ: Giám đốc" Foreground="#93C5FD" FontSize="12" Margin="10,0,10,8"/>
+                    <TextBlock x:Name="TxtMaNV" Text="Mã NV: NV001" Foreground="#93C5FD" FontSize="12" Margin="10,2,10,2"/>
+                    <TextBlock x:Name="TxtChucVu" Text="Chức vụ: Giám đốc" Foreground="#93C5FD" FontSize="12" Margin="10,2,10,8"/>
                 </StackPanel>
 
-                <TextBlock Text="--- TÀI KHOẢN ---" Foreground="#94A3B8" FontSize="11" FontWeight="Bold" Margin="5,0,0,5"/>
-
-                <Button Content="👤 Thông tin cá nhân" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
-                        Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
-                        Click="Menu_ThongTinCaNhan_Click"/>
-
-                <Button Content="🔒 Đổi mật khẩu" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
-                        Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,15"
-                        Click="Menu_DoiMatKhau_Click"/>
-
-                <TextBlock Text="--- NGHIỆP VỤ ---" Foreground="#94A3B8" FontSize="11" FontWeight="Bold" Margin="5,0,0,5"/>
-
-                <Button x:Name="MenuNhanVien" Content="👥 Quản lý Nhân viên" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
-                        Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
-                        Click="Menu_NhanVien_Click"/>
-
-                <Button x:Name="MenuLoaiSanPham" Content="🏷️ Quản lý Loại Sản phẩm" Click="Menu_LoaiSanPham_Click" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
-                        Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"/>
-
-                <Button x:Name="MenuSanPham" Content="📦 Quản lý Sản phẩm" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
-                        Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
-                        Click="Menu_SanPham_Click"/>
-
-                <Button x:Name="MenuSanPhamChiTiet" Content="📦 Quản lý Sản phẩm Chi Tiết" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
-                        Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
-                        Click="Menu_SanPhamChiTiet_Click"/>
-
-                <Button x:Name="MenuMauSac" Content="📦 Quản lý Màu sắc" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
-                        Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
-                        Click="Menu_MauSac_Click"/>
-
-                <Button x:Name="MenuKichThuoc" Content="📦 Quản lý Kích thước" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
-                        Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
-                        Click="Menu_KichThuoc_Click"/>
-
-                <Button x:Name="MenuLoSanXuat" Content="📦 Quản lý Lô Sản Xuất" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
-                        Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
-                        Click="Menu_LoSanXuat_Click"/>
-
-                <Button x:Name="MenuKho" Content="🏢 Quản lý Kho &amp; Lô" Click="Menu_Kho_Click" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
-                        Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"/>
-
-                <Button x:Name="MenuKhachHang" Content="🛒 Quản lý Khách Hàng" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
-                        Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
-                        Click="Menu_KhachHang_Click"/>
-
-                <Button x:Name="MenuDonHang" Content="🛒 Quản lý Đơn hàng" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
-                        Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
-                        Click="Menu_DonHang_Click"/>
-
-                <Button x:Name="MenuGiaoHang" Content="🚚 Quản lý Giao hàng" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
-                        Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,25"
-                        Click="Menu_GiaoHang_Click"/>
-
-                <Button Content="🚪 Đăng xuất" Height="40" HorizontalContentAlignment="Center"
-                        Background="#DC2626" Foreground="White" FontWeight="Bold" BorderThickness="0" Cursor="Hand"
+                <Button DockPanel.Dock="Bottom" Content="🚪 Đăng xuất" Height="40" HorizontalContentAlignment="Center"
+                        Background="#DC2626" Foreground="White" FontWeight="Bold" BorderThickness="0" Cursor="Hand" Margin="0,10,0,0"
                         Click="Menu_DangXuat_Click"/>
-            </StackPanel>
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto" 
+                              HorizontalScrollBarVisibility="Disabled"
+                              Focusable="False"
+                              Margin="0,0,-10,0" Padding="0,0,10,0">
+
+                    <StackPanel>
+                        <TextBlock Text="--- TÀI KHOẢN ---" Foreground="#94A3B8" FontSize="11" FontWeight="Bold" Margin="5,0,0,5"/>
+
+                        <Button Content="👤 Thông tin cá nhân" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
+                                Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
+                                Click="Menu_ThongTinCaNhan_Click"/>
+
+                        <Button Content="🔒 Đổi mật khẩu" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
+                                Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,15"
+                                Click="Menu_DoiMatKhau_Click"/>
+
+                        <TextBlock Text="--- NGHIỆP VỤ ---" Foreground="#94A3B8" FontSize="11" FontWeight="Bold" Margin="5,0,0,5"/>
+
+                        <Button x:Name="MenuNhanVien" Content="👥 Quản lý Nhân viên" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
+                                Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
+                                Click="Menu_NhanVien_Click"/>
+
+                        <Button x:Name="MenuLoaiSanPham" Content="🏷️ Quản lý Loại Sản phẩm" Click="Menu_LoaiSanPham_Click" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
+                                Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"/>
+
+                        <Button x:Name="MenuSanPham" Content="📦 Quản lý Sản phẩm" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
+                                Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
+                                Click="Menu_SanPham_Click"/>
+
+                        <Button x:Name="MenuSanPhamChiTiet" Content="📦 Quản lý Sản phẩm Chi Tiết" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
+                                Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
+                                Click="Menu_SanPhamChiTiet_Click"/>
+
+                        <Button x:Name="MenuMauSac" Content="📦 Quản lý Màu sắc" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
+                                Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
+                                Click="Menu_MauSac_Click"/>
+
+                        <Button x:Name="MenuKichThuoc" Content="📦 Quản lý Kích thước" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
+                                Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
+                                Click="Menu_KichThuoc_Click"/>
+
+                        <Button x:Name="MenuLoSanXuat" Content="📦 Quản lý Lô Sản Xuất" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
+                                Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
+                                Click="Menu_LoSanXuat_Click"/>
+
+                        <Button x:Name="MenuKho" Content="🏢 Quản lý Kho &amp; Lô" Click="Menu_Kho_Click" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
+                                Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"/>
+
+                        <Button x:Name="MenuKhachHang" Content="🛒 Quản lý Khách Hàng" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
+                                Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
+                                Click="Menu_KhachHang_Click"/>
+
+                        <Button x:Name="MenuDonHang" Content="🛒 Quản lý Đơn hàng" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
+                                Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
+                                Click="Menu_DonHang_Click"/>
+
+                        <Button x:Name="MenuGiaoHang" Content="🚚 Quản lý Giao hàng" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
+                                Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
+                                Click="Menu_GiaoHang_Click"/>
+                    </StackPanel>
+
+                </ScrollViewer>
+
+            </DockPanel>
         </Border>
 
         <Border Background="#F8FAFC">
