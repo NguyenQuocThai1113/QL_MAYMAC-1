@@ -42,10 +42,11 @@ namespace WpfApp_QLMAYMAC_1.Views.GiaoHang
             public string NgayLapText => NgayLap.ToString("dd/MM/yyyy HH:mm");
             public string TrangThaiText => TrangThai switch
             {
-                1 => "1: Đang chuẩn bị",
-                2 => "2: 🚚 Đang giao",
-                3 => "3: ✔ Thành công",
-                4 => "4: ⚠️ Thất bại/Hoàn",
+                0 => "0: ⏳ Chờ giao hàng",         // Thêm case 0 cho phiếu vừa tạo
+                1 => "1: 🚚 Đang giao trên đường",  // Đổi từ 0/1 sang Đang giao
+                2 => "2: 📦 Đã giao một phần",      // Khách nhận thiếu hàng
+                3 => "3: ✔ Giao thành công 100%",   // Hoàn tất
+                4 => "4: ⚠️ Giao thất bại / Hoàn",   // Trả về kho
                 _ => "---"
             };
         }
