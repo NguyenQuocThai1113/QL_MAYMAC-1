@@ -126,7 +126,7 @@ namespace WpfApp_QLMAYMAC_1
 
         private void Menu_Kho_Click(object sender, RoutedEventArgs e) 
         {
-            
+            MainFrame.Navigate(new Views.Kho.KhoView());
         }
         private void Menu_DonHang_Click(object sender, RoutedEventArgs e) 
         {
