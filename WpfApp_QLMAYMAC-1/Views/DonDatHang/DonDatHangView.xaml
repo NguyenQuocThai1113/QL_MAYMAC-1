@@ -20,7 +20,6 @@
         <!-- CỘT TRÁI: BỘ LỌC & BẢNG DANH SÁCH ĐƠN ĐẶT HÀNG             -->
         <!-- ========================================================== -->
         <DockPanel Grid.Column="0">
-            <!-- Tiêu đề & Bộ lọc -->
             <StackPanel DockPanel.Dock="Top" Margin="0,0,0,15">
                 <TextBlock Text="🛒 QUẢN LÝ ĐƠN ĐẶT HÀNG" FontSize="18" FontWeight="Bold" Foreground="#1E3A5F" Margin="0,0,0,10"/>
 
@@ -45,7 +44,6 @@
                 </WrapPanel>
             </StackPanel>
 
-            <!-- Bảng hiển thị danh sách -->
             <DataGrid x:Name="DgDonHang" AutoGenerateColumns="False" IsReadOnly="True" 
                       SelectionMode="Single" SelectionUnit="FullRow" HeadersVisibility="Column"
                       GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E2E8F0"
@@ -66,11 +64,10 @@
         <!-- ========================================================== -->
         <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="5,0,0,0">
-                <TextBlock Text="--- THÔNG TIN CHUNG CỦA ĐƠN HÀNG ---" FontSize="14" FontWeight="Bold" Foreground="#2563EB" Margin="0,0,0,12"/>
+                <TextBlock Text="--- THÔNG TIN CHUNG ĐƠN HÀNG ---" FontSize="14" FontWeight="Bold" Foreground="#2563EB" Margin="0,0,0,12"/>
 
-                <!-- Banner Khóa Đơn -->
                 <Border x:Name="BannerKhoaDon" Background="#FEF2F2" BorderBrush="#F87171" BorderThickness="1" CornerRadius="4" Padding="10" Margin="0,0,0,10" Visibility="Collapsed">
-                    <TextBlock Text="🔒 Đơn hàng này đã được duyệt hoặc đang xử lý. Hệ thống khóa chức năng chỉnh sửa thông tin để bảo vệ dữ liệu!" Foreground="#DC2626" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <TextBlock Text="🔒 Đơn hàng này đã được duyệt hoặc đang xử lý. Hệ thống khóa chức năng chỉnh sửa thông tin!" Foreground="#DC2626" FontWeight="SemiBold" TextWrapping="Wrap"/>
                 </Border>
 
                 <Grid Margin="0,0,0,10">
@@ -108,22 +105,40 @@
                 <TextBlock Text="Địa chỉ giao hàng *:" Margin="0,0,0,4"/>
                 <TextBox x:Name="TxtDiaChiGiao" Height="40" Padding="6" TextWrapping="Wrap" VerticalContentAlignment="Top" Margin="0,0,0,15"/>
 
-                <TextBlock Text="--- DANH SÁCH SẢN PHẨM ĐẶT HÀNG ---" FontSize="14" FontWeight="Bold" Foreground="#2563EB" Margin="0,0,0,8"/>
+                <TextBlock Text="--- CHỌN SẢN PHẨM ĐẶT HÀNG ---" FontSize="14" FontWeight="Bold" Foreground="#2563EB" Margin="0,0,0,8"/>
 
-                <!-- PANEL THÊM SẢN PHẨM (Bị ẩn khi đơn đã duyệt) -->
+                <!-- ========================================================== -->
+                <!-- ĐÃ SỬA: PANEL THÊM SẢN PHẨM THEO PHÂN CẤP (CASCADING)      -->
+                <!-- ========================================================== -->
                 <Border x:Name="PanelThemSanPham" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="4" Padding="10" Margin="0,0,0,10">
                     <StackPanel>
-                        <TextBlock Text="Chọn SKU (Sản phẩm chi tiết) *:" Margin="0,0,0,4" FontSize="11"/>
-                        <ComboBox x:Name="CmbChonSPCT" Height="30" Padding="6,2" DisplayMemberPath="TenSpct" SelectedValuePath="MaSpct" Margin="0,0,0,8"/>
-
-                        <Grid>
+                        <Grid Margin="0,0,0,8">
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="*"/>
                                 <ColumnDefinition Width="10"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
                             <StackPanel Grid.Column="0">
-                                <TextBlock Text="Số lượng đặt *:" Margin="0,0,0,4" FontSize="11"/>
+                                <TextBlock Text="1. Loại sản phẩm:" Margin="0,0,0,4" FontSize="11" FontWeight="SemiBold"/>
+                                <ComboBox x:Name="CmbChonLoaiSP" Height="30" Padding="6,2" DisplayMemberPath="TenLoai" SelectedValuePath="MaLoai" SelectionChanged="CmbChonLoaiSP_SelectionChanged"/>
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="2. Sản phẩm gốc:" Margin="0,0,0,4" FontSize="11" FontWeight="SemiBold"/>
+                                <ComboBox x:Name="CmbChonSanPham" Height="30" Padding="6,2" DisplayMemberPath="TenSanPham" SelectedValuePath="MaSanPham" SelectionChanged="CmbChonSanPham_SelectionChanged"/>
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock Text="3. Chọn Biến thể (SKU - Màu &amp; Size) *:" Margin="0,0,0,4" FontSize="11" FontWeight="SemiBold"/>
+                        <ComboBox x:Name="CmbChonSPCT" Height="30" Padding="6,2" DisplayMemberPath="TenSpct" SelectedValuePath="MaSpct" Margin="0,0,0,8"/>
+
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="10"/>
+                                <ColumnDefinition Width="130"/>
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="Số lượng đặt *:" Margin="0,0,0,4" FontSize="11" FontWeight="SemiBold"/>
                                 <TextBox x:Name="TxtSoLuongDat" Height="30" Padding="6,0" VerticalContentAlignment="Center"/>
                             </StackPanel>
                             <StackPanel Grid.Column="2" VerticalAlignment="Bottom">
@@ -135,7 +150,7 @@
 
                 <!-- Bảng danh sách SPCT của Đơn hàng hiện tại -->
                 <DataGrid x:Name="DgChiTietDon" AutoGenerateColumns="False" IsReadOnly="True" 
-                          HeadersVisibility="Column" Background="White" RowHeight="30" Height="150" Margin="0,0,0,10"
+                          HeadersVisibility="Column" Background="White" RowHeight="30" Height="140" Margin="0,0,0,10"
                           GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E2E8F0">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Mã SKU" Binding="{Binding MaSpct}" Width="85"/>
@@ -153,7 +168,7 @@
                     <Button x:Name="BtnLuu" Content="💾 Lưu Đơn Hàng" Width="120" Height="35" Background="#2563EB" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="BtnLuu_Click"/>
                 </StackPanel>
 
-                <!-- NÚT DUYỆT & HỦY ĐƠN (Chỉ hiện khi đơn ở trạng thái 0) -->
+                <!-- NÚT DUYỆT & HỦY ĐƠN -->
                 <Border x:Name="PanelThaoTac" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="0,12,0,0" IsEnabled="False" Visibility="Collapsed">
                     <StackPanel>
                         <TextBlock Text="--- THAO TÁC QUẢN LÝ ---" FontSize="11" FontWeight="Bold" Foreground="#64748B" Margin="0,0,0,8"/>
