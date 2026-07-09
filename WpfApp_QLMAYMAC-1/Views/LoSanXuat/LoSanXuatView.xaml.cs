@@ -77,21 +77,27 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
         public class DonHangDetailResponse
         {
             public bool ThanhCong { get; set; }
+            public string ThongBao { get; set; } = "";
             public DonHangFullDTO Data { get; set; } = new DonHangFullDTO();
         }
 
         public class DonHangFullDTO
         {
             public string MaDonHang { get; set; } = "";
+            public int MaKh { get; set; }
             public string TenKh { get; set; } = "";
-            public List<ChiTietDonDTO>? ChiTiets { get; set; }
+            public List<ChiTietDonDTO>? ChiTiets { get; set; } // Khớp "chiTiets"
         }
 
         public class ChiTietDonDTO
         {
-            public string MaSpct { get; set; } = "";
-            public string TenSpct { get; set; } = "";
-            public int SoLuong { get; set; } // Số lượng khách đặt
+            public string MaSpct { get; set; } = "";                // Khớp "maSpct"
+            public string TenSanPhamChiTiet { get; set; } = "";     // Khớp "tenSanPhamChiTiet"
+            public string TenMau { get; set; } = "";                // Khớp "tenMau"
+            public string TenKichThuoc { get; set; } = "";          // Khớp "tenKichThuoc"
+            public int SoLuongDat { get; set; }                     // Khớp "soLuongDat"
+            public int SoLuongDaGiao { get; set; }                  // Khớp "soLuongDaGiao"
+            public int SoLuongConLai { get; set; }                  // Khớp "soLuongConLai"
         }
 
         // Class hiển thị trên DataGrid tạo Lô Sản Xuất
@@ -355,12 +361,13 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
         }
 
         // Sự kiện: Khi chọn Đơn đặt hàng đã duyệt từ ComboBox
+        // Sự kiện: Khi chọn Đơn đặt hàng đã duyệt từ ComboBox
         private async void CmbDonHang_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (CmbDonHang.SelectedValue == null) return;
+            if (!(CmbDonHang.SelectedItem is DonDatHangComboDTO donChon) || string.IsNullOrEmpty(donChon.MaDonHang))
+                return;
 
-            string maDonChon = CmbDonHang.SelectedValue.ToString() ?? "";
-            if (string.IsNullOrEmpty(maDonChon)) return;
+            string maDonChon = donChon.MaDonHang;
 
             try
             {
@@ -374,19 +381,19 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
                     // 2. Xóa sạch danh sách SKU cũ trên bảng chi tiết Lô (_tempChiTietLos)
                     _tempChiTietLos.Clear();
 
-                    // 3. TỰ ĐỘNG MAP: Búng toàn bộ SKU từ Đơn Hàng sang bảng Lô Sản Xuất
+                    // 3. TỰ ĐỘNG MAP CHUẨN XÁC: Lấy đúng Tên và Số lượng từ JSON Đơn hàng
                     foreach (var item in res.Data.ChiTiets)
                     {
                         _tempChiTietLos.Add(new ChiTietLoDTO
                         {
                             MaSpct = item.MaSpct,
-                            TenSpct = item.TenSpct,
-                            SoLuongSanXuat = item.SoLuong, // Mặc định gán bằng số lượng khách đặt
+                            TenSpct = item.TenSanPhamChiTiet, // 👈 ĐÃ SỬA: Khớp biến TenSanPhamChiTiet từ JSON
+                            SoLuongSanXuat = item.SoLuongDat, // 👈 ĐÃ SỬA: Khớp biến SoLuongDat từ JSON (vd: 600, 400)
                             NgayBatDauMay = DateTime.Now.ToString("yyyy-MM-dd")
                         });
                     }
 
-                    // 4. Cập nhật giao diện DataGrid chuẩn của bạn
+                    // 4. Cập nhật giao diện DataGrid
                     DgChiTietLo.Items.Refresh();
 
                     ShowMessage($"✔ Đã tự động nạp {_tempChiTietLos.Count} dòng sản phẩm từ Đơn hàng '{maDonChon}' vào Lô!", false);
