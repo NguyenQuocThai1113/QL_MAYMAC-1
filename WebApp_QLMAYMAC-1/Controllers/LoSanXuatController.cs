@@ -342,15 +342,6 @@ namespace WebApp_QLMAYMAC_1.Controllers
             }
         }
 
-        [HttpGet("dondathang-cho-san-xuat")]
-        public async Task<IActionResult> GetDonHangChoSanXuat()
-        {
-            var list = await _db.DonDatHangs
-                .Where(d => d.TrangThai == 1 && !_db.LoSanXuats.Any(l => l.MaDonHang == d.MaDonHang))
-                .Select(d => new { d.MaDonHang, d.TenKh })
-                .ToListAsync();
 
-            return Ok(list);
-        }
     }
 }
