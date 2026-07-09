@@ -77,7 +77,7 @@
                                 </StackPanel>
                             </Grid>
 
-                            <TextBlock Text="Chọn Lô Sản Xuất (Đã QC đạt) *:" Margin="0,0,0,4" FontSize="12" FontWeight="SemiBold"/>
+                            <TextBlock Text="Chọn Lô Sản Xuất *:" Margin="0,0,0,4" FontSize="12" FontWeight="SemiBold"/>
                             <ComboBox x:Name="CmbLoSXNhap" Height="32" Padding="6,4" DisplayMemberPath="Display" SelectedValuePath="MaLo" SelectionChanged="CmbLoSXNhap_SelectionChanged" Margin="0,0,0,10"/>
 
                             <TextBlock Text="Ghi chú nhập kho:" Margin="0,0,0,4" FontSize="12"/>

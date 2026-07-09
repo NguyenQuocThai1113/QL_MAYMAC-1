@@ -69,6 +69,25 @@ namespace WpfApp_QLMAYMAC_1.Views.NhapXuatKho
         public class LoComboDTO { public string MaLo { get; set; } = ""; public string MaDonHang { get; set; } = ""; public string Display => $"{MaLo} (Đơn: {MaDonHang})"; }
         public class SanPhamChiTietComboDTO { public string MaSpct { get; set; } = ""; public string TenSpct { get; set; } = ""; }
 
+        // --- BỔ SUNG DTO HỨNG DANH SÁCH SKU CỦA LÔ SẢN XUẤT ---
+        public class LoDetailResponse
+        {
+            public bool ThanhCong { get; set; }
+            public LoDetailData Data { get; set; } = new LoDetailData();
+        }
+
+        public class LoDetailData
+        {
+            public string MaLo { get; set; } = "";
+            public List<ChiTietLoSKUDTO> ChiTietLos { get; set; } = new List<ChiTietLoSKUDTO>();
+        }
+
+        public class ChiTietLoSKUDTO
+        {
+            public string MaSpct { get; set; } = "";
+            public string TenSpct { get; set; } = "";
+        }
+
         // =========================================================================
         // 3. DTO GỬI LÊN SERVER TẠO PHIẾU (KHỚP 100% JSON POST CỦA BẠN)
         // =========================================================================
@@ -120,7 +139,7 @@ namespace WpfApp_QLMAYMAC_1.Views.NhapXuatKho
         {
             try
             {
-                var tLo = ApiClient.Instance.GetAsync<LoListResponse>("kho/lo");
+                var tLo = ApiClient.Instance.GetAsync<LoListResponse>("loSanXuat");
                 var tSPCT = ApiClient.Instance.GetAsync<List<SanPhamChiTietComboDTO>>("SanPhamChiTiet");
 
                 await Task.WhenAll(tLo, tSPCT);
@@ -204,6 +223,7 @@ namespace WpfApp_QLMAYMAC_1.Views.NhapXuatKho
 
         private void LamTrongFormNhap()
         {
+            CmbSKUNhap.ItemsSource = null; // Khóa không cho chọn SKU khi chưa chọn Lô Sản Xuất
             DgPhieuNhap.SelectedItem = null;
             TxtMaPhieuNhap.Text = "--- Tự động tạo ---";
             DpNgayNhap.SelectedDate = DateTime.Now;
@@ -218,7 +238,53 @@ namespace WpfApp_QLMAYMAC_1.Views.NhapXuatKho
             ShowMsg(TxtThongBaoNhap, "Chọn Lô và thêm SKU để lập phiếu nhập mới.", false);
         }
 
-        private void CmbLoSXNhap_SelectionChanged(object sender, SelectionChangedEventArgs e) { }
+        // =========================================================================
+        // SỰ KIỆN: CHỌN LÔ SẢN XUẤT -> TỰ ĐỘNG LỌC SKU THUỘC LÔ ĐÓ VÀO COMBOBOX
+        // =========================================================================
+        private async void CmbLoSXNhap_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (CmbLoSXNhap.SelectedValue == null) return;
+
+            string maLoChon = CmbLoSXNhap.SelectedValue.ToString() ?? "";
+            if (string.IsNullOrEmpty(maLoChon)) return;
+
+            try
+            {
+                ShowMsg(TxtThongBaoNhap, $"⏳ Đang lọc danh sách SKU thuộc Lô '{maLoChon}'...", false);
+
+                // 1. Gọi API lấy chi tiết của Lô Sản Xuất được chọn
+                var res = await ApiClient.Instance.GetAsync<LoDetailResponse>($"LoSanXuat/{maLoChon}");
+
+                if (res != null && res.ThanhCong && res.Data != null && res.Data.ChiTietLos != null)
+                {
+                    // 2. Chuyển đổi sang định dạng của ComboBox SKU
+                    var skuInLo = res.Data.ChiTietLos.Select(x => new SanPhamChiTietComboDTO
+                    {
+                        MaSpct = x.MaSpct,
+                        TenSpct = !string.IsNullOrWhiteSpace(x.TenSpct) && x.TenSpct != "N/A"
+                                  ? x.TenSpct
+                                  : (_allSPCT.FirstOrDefault(s => s.MaSpct == x.MaSpct)?.TenSpct ?? $"SKU: {x.MaSpct}")
+                    }).ToList();
+
+                    // 3. Gán danh sách SKU đã lọc vào ComboBox
+                    CmbSKUNhap.ItemsSource = skuInLo;
+
+                    if (skuInLo.Count > 0)
+                    {
+                        CmbSKUNhap.SelectedIndex = 0; // Tự động chọn sẵn dòng SKU đầu tiên cho tiện
+                        ShowMsg(TxtThongBaoNhap, $"✔ Đã lọc ra {skuInLo.Count} SKU đang thi công trong Lô '{maLoChon}'.", false);
+                    }
+                    else
+                    {
+                        ShowMsg(TxtThongBaoNhap, $"⚠️ Lô '{maLoChon}' chưa có sản phẩm chi tiết nào!", true);
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                ShowMsg(TxtThongBaoNhap, "Lỗi tải SKU của Lô: " + ex.Message, true);
+            }
+        }
 
         private void BtnThemSKUNhap_Click(object sender, RoutedEventArgs e)
         {
