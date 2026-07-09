@@ -120,7 +120,7 @@ namespace WpfApp_QLMAYMAC_1.Views.NhapXuatKho
         {
             try
             {
-                var tLo = ApiClient.Instance.GetAsync<LoListResponse>("kho/danh-sach-lo");
+                var tLo = ApiClient.Instance.GetAsync<LoListResponse>("kho/lo");
                 var tSPCT = ApiClient.Instance.GetAsync<List<SanPhamChiTietComboDTO>>("SanPhamChiTiet");
 
                 await Task.WhenAll(tLo, tSPCT);

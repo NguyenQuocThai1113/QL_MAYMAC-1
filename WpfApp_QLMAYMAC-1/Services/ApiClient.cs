@@ -157,8 +157,16 @@ namespace WpfApp_QLMAYMAC_1.Services
 
         private async void HandleApiError(HttpResponseMessage response)
         {
+            // 1. Lấy chính xác đường dẫn URL vừa bị gọi lỗi
+            string requestUrl = response.RequestMessage?.RequestUri?.ToString() ?? "Đường dẫn không xác định";
+
+            // 2. Đọc nguyên văn nội dung Server trả về
             var errorContent = await response.Content.ReadAsStringAsync();
-            string errorMessage = $"Lỗi API: {response.StatusCode}";
+
+            // 3. Khởi tạo câu thông báo gốc
+            string errorMessage = $"Mã lỗi: {(int)response.StatusCode} ({response.StatusCode})\n";
+            errorMessage += $"Gọi tới: {requestUrl}\n";
+
             if (!string.IsNullOrEmpty(errorContent))
             {
                 try
@@ -166,27 +174,38 @@ namespace WpfApp_QLMAYMAC_1.Services
                     using var errorDoc = JsonDocument.Parse(errorContent);
                     var root = errorDoc.RootElement;
 
-                    // Thử tìm các thuộc tính thông báo phổ biến (không phân biệt hoa/thường)
-                    if (root.TryGetProperty("thongBao", out var tb1)) errorMessage = tb1.GetString() ?? errorMessage;
-                    else if (root.TryGetProperty("ThongBao", out var tb2)) errorMessage = tb2.GetString() ?? errorMessage;
-                    else if (root.TryGetProperty("message", out var msg1)) errorMessage = msg1.GetString() ?? errorMessage;
-                    else if (root.TryGetProperty("Message", out var msg2)) errorMessage = msg2.GetString() ?? errorMessage;
-                    else if (root.TryGetProperty("title", out var title1)) errorMessage = title1.GetString() ?? errorMessage;
-                    else if (root.TryGetProperty("Title", out var title2)) errorMessage = title2.GetString() ?? errorMessage;
+                    string thongBao = "";
+                    if (root.TryGetProperty("thongBao", out var tb1)) thongBao = tb1.GetString() ?? "";
+                    else if (root.TryGetProperty("ThongBao", out var tb2)) thongBao = tb2.GetString() ?? "";
+                    else if (root.TryGetProperty("message", out var msg1)) thongBao = msg1.GetString() ?? "";
+                    else if (root.TryGetProperty("Message", out var msg2)) thongBao = msg2.GetString() ?? "";
+                    else if (root.TryGetProperty("title", out var title1)) thongBao = title1.GetString() ?? "";
+                    else if (root.TryGetProperty("Title", out var title2)) thongBao = title2.GetString() ?? "";
 
-                    // Nếu Server trả về danh sách lỗi Validation chi tiết
+                    if (!string.IsNullOrEmpty(thongBao))
+                    {
+                        errorMessage += $"\nChi tiết: {thongBao}";
+                    }
+
+                    // Nếu có danh sách lỗi Validation
                     if (root.TryGetProperty("errors", out var errors))
                     {
-                        errorMessage += "\n\nChi tiết lỗi từ Server:\n" + errors.GetRawText();
+                        errorMessage += "\n\nLỗi Dữ Liệu:\n" + errors.GetRawText();
                     }
                 }
                 catch
                 {
-                    // Nếu không parse được JSON, hiển thị nguyên văn chuỗi Server trả về
-                    errorMessage = $"Lỗi từ Server ({response.StatusCode}):\n{errorContent}";
+                    // Nếu Server trả về HTML rác hoặc chuỗi Text thường (không phải JSON)
+                    errorMessage += $"\n\nPhản hồi từ Server:\n{errorContent}";
                 }
             }
-            MessageBox.Show(errorMessage, "Thông báo từ Backend", MessageBoxButton.OK, MessageBoxImage.Warning);
+            else
+            {
+                errorMessage += "\n\nServer không kèm theo thông báo chi tiết.";
+            }
+
+            // Hiển thị hộp thoại chẩn đoán
+            MessageBox.Show(errorMessage, "Chẩn Đoán Lỗi API", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 }
