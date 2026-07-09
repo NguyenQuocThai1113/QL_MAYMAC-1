@@ -72,6 +72,8 @@ namespace WpfApp_QLMAYMAC_1
             SetVisible(MenuLoSanXuat, laAdmin || laQuanLySanXuat || laQuanLyQC || laQuanLyKho);
 
             SetVisible(MenuKhachHang, laQuanLyBanHang || laAdmin);
+
+            SetVisible(MenuPhieuNhapXuat, laAdmin || laQuanLySanXuat || laQuanLyQC || laQuanLyKho || laQuanLyBanHang || laQuanLyGiaoHang || laNhanVienGiaoHang);
         }
 
         // Hàm phụ trợ giúp ẩn/hiện control an toàn
@@ -127,6 +129,12 @@ namespace WpfApp_QLMAYMAC_1
         private void Menu_Kho_Click(object sender, RoutedEventArgs e) 
         {
             MainFrame.Navigate(new Views.Kho.KhoView());
+        }
+
+        private void Menu_PhieuNhapXuat_Click(object sender, RoutedEventArgs e)
+        {
+            // Điều hướng vào màn hình Nhập Xuất Kho 2 tab vừa tạo
+            MainFrame.Navigate(new Views.NhapXuatKho.NhapXuatKhoView());
         }
         private void Menu_DonHang_Click(object sender, RoutedEventArgs e) 
         {

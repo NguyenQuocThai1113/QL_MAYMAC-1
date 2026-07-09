@@ -73,6 +73,9 @@
                         <Button x:Name="MenuKho" Content="🏢 Quản lý Kho" Click="Menu_Kho_Click" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
                                 Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"/>
 
+                        <Button x:Name="MenuPhieuNhapXuat" Content="🏢 Quản lý Phiếu Nhập Xuất Kho" Click="Menu_PhieuNhapXuat_Click" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
+                                Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"/>
+
                         <Button x:Name="MenuKhachHang" Content="🛒 Quản lý Khách Hàng" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
                                 Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
                                 Click="Menu_KhachHang_Click"/>
