@@ -11,23 +11,40 @@ namespace WpfApp_QLMAYMAC_1.Services
 {
     public class ApiClient
     {
-        private readonly HttpClient _httpClient;
-        private static readonly Lazy<ApiClient> _instance = new Lazy<ApiClient>(() => new ApiClient());
+        private static ApiClient? _instance;
+        public static ApiClient Instance => _instance ??= new ApiClient();
 
-        public static ApiClient Instance => _instance.Value;
+        private readonly HttpClient _httpClient;
 
         private ApiClient()
         {
-            _httpClient = new HttpClient(new HttpClientHandler
+            // 1. QUAN TRỌNG: Tạo handler bỏ qua lỗi SSL Certificate khi chạy HTTPS Localhost
+            var handler = new HttpClientHandler
             {
                 ServerCertificateCustomValidationCallback = (sender, cert, chain, sslPolicyErrors) => true
-            })
+            };
+
+            // 2. Khởi tạo HttpClient với handler trên
+            _httpClient = new HttpClient(handler)
             {
+                // 3. QUAN TRỌNG: Khớp chính xác 100% cổng 7016 từ test cURL của bạn!
                 BaseAddress = new Uri("https://localhost:7016/api/"),
                 Timeout = TimeSpan.FromSeconds(30)
             };
-            UpdateAuthorizationHeader();
+
+            _httpClient.DefaultRequestHeaders.Accept.Clear();
+            _httpClient.DefaultRequestHeaders.Accept.Add(new MediaTypeWithQualityHeaderValue("application/json"));
         }
+
+        // Hàm gán Token JWT sau khi đăng nhập thành công
+        public void SetAuthorizationHeader(string token)
+        {
+            if (!string.IsNullOrEmpty(token))
+            {
+                _httpClient.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            }
+        }
+        
 
         public void UpdateAuthorizationHeader()
         {
@@ -55,7 +72,9 @@ namespace WpfApp_QLMAYMAC_1.Services
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Lỗi kết nối: {ex.Message}", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+                // Lấy nguyên nhân sâu nhất gây ra lỗi
+                string rootCause = ex.InnerException != null ? ex.InnerException.Message : ex.Message;
+                MessageBox.Show($"Lỗi kết nối: {ex.Message}\n\nNguyên nhân gốc: {rootCause}", "Chẩn đoán lỗi Mạng", MessageBoxButton.OK, MessageBoxImage.Error);
                 return default;
             }
         }
@@ -79,7 +98,9 @@ namespace WpfApp_QLMAYMAC_1.Services
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Lỗi kết nối: {ex.Message}", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+                // Lấy nguyên nhân sâu nhất gây ra lỗi
+                string rootCause = ex.InnerException != null ? ex.InnerException.Message : ex.Message;
+                MessageBox.Show($"Lỗi kết nối: {ex.Message}\n\nNguyên nhân gốc: {rootCause}", "Chẩn đoán lỗi Mạng", MessageBoxButton.OK, MessageBoxImage.Error);
                 return default;
             }
         }
@@ -103,7 +124,9 @@ namespace WpfApp_QLMAYMAC_1.Services
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Lỗi kết nối: {ex.Message}", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+                // Lấy nguyên nhân sâu nhất gây ra lỗi
+                string rootCause = ex.InnerException != null ? ex.InnerException.Message : ex.Message;
+                MessageBox.Show($"Lỗi kết nối: {ex.Message}\n\nNguyên nhân gốc: {rootCause}", "Chẩn đoán lỗi Mạng", MessageBoxButton.OK, MessageBoxImage.Error);
                 return default;
             }
         }
@@ -125,8 +148,10 @@ namespace WpfApp_QLMAYMAC_1.Services
             }
             catch (Exception ex)
             {
-                MessageBox.Show($"Lỗi kết nối: {ex.Message}", "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
-                return false;
+                // Lấy nguyên nhân sâu nhất gây ra lỗi
+                string rootCause = ex.InnerException != null ? ex.InnerException.Message : ex.Message;
+                MessageBox.Show($"Lỗi kết nối: {ex.Message}\n\nNguyên nhân gốc: {rootCause}", "Chẩn đoán lỗi Mạng", MessageBoxButton.OK, MessageBoxImage.Error);
+                return default;
             }
         }
 
@@ -138,19 +163,30 @@ namespace WpfApp_QLMAYMAC_1.Services
             {
                 try
                 {
-                    var errorDoc = JsonDocument.Parse(errorContent);
-                    if (errorDoc.RootElement.TryGetProperty("ThongBao", out var thongBao))
+                    using var errorDoc = JsonDocument.Parse(errorContent);
+                    var root = errorDoc.RootElement;
+
+                    // Thử tìm các thuộc tính thông báo phổ biến (không phân biệt hoa/thường)
+                    if (root.TryGetProperty("thongBao", out var tb1)) errorMessage = tb1.GetString() ?? errorMessage;
+                    else if (root.TryGetProperty("ThongBao", out var tb2)) errorMessage = tb2.GetString() ?? errorMessage;
+                    else if (root.TryGetProperty("message", out var msg1)) errorMessage = msg1.GetString() ?? errorMessage;
+                    else if (root.TryGetProperty("Message", out var msg2)) errorMessage = msg2.GetString() ?? errorMessage;
+                    else if (root.TryGetProperty("title", out var title1)) errorMessage = title1.GetString() ?? errorMessage;
+                    else if (root.TryGetProperty("Title", out var title2)) errorMessage = title2.GetString() ?? errorMessage;
+
+                    // Nếu Server trả về danh sách lỗi Validation chi tiết
+                    if (root.TryGetProperty("errors", out var errors))
                     {
-                        errorMessage = thongBao.GetString() ?? errorMessage;
-                    }
-                    else if (errorDoc.RootElement.TryGetProperty("title", out var title))
-                    {
-                         errorMessage = title.GetString() ?? errorMessage;
+                        errorMessage += "\n\nChi tiết lỗi từ Server:\n" + errors.GetRawText();
                     }
                 }
-                catch { /* Ignore parsing error */ }
+                catch
+                {
+                    // Nếu không parse được JSON, hiển thị nguyên văn chuỗi Server trả về
+                    errorMessage = $"Lỗi từ Server ({response.StatusCode}):\n{errorContent}";
+                }
             }
-            MessageBox.Show(errorMessage, "Lỗi", MessageBoxButton.OK, MessageBoxImage.Error);
+            MessageBox.Show(errorMessage, "Thông báo từ Backend", MessageBoxButton.OK, MessageBoxImage.Warning);
         }
     }
 }
