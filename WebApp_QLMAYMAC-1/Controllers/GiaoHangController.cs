@@ -108,13 +108,24 @@ namespace WebApp_QLMAYMAC_1.Controllers
         [HttpGet("phieu-xuat-kha-dung")]
         public async Task<IActionResult> GetPhieuXuatKhaDung([FromQuery] string? maDonHang = null)
         {
-            if (string.IsNullOrWhiteSpace(maDonHang))
-                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Vui lòng cung cấp mã đơn đặt hàng." });
+            /*if (string.IsNullOrWhiteSpace(maDonHang))
+                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Vui lòng cung cấp mã đơn đặt hàng." });*/
 
+            // Lấy danh sách các Mã Phiếu Xuất đã được lên đơn giao nhận rồi (để loại trừ)
             var assignedPhieuXuats = await _db.PhieuGiaoHangs.Select(pg => pg.MaPhieuXuat).ToListAsync();
 
-            var phieuXuats = await _db.PhieuXuatKhos
-                .Where(px => px.MaDonHang == maDonHang && !assignedPhieuXuats.Contains(px.MaPhieuXuat))
+            // 2. KHỞI TẠO QUERY: Chỉ lấy các Phiếu Xuất chưa từng bị gán vào Phiếu Giao nào
+            var query = _db.PhieuXuatKhos
+                .Where(px => !assignedPhieuXuats.Contains(px.MaPhieuXuat));
+
+            // 3. LOGIC THÔNG MINH: Nếu người dùng có truyền Mã Đơn Hàng thì mới lọc theo mã đó, 
+            // còn nếu không truyền (lúc WPF vừa mở form lên) thì giữ nguyên để lấy TẤT CẢ phiếu xuất khả dụng!
+            if (!string.IsNullOrWhiteSpace(maDonHang))
+            {
+                query = query.Where(px => px.MaDonHang == maDonHang);
+            }
+
+            var phieuXuats = await query
                 .Select(px => new
                 {
                     px.MaPhieuXuat,
