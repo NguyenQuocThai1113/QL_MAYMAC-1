@@ -76,7 +76,11 @@
                     <StackPanel Grid.Column="2">
                         <TextBlock Text="Đơn Hàng (Đã duyệt) *:" Margin="0,0,0,4"/>
                         <Grid>
-                            <ComboBox x:Name="CmbDonHang" Height="32" Padding="6,4" DisplayMemberPath="Display" SelectedValuePath="MaDonHang"/>
+                            <ComboBox x:Name="CmbDonHang" Height="32" Padding="6,4" 
+          DisplayMemberPath="Display" 
+          SelectedValuePath="MaDonHang" 
+          SelectionChanged="CmbDonHang_SelectionChanged" 
+          Margin="0,0,0,10"/>
                             <TextBox x:Name="TxtMaDonHangReadOnly" Height="32" Padding="6,0" IsReadOnly="True" Background="#F1F5F9" Foreground="#64748B" Visibility="Collapsed"/>
                         </Grid>
                     </StackPanel>

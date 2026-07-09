@@ -73,7 +73,42 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
 
         public class ComboSanPhamChiTietDTO { public string MaSpct { get; set; } = ""; public string TenSpct { get; set; } = ""; }
 
+        // Class hứng dữ liệu chi tiết từ API GET /api/DonDatHang/{id}
+        public class DonHangDetailResponse
+        {
+            public bool ThanhCong { get; set; }
+            public DonHangFullDTO Data { get; set; } = new DonHangFullDTO();
+        }
+
+        public class DonHangFullDTO
+        {
+            public string MaDonHang { get; set; } = "";
+            public string TenKh { get; set; } = "";
+            public List<ChiTietDonDTO>? ChiTiets { get; set; }
+        }
+
+        public class ChiTietDonDTO
+        {
+            public string MaSpct { get; set; } = "";
+            public string TenSpct { get; set; } = "";
+            public int SoLuong { get; set; } // Số lượng khách đặt
+        }
+
+        // Class hiển thị trên DataGrid tạo Lô Sản Xuất
+        /*
+        public class ChiTietLoSanXuatDTO
+        {
+            public string MaSpct { get; set; } = "";
+            public string TenSpct { get; set; } = "";
+            public int SoLuongDonDat { get; set; }  // Số lượng khách đặt ban đầu (Tham chiếu)
+            public int SoLuongSanXuat { get; set; } // Số lượng xưởng sẽ may (Mặc định = Số lượng đặt)
+        }
+
+        // Danh sách tạm hiển thị trên DataGrid chi tiết của form Tạo Lô
+        private ObservableCollection<ChiTietLoSanXuatDTO> _tempLoSKUList = new ObservableCollection<ChiTietLoSanXuatDTO>();
+        
         // DTO cho ComboBox Đơn Đặt Hàng
+        */
         public class DonDatHangComboDTO
         {
             public string MaDonHang { get; set; } = "";
@@ -316,6 +351,54 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
             {
                 var success = await ApiClient.Instance.DeleteAsync($"LoSanXuat/{_selectedMaLo}");
                 if (success) { ShowMessage("✔ Đã xóa lô thành công!", false); LoadDanhSachLo(); LamTrongForm(); }
+            }
+        }
+
+        // Sự kiện: Khi chọn Đơn đặt hàng đã duyệt từ ComboBox
+        private async void CmbDonHang_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (CmbDonHang.SelectedValue == null) return;
+
+            string maDonChon = CmbDonHang.SelectedValue.ToString() ?? "";
+            if (string.IsNullOrEmpty(maDonChon)) return;
+
+            try
+            {
+                ShowMessage($"⏳ Đang tải danh sách sản phẩm của đơn hàng '{maDonChon}'...", false);
+
+                // 1. Gọi API Backend lấy chi tiết của Đơn Đặt Hàng được chọn
+                var res = await ApiClient.Instance.GetAsync<DonHangDetailResponse>($"DonDatHang/{maDonChon}");
+
+                if (res != null && res.ThanhCong && res.Data != null && res.Data.ChiTiets != null)
+                {
+                    // 2. Xóa sạch danh sách SKU cũ trên bảng chi tiết Lô (_tempChiTietLos)
+                    _tempChiTietLos.Clear();
+
+                    // 3. TỰ ĐỘNG MAP: Búng toàn bộ SKU từ Đơn Hàng sang bảng Lô Sản Xuất
+                    foreach (var item in res.Data.ChiTiets)
+                    {
+                        _tempChiTietLos.Add(new ChiTietLoDTO
+                        {
+                            MaSpct = item.MaSpct,
+                            TenSpct = item.TenSpct,
+                            SoLuongSanXuat = item.SoLuong, // Mặc định gán bằng số lượng khách đặt
+                            NgayBatDauMay = DateTime.Now.ToString("yyyy-MM-dd")
+                        });
+                    }
+
+                    // 4. Cập nhật giao diện DataGrid chuẩn của bạn
+                    DgChiTietLo.Items.Refresh();
+
+                    ShowMessage($"✔ Đã tự động nạp {_tempChiTietLos.Count} dòng sản phẩm từ Đơn hàng '{maDonChon}' vào Lô!", false);
+                }
+                else
+                {
+                    ShowMessage($"⚠️ Đơn hàng '{maDonChon}' chưa có danh sách sản phẩm chi tiết!", true);
+                }
+            }
+            catch (Exception ex)
+            {
+                ShowMessage("Lỗi tải chi tiết đơn hàng: " + ex.Message, true);
             }
         }
 
