@@ -37,7 +37,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 var keyword = tuKhoa.Trim();
                 query = query.Where(l => l.MaLo.Contains(keyword) 
                                       || l.MaDonHang.Contains(keyword) 
-                                      || l.NguoiTaoLo.HoTen.Contains(keyword));
+                                      || (l.NguoiTaoLo != null && l.NguoiTaoLo.HoTen.Contains(keyword)));
             }
 
             // Lọc theo Trạng thái sản xuất
@@ -340,6 +340,17 @@ namespace WebApp_QLMAYMAC_1.Controllers
                     ThongBao = "Lỗi hệ thống khi xóa lô sản xuất: " + ex.Message
                 });
             }
+        }
+
+        [HttpGet("dondathang-cho-san-xuat")]
+        public async Task<IActionResult> GetDonHangChoSanXuat()
+        {
+            var list = await _db.DonDatHangs
+                .Where(d => d.TrangThai == 1 && !_db.LoSanXuats.Any(l => l.MaDonHang == d.MaDonHang))
+                .Select(d => new { d.MaDonHang, d.TenKh })
+                .ToListAsync();
+
+            return Ok(list);
         }
     }
 }
