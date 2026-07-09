@@ -23,16 +23,19 @@
                              Tag="Mã lô, mã đơn..." KeyDown="TxtTimKiem_KeyDown" Margin="0,0,10,5"/>
 
                     <TextBlock Text="Tiến độ SX:" VerticalAlignment="Center" Margin="0,0,5,5" FontWeight="SemiBold"/>
-                    <ComboBox x:Name="CmbLocTTSX" Width="120" Height="32" Padding="6,4" SelectedValuePath="Tag" SelectionChanged="BoLoc_SelectionChanged" Margin="0,0,10,5">
+                    <ComboBox x:Name="CmbLocTTSX" Width="130" Height="32" Padding="6,4" SelectedValuePath="Tag" SelectionChanged="BoLoc_SelectionChanged" Margin="0,0,10,5">
                         <ComboBoxItem Content="-- Tất cả --" Tag=""/>
+                        <ComboBoxItem Content="Chưa sản xuất" Tag="0"/>
                         <ComboBoxItem Content="Đang sản xuất" Tag="1"/>
-                        <ComboBoxItem Content="Đã SX xong" Tag="2"/>
+                        <ComboBoxItem Content="Đã Sản xuất xong" Tag="2"/>
                     </ComboBox>
 
                     <TextBlock Text="Kiểm định:" VerticalAlignment="Center" Margin="0,0,5,5" FontWeight="SemiBold"/>
-                    <ComboBox x:Name="CmbLocTTQC" Width="120" Height="32" Padding="6,4" SelectedValuePath="Tag" SelectionChanged="BoLoc_SelectionChanged" Margin="0,0,10,5">
+                    <ComboBox x:Name="CmbLocTTQC" Width="140" Height="32" Padding="6,4" SelectedValuePath="Tag" SelectionChanged="BoLoc_SelectionChanged" Margin="0,0,10,5">
                         <ComboBoxItem Content="-- Tất cả --" Tag=""/>
                         <ComboBoxItem Content="Chưa kiểm định" Tag="0"/>
+                        <ComboBoxItem Content="Đang kiểm định" Tag="1"/>
+                        <ComboBoxItem Content="Lỗi - Cần sửa" Tag="2"/>
                         <ComboBoxItem Content="Đạt chuẩn (Đã chốt)" Tag="3"/>
                     </ComboBox>
 
@@ -71,7 +74,7 @@
                     </StackPanel>
                     <StackPanel Grid.Column="2">
                         <TextBlock Text="Mã Đơn Hàng *:" Margin="0,0,0,4"/>
-                        <TextBox x:Name="TxtMaDonHang" Height="32" Padding="6,0" VerticalContentAlignment="Center" ToolTip="Nhập mã đơn hàng đã duyệt"/>
+                        <ComboBox x:Name="CmbDonHangChuaSX" Height="32" Padding="6,0" VerticalContentAlignment="Center" ToolTip="Nhập mã đơn hàng đã duyệt"/>
                     </StackPanel>
                 </Grid>
 
@@ -84,8 +87,9 @@
                     <StackPanel Grid.Column="0">
                         <TextBlock Text="Tiến độ Sản xuất:" Margin="0,0,0,4"/>
                         <ComboBox x:Name="CmbTrangThaiSX" Height="32" Padding="6,4" SelectedValuePath="Tag">
+                            <ComboBoxItem Content="Chưa sản xuất" Tag="0"/>
                             <ComboBoxItem Content="Đang sản xuất" Tag="1"/>
-                            <ComboBoxItem Content="Đã SX xong" Tag="2"/>
+                            <ComboBoxItem Content="Đã Sản xuất xong" Tag="2"/>
                         </ComboBox>
                     </StackPanel>
                     <StackPanel Grid.Column="2">

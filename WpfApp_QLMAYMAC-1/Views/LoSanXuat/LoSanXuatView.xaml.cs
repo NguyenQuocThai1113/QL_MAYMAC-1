@@ -23,8 +23,23 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
             public byte TrangThaiSanXuat { get; set; }
             public byte TrangThaiKiemDinh { get; set; }
 
-            public string TTSanXuatText => TrangThaiSanXuat == 1 ? "Đang sản xuất" : (TrangThaiSanXuat == 2 ? "Đã SX xong" : "Chưa SX");
-            public string TTKiemDinhText => TrangThaiKiemDinh == 0 ? "Chưa QC" : (TrangThaiKiemDinh == 3 ? "Đạt chuẩn" : "Đang QC");
+            public string TTSanXuatText => TrangThaiSanXuat switch
+            {
+                0 => "Chưa sản xuất",
+                1 => "Đang sản xuất",
+                2 => "Đã Sản xuất xong",
+                _ => "Không xác định"
+            };
+
+            // SỬA LẠI CHUẨN 4 TRẠNG THÁI KIỂM ĐỊNH
+            public string TTKiemDinhText => TrangThaiKiemDinh switch
+            {
+                0 => "Chưa kiểm định",
+                1 => "Đang kiểm định",
+                2 => "⚠️ Lỗi - Cần sửa", // Làm nổi bật trạng thái cần may lại
+                3 => "✔ Đạt chuẩn",
+                _ => "Không xác định"
+            };
         }
 
         // --- DTO LẤY CHI TIẾT SKU TRONG LÔ ---
@@ -126,7 +141,17 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
                 _selectedMaLo = row.MaLo;
                 PanelThaoTac.IsEnabled = true;
 
-                // Tự động Ẩn phần thêm SKU và Khoá ô Mã Đơn Hàng vì Lô đã tạo không cho phép sửa SKU
+                // 1. NGHIỆP VỤ: Nếu lô đã đạt chuẩn QC (3), KHÓA NÚT LƯU VÀ XÓA (Tránh SQL văng lỗi Trigger)
+                bool isDaChotQC = (row.TrangThaiKiemDinh == 3);
+                BtnLuu.IsEnabled = !isDaChotQC;
+                BtnXoaLo.IsEnabled = !isDaChotQC;
+                CmbTrangThaiSX.IsEnabled = !isDaChotQC;
+
+                if (isDaChotQC)
+                    ShowMessage("⚠️ Lô này đã đạt chuẩn QC (Đã chốt). Không thể chỉnh sửa hay xóa!", true);
+                else
+                    ShowMessage($"Đang xem chi tiết Lô: {_selectedMaLo}", false);
+
                 PanelThemSKU.Visibility = Visibility.Collapsed;
                 TxtMaDonHang.IsReadOnly = true;
                 TxtMaDonHang.Background = new SolidColorBrush(Color.FromRgb(241, 245, 249));
@@ -134,23 +159,15 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
                 TxtMaLo.Text = row.MaLo;
                 TxtMaDonHang.Text = row.MaDonHang;
                 TxtTrangThaiQC.Text = row.TTKiemDinhText;
-
-                // Tránh lỗi null khi gán SelectedValue
                 CmbTrangThaiSX.SelectedValue = row.TrangThaiSanXuat.ToString();
 
-                // ĐÃ SỬA: Lấy chi tiết bằng Wrapper và chui vào trong .Data.ChiTietLos
+                // Gọi API lấy chi tiết... (Giữ nguyên code cũ của bạn từ đoạn này)
                 var resDetail = await ApiClient.Instance.GetAsync<LoSanXuatDetailResponse>($"losanxuat/{_selectedMaLo}");
                 _tempChiTietLos.Clear();
-
-                if (resDetail != null && resDetail.ThanhCong && resDetail.Data != null && resDetail.Data.ChiTietLos != null)
+                if (resDetail != null && resDetail.ThanhCong && resDetail.Data?.ChiTietLos != null)
                 {
-                    foreach (var item in resDetail.Data.ChiTietLos)
-                    {
-                        _tempChiTietLos.Add(item);
-                    }
+                    foreach (var item in resDetail.Data.ChiTietLos) _tempChiTietLos.Add(item);
                 }
-
-                ShowMessage($"Đang xem chi tiết Lô: {_selectedMaLo}", false);
             }
         }
 
@@ -274,6 +291,34 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
         {
             TxtThongBao.Text = msg;
             TxtThongBao.Foreground = isError ? Brushes.Red : Brushes.Green;
+        }
+
+
+        //---Tự động load SKU từ đơn hàng
+        // Ví dụ giả định khi chọn Đơn Hàng từ ComboBox CmbDonHangChuaSX
+        private async void CmbDonHangChuaSX_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (CmbDonHangChuaSX.SelectedValue is string maDonHang)
+            {
+                // 1. Gọi API lấy chi tiết SKU của Đơn Đặt Hàng đó
+                var resDonHang = await ApiClient.Instance.GetAsync<DonDatHangDetailResponse>($"dondathang/{maDonHang}");
+                if (resDonHang != null && resDonHang.ThanhCong)
+                {
+                    _tempChiTietLos.Clear();
+                    // 2. TỰ ĐỘNG ĐỔ VÀO DANH SÁCH LÔ (Không cho user thêm bằng tay nữa)
+                    foreach (var item in resDonHang.Data.ChiTiets)
+                    {
+                        _tempChiTietLos.Add(new ChiTietLoDTO
+                        {
+                            MaSpct = item.MaSPCT,
+                            TenSpct = item.TenSPCT,
+                            SoLuongSanXuat = item.SoLuongDat, // Số lượng may = Số lượng đặt
+                            NgayBatDauMay = DateTime.Now.ToString("yyyy-MM-dd")
+                        });
+                    }
+                    ShowMessage($"✔ Đã tự động nạp {resDonHang.Data.ChiTiets.Count} SKU từ Đơn hàng {maDonHang}!", false);
+                }
+            }
         }
     }
 }
