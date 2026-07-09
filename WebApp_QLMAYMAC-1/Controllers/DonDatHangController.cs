@@ -307,6 +307,34 @@ namespace WebApp_QLMAYMAC_1.Controllers
 
             return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Hủy đơn đặt hàng thành công." });
         }
+
+        // GET: api/DonDatHang/cho-san-xuat
+        // Lấy danh sách các Đơn đặt hàng ĐÃ DUYỆT (TrangThai == 1) và CHƯA TỪNG tạo Lô sản xuất
+        [HttpGet("cho-san-xuat")]
+        public async Task<IActionResult> GetDonHangChoSanXuat()
+        {
+            // Lọc ra các đơn hàng:
+            // 1. Có trạng thái = 1 (Đã duyệt)
+            // 2. Chưa có mặt trong bảng LoSanXuat (vì 1 Đơn chỉ tạo đúng 1 Lô theo ràng buộc UNIQUE)
+            var dsDonHang = await _db.DonDatHangs
+                .Where(d => d.TrangThai == 1 && !_db.LoSanXuats.Any(l => l.MaDonHang == d.MaDonHang))
+                .Select(d => new
+                {
+                    d.MaDonHang,
+                    d.TenKh,
+                    d.NgayHenGiao,
+                    d.TongSoLuongDat
+                })
+                .OrderBy(d => d.NgayHenGiao) // Ưu tiên đơn cần giao sớm lên đầu
+                .ToListAsync();
+
+            return Ok(new ApiResponse
+            {
+                ThanhCong = true,
+                ThongBao = "Lấy danh sách đơn hàng chờ sản xuất thành công.",
+                Data = dsDonHang
+            });
+        }
     }
 }
 

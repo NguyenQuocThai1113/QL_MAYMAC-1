@@ -84,9 +84,13 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
             try
             {
                 var res = await ApiClient.Instance.GetAsync<List<DonHangChoDTO>>("dondathang-cho-san-xuat");
-                if (res != null) CmbDonHangChoSX.ItemsSource = res;
+                if (res != null) 
+                    CmbDonHangChoSX.ItemsSource = res;
             }
-            catch { }
+            catch(Exception ex) 
+            {
+                System.Diagnostics.Debug.WriteLine("Lỗi tải đơn chờ sản xuất: " + ex.Message);
+            }
         }
 
         private async void LoadDanhSachLo()
