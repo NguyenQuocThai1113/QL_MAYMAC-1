@@ -76,9 +76,8 @@
                         <Button x:Name="MenuPhieuNhapXuat" Content="🏢 Quản lý Phiếu Nhập Xuất Kho" Click="Menu_PhieuNhapXuat_Click" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
                                 Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"/>-->
 
-                        <!--<Button x:Name="MenuKhachHang" Content="🛒 Quản lý Khách Hàng" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
-                                Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
-                                Click="Menu_KhachHang_Click"/>-->
+                        
+                        
 
                         <!--<Button x:Name="MenuDonHang" Content="🛒 Quản lý Đơn hàng" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
                                 Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
@@ -87,6 +86,12 @@
                         <Button x:Name="MenuGiaoHang" Content="🚚 Quản lý Giao hàng" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
                                 Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
                                 Click="Menu_GiaoHang_Click"/>-->
+                        <Button x:Name="MenuKhachHang" Content="🛒 Quản lý Khách Hàng" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
+ Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
+Click="Menu_KhachHang_Click"/>
+                        <Button x:Name="MenuNguoiDaiDien" Content="🛒 Quản lý Người Đại diện" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
+                         Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
+                        Click="Menu_NguoiDaiDien_Click"/>
                     </StackPanel>
 
                 </ScrollViewer>

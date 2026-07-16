@@ -71,7 +71,9 @@ namespace WpfApp_QLMAYMAC_1
 
             //SetVisible(MenuLoSanXuat, laAdmin || laQuanLySanXuat || laQuanLyQC || laQuanLyKho);
 
-            //SetVisible(MenuKhachHang, laQuanLyBanHang || laAdmin);
+            SetVisible(MenuKhachHang, laQuanLyBanHang || laAdmin);
+            SetVisible(MenuNguoiDaiDien, laQuanLyBanHang || laAdmin || laQuanLyGiaoHang);
+
 
             //SetVisible(MenuPhieuNhapXuat, laAdmin || laQuanLySanXuat || laQuanLyQC || laQuanLyKho || laQuanLyBanHang || laQuanLyGiaoHang || laNhanVienGiaoHang);
 
@@ -145,12 +147,17 @@ namespace WpfApp_QLMAYMAC_1
         private void Menu_GiaoHang_Click(object sender, RoutedEventArgs e)
         {
             MainFrame.Navigate(new Views.GiaoHang.GiaoHangView());
-        }
+        }*/
         private void Menu_KhachHang_Click(object sender, RoutedEventArgs e)
         {
             MainFrame.Navigate(new Views.KhachHang.KhachHangView());
         }
-        */
+        
+
+        private void Menu_NguoiDaiDien_Click(object sender, RoutedEventArgs e)
+        {
+            MainFrame.Navigate(new Views.NguoiDaiDien.NguoiDaiDienView());
+        }
         // --- ĐĂNG XUẤT ---
         private void Menu_DangXuat_Click(object sender, RoutedEventArgs e)
         {
