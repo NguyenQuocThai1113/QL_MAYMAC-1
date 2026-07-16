@@ -166,7 +166,7 @@ namespace WebApp_QLMAYMAC_1.DTOs
         public DateOnly NgayBatDauMay { get; set; }
     }
 
-    // Cập nhật riêng TIẾN ĐỘ SẢN XUÁT của Lô (không liên quan tới kiểm định/QC)
+    // Cập nhật riêng TIẾN ĐỘ SẢN XUẤT của Lô (không liên quan tới kiểm định/QC)
     public class CapNhatTrangThaiSanXuatDTO
     {
         [Required]
@@ -186,7 +186,7 @@ namespace WebApp_QLMAYMAC_1.DTOs
     public class LapPhieuXuatKhoRequest
     {
         [Required] public string MaLo { get; set; } = null!;
-        [Required] public string LoaiPhieuXuat { get; set; } = null!; // Đã bổ sung
+        [Required] public string LoaiPhieuXuat { get; set; } = null!;
         [Required] public string NguoiLapId { get; set; } = null!;
         [Required] public List<ChiTietPhieuRequest> ChiTiets { get; set; } = new();
     }
@@ -197,6 +197,13 @@ namespace WebApp_QLMAYMAC_1.DTOs
         [Required][Range(1, int.MaxValue)] public int SoLuong { get; set; }
     }
 
+    public class KiemDinhKhoDTO
+    {
+        [Required] public string MaLo { get; set; } = null!;
+        [Required] public string MaSpct { get; set; } = null!;
+        [Required][Range(0, int.MaxValue)] public int SoLuongQcDat { get; set; }
+        [Required][Range(0, int.MaxValue)] public int SoLuongQcLoi { get; set; }
+    }
 
     // ---- Chung ----
     public class ApiResponse

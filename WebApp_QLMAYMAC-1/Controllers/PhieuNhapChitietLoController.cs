@@ -21,7 +21,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
         public async Task<IActionResult> GetDanhSachNhapKho([FromQuery] DateOnly? tuNgay, [FromQuery] DateOnly? denNgay)
         {
             var query = _db.PhieuNhapKhos
-                .Include(p => p.NguoiLapPhieu)
+                .Include(p => p.NguoiLapPhieuNavigation)
                 .Include(p => p.ChiTietPhieuNhaps)
                     .ThenInclude(ct => ct.MaSpctNavigation).ThenInclude(s => s.MaSpNavigation).ThenInclude(sp => sp.MaLoaiNavigation)
                 .AsQueryable();
@@ -79,7 +79,8 @@ namespace WebApp_QLMAYMAC_1.Controllers
                     ThoiGianLap = DateTime.Now,
                     MaLo = req.MaLo,
                     MaDonDatHang = loSanXuat.MaDonDatHang,
-                    NguoiLapPhieuId = req.NguoiLapId
+                    NguoiLapPhieuId = req.NguoiLapId,
+                    NguoiLapPhieu = await _db.NhanViens.Where(n => n.MaNv == req.NguoiLapId).Select(n => n.HoTen).FirstOrDefaultAsync() ?? ""
                 };
                 _db.PhieuNhapKhos.Add(phieu);
 
@@ -114,12 +115,12 @@ namespace WebApp_QLMAYMAC_1.Controllers
                         {
                             MaLo = req.MaLo,
                             MaSpct = detail.MaSpct,
+                            SoLuongSanXuat = detail.SoLuong,
                             SoLuongNhapKho = 0, // SQL Trigger tự tính cộng dồn từ 0 tránh nhân đôi
                             SoLuongChuaKiemDinh = req.LoaiPhieuNhap == "Nhập kho hàng bị hoàn trả" ? 0 : detail.SoLuong, 
                             SoLuongQcdat = req.LoaiPhieuNhap == "Nhập kho hàng bị hoàn trả" ? detail.SoLuong : 0, 
-                            SoLuongXuatKho = 0,
-                            TrangThaiKho = 1,
-                            TrangThaiKiemDinh = 0
+                            SoLuongQcLoi = 0,
+                            SoLuongXuatKho = 0
                         });
                     }
                 }

@@ -20,7 +20,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
         public async Task<IActionResult> GetDanhSachXuatKho([FromQuery] DateOnly? tuNgay, [FromQuery] DateOnly? denNgay)
         {
             var query = _db.PhieuXuatKhos
-                .Include(p => p.NguoiLapPhieu)
+                .Include(p => p.NguoiLapPhieuNavigation)
                 .Include(p => p.ChiTietPhieuXuats)
                     .ThenInclude(ct => ct.MaSpctNavigation)
                 .AsQueryable();
@@ -36,9 +36,9 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 p.LoaiNhanPhieuXuat,
                 p.MaLo,
                 p.ThoiGianLap,
-                NguoiLap = p.NguoiLapPhieu.HoTen,
+                NguoiLap = p.NguoiLapPhieu,
                 ChiTiets = p.ChiTietPhieuXuats.Select(ct => new { ct.MaSpct, ct.SoLuongXuat }).ToList()
-            }).OrderByDescending(p => p.NgayLap).ToListAsync();
+            }).OrderByDescending(p => p.ThoiGianLap).ToListAsync();
 
             return Ok(new ApiResponse { ThanhCong = true, Data = result });
         }
@@ -80,20 +80,21 @@ namespace WebApp_QLMAYMAC_1.Controllers
                     ThoiGianLap = DateTime.Now,
                     MaLo = req.MaLo,
                     MaDonDatHang = loSanXuat.MaDonDatHang,
-                    NguoiLapPhieuId = req.NguoiLapId
+                    NguoiLapPhieuId = req.NguoiLapId,
+                    NguoiLapPhieu = await _db.NhanViens.Where(n => n.MaNv == req.NguoiLapId).Select(n => n.HoTen).FirstOrDefaultAsync() ?? ""
                 };
                 _db.PhieuXuatKhos.Add(phieu);
 
                 // 2. Validate Tồn kho an toàn và lưu chi tiết
                 foreach (var detail in groupedDetails)
                 {
-                    var khoRecord = await _db.Khos.FirstOrDefaultAsync(k => k.MaLo == req.MaLo && k.MaSpct == detail.MaSpct);
+                    var khoRecord = await _db.ChiTietLoTonKhos.FirstOrDefaultAsync(k => k.MaLo == req.MaLo && k.MaSpct == detail.MaSpct);
                     if (khoRecord == null)
                     {
                         return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = $"Không tìm thấy SKU {detail.MaSpct} trong Lô này." });
                     }
 
-                    int avail = khoRecord.SoLuongQcdat - khoRecord.SoLuongXuatKho;
+                    int avail = khoRecord.SoLuongNhapKho - khoRecord.SoLuongXuatKho;
                     if (avail < detail.SoLuong)
                     {
                         return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = $"SKU {detail.MaSpct} không đủ hàng. Còn: {avail}, Cần xuất: {detail.SoLuong}" });
@@ -105,8 +106,6 @@ namespace WebApp_QLMAYMAC_1.Controllers
                         MaSpct = detail.MaSpct,
                         SoLuongXuat = detail.SoLuong
                     });
-
-                    // ĐÃ XÓA: khoRecord.SoLuongXuatKho += detail.SoLuong; (Nhường cho TR_PhieuXuatKho_XuLy tự tính cộng)
                 }
 
                 await _db.SaveChangesAsync();

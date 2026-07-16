@@ -8,7 +8,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize] // Đăng nhập là truy cập được; quyền chi tiết đặt ở từng action theo đặc tả
+    [Authorize]
     public class ChitietLoTonKhoController : ControllerBase
     {
         private readonly AppDbContext _db;
@@ -34,7 +34,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
             if (!string.IsNullOrWhiteSpace(tuKhoa))
             {
                 var tk = tuKhoa.Trim();
-                query = query.Where(k => k.MaSpctNavigation.MaSpNavigation.TenSanPham.Contains(tk)
+                query = query.Where(k => k.MaSpctNavigation.MaSpNavigation.TenSp.Contains(tk)
                                       || k.MaLo.Contains(tk)
                                       || k.MaSpct.Contains(tk)
                                       || k.MaLoNavigation.MaDonDatHang.Contains(tk)
@@ -60,9 +60,9 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 k.SoLuongNhapKho,
                 k.SoLuongXuatKho,
                 // Đặc tả Module 4: Tồn kho thật = Nhập kho - Xuất kho - Số lượng lỗi
-                SoLuongTonKhoThat = k.SoLuongNhapKho - k.SoLuongXuatKho - k.SoLuongQcLoi,
-                k.TrangThaiKho,
-                k.TrangThaiKiemDinh
+                SoLuongTonKhoThat = k.SoLuongNhapKho - k.SoLuongXuatKho,
+                TrangThaiKho = k.MaLoNavigation.TrangThaiKho,
+                TrangThaiKiemDinh = k.MaLoNavigation.TrangThaiKiemDinh
             }).OrderBy(r => r.TenSanPham).ToListAsync();
 
             return Ok(new ApiResponse
@@ -83,7 +83,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
             // Chỉ lấy các lô đã phát sinh bản ghi trong Kho
             var query = _db.LoSanXuats
                 .Where(l => l.ChiTietLoTonKhos.Any())
-                .Include(l => l.NguoiTaoLo)
+                .Include(l => l.NguoiTaoLoNavigation)
                 .AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(tuKhoa))
@@ -107,9 +107,10 @@ namespace WebApp_QLMAYMAC_1.Controllers
                     // Tổng SL sản xuất lấy từ Lô SX chi tiết (nguồn gốc số lượng may)
                     TongSoLuongSanXuat = l.ChiTietLoSanXuats.Sum(x => (int?)x.SoLuongSanXuat) ?? 0,
                     // Tổng tồn kho thật = Nhập - Xuất - Lỗi (theo đặc tả Module 4)
-                    TongTonKho = l.ChiTietLoTonKhos.Sum(k => k.SoLuongNhapKho - k.SoLuongXuatKho - k.SoLuongQcloi),
+                    TongTonKho = l.ChiTietLoTonKhos.Sum(k => k.SoLuongNhapKho - k.SoLuongXuatKho),
                     l.TrangThaiSanXuat,
-                    l.TrangThaiKiemDinh
+                    l.TrangThaiKiemDinh,
+                    l.TrangThaiKho
                 })
                 .ToListAsync();
 
@@ -132,6 +133,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Dữ liệu kiểm định không hợp lệ." });
 
             var khoRecord = await _db.ChiTietLoTonKhos
+                .Include(k => k.MaLoNavigation)
                 .FirstOrDefaultAsync(k => k.MaLo == dto.MaLo && k.MaSpct == dto.MaSpct);
 
             if (khoRecord == null)
@@ -144,7 +146,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
             }
 
             // Lô đã đạt chuẩn (đã Chốt lô) thì không cho kiểm định lại
-            if (khoRecord.TrangThaiKiemDinh == 3)
+            if (khoRecord.MaLoNavigation.TrangThaiKiemDinh == 3)
             {
                 return BadRequest(new ApiResponse
                 {
@@ -155,7 +157,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
 
             // Tính tổng số lượng ban đầu dựa trên những gì đang có để kiểm tra hợp lệ
             var tongSoLuongKiemDinh = dto.SoLuongQcDat + dto.SoLuongQcLoi;
-            var tongSoLuongThucTe = khoRecord.SoLuongChuaKiemDinh + khoRecord.SoLuongQcdat + khoRecord.SoLuongQcloi;
+            var tongSoLuongThucTe = khoRecord.SoLuongChuaKiemDinh + khoRecord.SoLuongQcdat + khoRecord.SoLuongQcLoi;
 
             if (tongSoLuongKiemDinh > tongSoLuongThucTe)
             {
@@ -168,7 +170,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
 
             // Cập nhật số lượng
             khoRecord.SoLuongQcdat = dto.SoLuongQcDat;
-            khoRecord.SoLuongQcloi = dto.SoLuongQcLoi;
+            khoRecord.SoLuongQcLoi = dto.SoLuongQcLoi;
             // Số lượng chưa kiểm định = Tổng SX - (Đã ráp đạt + ráp lỗi)
             khoRecord.SoLuongChuaKiemDinh = tongSoLuongThucTe - tongSoLuongKiemDinh;
 
@@ -176,11 +178,11 @@ namespace WebApp_QLMAYMAC_1.Controllers
             // LƯU Ý: KHÔNG set 3 (Đã đạt) ở đây - trạng thái đó chỉ được cấp khi Admin Chốt lô,
             // nếu không trigger TR_Kho_AutoChotLo sẽ tự đẩy Đơn hàng sang "Đã chốt lô" bỏ qua quyền Admin.
             if (khoRecord.SoLuongChuaKiemDinh > 0)
-                khoRecord.TrangThaiKiemDinh = 1; // Đang kiểm định (vẫn còn hàng chưa kiểm)
-            else if (khoRecord.SoLuongQcloi > 0)
-                khoRecord.TrangThaiKiemDinh = 2; // Chưa đạt - Cần sửa (đã kiểm hết nhưng còn lỗi)
+                khoRecord.MaLoNavigation.TrangThaiKiemDinh = 1; // Đang kiểm định (vẫn còn hàng chưa kiểm)
+            else if (khoRecord.SoLuongQcLoi > 0)
+                khoRecord.MaLoNavigation.TrangThaiKiemDinh = 2; // Chưa đạt - Cần sửa (đã kiểm hết nhưng còn lỗi)
             else
-                khoRecord.TrangThaiKiemDinh = 1; // Đã kiểm hết & 100% đạt -> chờ Admin Chốt lô
+                khoRecord.MaLoNavigation.TrangThaiKiemDinh = 1; // Đã kiểm hết & 100% đạt -> chờ Admin Chốt lô
 
             try
             {
@@ -196,8 +198,8 @@ namespace WebApp_QLMAYMAC_1.Controllers
                         dto.MaSpct,
                         khoRecord.SoLuongChuaKiemDinh,
                         khoRecord.SoLuongQcdat,
-                        khoRecord.SoLuongQcloi,
-                        khoRecord.TrangThaiKiemDinh
+                        khoRecord.SoLuongQcLoi,
+                        TrangThaiKiemDinh = khoRecord.MaLoNavigation.TrangThaiKiemDinh
                     }
                 });
             }
@@ -233,9 +235,8 @@ namespace WebApp_QLMAYMAC_1.Controllers
             if (danhSachKho.Count == 0)
                 return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Lô chưa có sản phẩm nào trong kho để chốt." });
 
-            // Kiểm tra điều kiện "chỉ tiêu vàng": đủ số lượng + 100% đạt chất lượng
             var chuaDatChuan = danhSachKho
-                .Where(k => k.TrangThaiKho != 2 || k.SoLuongChuaKiemDinh != 0 || k.SoLuongQcLoi != 0)
+                .Where(k => lo.TrangThaiKho != 1 || k.SoLuongChuaKiemDinh != 0 || k.SoLuongQcLoi != 0)
                 .ToList();
 
             if (chuaDatChuan.Any())
@@ -247,14 +248,10 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 });
             }
 
-            // Đạt chuẩn -> Cấp trạng thái "Đã đạt chất lượng" (3) cho toàn bộ Kho của lô và cho Lô
-            foreach (var k in danhSachKho)
-                k.TrangThaiKiemDinh = 3;
             lo.TrangThaiKiemDinh = 3;
 
             try
             {
-                // Trigger TR_Kho_AutoChotLo sẽ tự đồng bộ Đơn đặt hàng sang trạng thái 3 (Đã chốt lô)
                 await _db.SaveChangesAsync();
 
                 return Ok(new ApiResponse
