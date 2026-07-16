@@ -239,7 +239,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
 
         // PUT: api/GiaoHang/{id}/trang-thai
         [HttpPut("{id}/trang-thai")]
-        [Authorize(Roles = "Ban Giám đốc - Giám đốc, Giao hàng - Quản lý")]
+        [Authorize(Roles = "Admin - Admin, Giao hàng - Quản lý")]
         public async Task<IActionResult> CapNhatTrangThai(string id, [FromBody] CapNhatTrangThaiGiaoRequest req)
         {
             var phieu = await _db.PhieuGiaoHangs

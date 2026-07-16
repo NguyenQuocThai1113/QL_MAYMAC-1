@@ -46,7 +46,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
     }
 
     /// <summary>
-    /// Quản lý Sản phẩm — Admin (Ban Giám đốc - Giám đốc), Nhân viên (xem & tìm kiếm)
+    /// Quản lý Sản phẩm — Admin (Admin - Admin), Nhân viên (xem & tìm kiếm)
     /// </summary>
     [ApiController]
     [Route("api/[controller]")]

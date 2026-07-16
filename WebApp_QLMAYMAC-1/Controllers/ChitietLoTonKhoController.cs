@@ -126,7 +126,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
         // API thực hiện kiểm định chất lượng (QC) cho từng sản phẩm chi tiết trong lô
         // Actor: Quản lý Kiểm định Chất lượng (và Admin) - theo Bước F đặc tả
         [HttpPut("kiem-dinh")]
-        [Authorize(Roles = "Ban Giám đốc - Giám đốc, Kiểm định Chất lượng - Quản lý")]
+        [Authorize(Roles = "Admin - Admin, Kiểm định Chất lượng - Quản lý")]
         public async Task<IActionResult> KiemDinhSanPham([FromBody] KiemDinhKhoDTO dto)
         {
             if (!ModelState.IsValid)
@@ -218,7 +218,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
         // và đạt 100% QC (không còn hàng chưa kiểm định và không còn hàng lỗi).
         // Khi lưu, trigger TR_Kho_AutoChotLo tự động đẩy Đơn đặt hàng sang "3: Đã chốt lô".
         [HttpPut("chot-lo/{maLo}")]
-        [Authorize(Roles = "Ban Giám đốc - Giám đốc")]
+        [Authorize(Roles = "Admin - Admin")]
         public async Task<IActionResult> ChotLo(string maLo)
         {
             if (string.IsNullOrWhiteSpace(maLo))

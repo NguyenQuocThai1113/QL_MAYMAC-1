@@ -190,7 +190,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
         }
 
         [HttpPut("{id}/trang-thai-san-xuat")]
-        [Authorize(Roles = "Ban Giám đốc - Giám đốc, Sản xuất - Quản lý")]
+        [Authorize(Roles = "Admin - Admin, Sản xuất - Quản lý")]
         public async Task<IActionResult> CapNhatTrangThaiSanXuat(string id, [FromBody] CapNhatTrangThaiSanXuatDTO dto)
         {
             var lo = await _db.LoSanXuats.FirstOrDefaultAsync(l => l.MaLo == id);
@@ -204,7 +204,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
         }
 
         [HttpDelete("{id}")]
-        [Authorize(Roles = "Ban Giám đốc - Giám đốc")]
+        [Authorize(Roles = "Admin - Admin")]
         public async Task<IActionResult> XoaLo(string id)
         {
             var loSanXuat = await _db.LoSanXuats

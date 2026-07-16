@@ -105,7 +105,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
         }
 
         [HttpPost]
-        [Authorize(Roles = "Ban Giám đốc - Giám đốc, Bán hàng - Quản lý")]
+        [Authorize(Roles = "Admin - Admin, Bán hàng - Quản lý")]
         public async Task<IActionResult> TaoDonHang([FromBody] TaoDonHangRequest req)
         {
             if (!ModelState.IsValid)
@@ -202,7 +202,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
         }
 
         [HttpPut("{id}")]
-        [Authorize(Roles = "Ban Giám đốc - Giám đốc, Bán hàng - Quản lý")]
+        [Authorize(Roles = "Admin - Admin, Bán hàng - Quản lý")]
         public async Task<IActionResult> CapNhat(string id, [FromBody] TaoDonHangRequest req)
         {
             var don = await _db.DonDatHangs
@@ -259,7 +259,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
         }
 
         [HttpPut("{id}/duyet")]
-        [Authorize(Roles = "Ban Giám đốc - Giám đốc")]
+        [Authorize(Roles = "Admin - Admin")]
         public async Task<IActionResult> DuyetDon(string id)
         {
             var don = await _db.DonDatHangs.FirstOrDefaultAsync(d => d.MaDonDatHang == id);
@@ -276,7 +276,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
         }
 
         [HttpPut("{id}/huy")]
-        [Authorize(Roles = "Ban Giám đốc - Giám đốc, Bán hàng - Quản lý")]
+        [Authorize(Roles = "Admin - Admin, Bán hàng - Quản lý")]
         public async Task<IActionResult> HuyDon(string id)
         {
             var don = await _db.DonDatHangs.FirstOrDefaultAsync(d => d.MaDonDatHang == id);
