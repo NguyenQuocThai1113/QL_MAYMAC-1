@@ -50,7 +50,7 @@ Actor: Admin
 
 -<<include>> Xem danh sách nhân viên ( Mã Nhân viên (char(5), cũng là tên tài khoản đăng nhập, ví dụ: NV001 tự tạo, tự tăng, Admin là NV001 Pass: 123456); Họ tên(nvarchar(100)); Giới tính (0 [Nam],1 [Nữ]); Bộ phận(Admin, Sản xuất, Kiểm định Chất lượng, Kho, Bán hàng, Giao hàng, Chưa Phân Công); Chức vụ(Admin, Quản lý, Nhân viên, Chưa Phân Công); Trạng thái làm việc (tinyint(Chưa làm việc (mặc định), Đang làm việc, Đang nghỉ phép, Đã Nghỉ việc)), Trạng thái tài khoản (0 [Đã khoá (mặc định)],1 [Đang hoạt động]))
 -<<extend>> Thêm Nhân viên mới (Mã nhân viên tự tạo tự tăng; Tên tài khoản đăng nhập luôn là Mã nhân viên; Chức vụ và Bộ phận mặc định là "Chưa phân công"; Mật khẩu mặc định là 123456. và các thông tin cá nhân khác)
--<<extend>> Xem chi tiết Nhân viên ( Mã nhân viên, Họ tên, Ngày sinh, Giới tính, số điện thoại, email, địa chỉ, bộ phận, Ngày tạo, Ngày cập nhật, chức vụ, mật khẩu)
+-<<extend>> Xem chi tiết Nhân viên ( Mã nhân viên, Họ tên, Ngày sinh, Giới tính, số điện thoại, email, địa chỉ, bộ phận, Ngày tạo, Ngày cập nhật, chức vụ, Đồng thời truy xuất bảng TAI_KHOAN để hiển thị: Mật khẩu, Trạng thái tài khoản, mật khẩu)
 -<<extend>> Cập nhật thông tin Nhân viên (sửa mọi thông tin (trừ Mã NV))
 -<<extend>> Xoá nhân viên (Chỉ được xóa khi Tài khoản đã khoá, Trạng thái là Đã nghỉ việc và không có dính ràng buộc dữ liệu khóa ngoại.)
 -<<extend>> Tìm kiếm nhân viên ( tìm bằng Mã nhân viên, tên, Giới tính, Bộ Phận, Chức vụ, Trạng thái làm việc, Trạng thái tài khoản)
@@ -65,7 +65,7 @@ Actor: Admin
 Actor: Admin
 
 -<<include>> Xem danh sách loại sản phẩm (Mã loại; Tên loại ( nvarchar, Áo, Quần, Đầm, Găng tay,...); Mô tả; Ngày tạo; Trạng thái (0 [Đã ngừng kinh doanh](mặc định),1 [Đang kinh doanh]))
--<<extend>> Thêm loại sản phẩm (Mã loại (int 0-99, tự tạo, tự tăng), Tên loại, Mô tả, Trạng thái)
+-<<extend>> Thêm loại sản phẩm (Mã loại (int 0-99, tự tạo, tự tăng), Tên loại, Mô tả, Thêm danh sách Hình ảnh (vào bảng SAN_PHAM_HINH_ANH), Thêm danh sách File thiết kế (vào bảng SAN_PHAM_FILE_THIET_KE), Trạng thái). (Khi thêm ảnh và file thiết kế thì sẽ tự động copy file được chèn và dán tự động vào vào thư mục wwwroot/FileSanPham/[MãSảnPhẩm]/HinhAnh + /ThietKe lưu tương ứng.)
 -<<extend>> Sửa loại sản phẩm (chỉ sửa Tên loại, Mô tả, đổi trạng thái)
 -<<extend>> Tìm loại sản phẩm (tìm theo Mã loại, Tên loại, Trạng thái)
 
@@ -313,17 +313,30 @@ S. Nếu Người Quản lý Giao hàng đổi trạng thái giao hàng của ph
 -----------------------------------------------------------------------------------
 *(Lưu ý: Mật khẩu gốc là 123456, Hash BCrypt tương ứng: $2a$12$2rGy5lnIfY8uIetYHf2pGuXufJqdJyZ.vuiHw4fS5q/8a5YjR5ec2)*
 
-MaNV  | HoTen                 | GioiTinh | TenBoPhan            | TenChucVu | TrangThaiLamViec | TrangThaiTK
-NV001 | Giám đốc Admin        | 0        | Admin                | Admin     | 1                | 1
-NV002 | Nguyễn Văn Bán        | 0        | Bán hàng             | Quản lý   | 1                | 1
-NV003 | Trần Thị Sản Xuất     | 1        | Sản xuất             | Quản lý   | 1                | 1
-NV004 | Lê Văn Chất Lượng     | 0        | Kiểm định Chất lượng | Quản lý   | 1                | 1
-NV005 | Phạm Thị Kho          | 1        | Kho                  | Quản lý   | 1                | 1
-NV006 | Hoàng Văn Điều Vận    | 0        | Giao hàng            | Quản lý   | 1                | 1
-NV007 | Nguyễn Văn Tài        | 0        | Giao hàng            | Nhân viên | 1                | 0
-NV008 | Trần Văn Xế           | 0        | Giao hàng            | Nhân viên | 1                | 0
-NV009 | Bùi Văn Chạy          | 0        | Giao hàng            | Nhân viên | 1                | 0
+MaNV  | HoTen                 | GioiTinh | TenBoPhan            | TenChucVu | TrangThaiLamViec 
+NV001 | Giám đốc Admin        | 0        | Admin                | Admin     | 1                
+NV002 | Nguyễn Văn Bán        | 0        | Bán hàng             | Quản lý   | 1                
+NV003 | Trần Thị Sản Xuất     | 1        | Sản xuất             | Quản lý   | 1                
+NV004 | Lê Văn Chất Lượng     | 0        | Kiểm định Chất lượng | Quản lý   | 1                
+NV005 | Phạm Thị Kho          | 1        | Kho                  | Quản lý   | 1                
+NV006 | Hoàng Văn Điều Vận    | 0        | Giao hàng            | Quản lý   | 1                
+NV007 | Nguyễn Văn Tài        | 0        | Giao hàng            | Nhân viên | 1                
+NV008 | Trần Văn Xế           | 0        | Giao hàng            | Nhân viên | 1                
+NV009 | Bùi Văn Chạy          | 0        | Giao hàng            | Nhân viên | 1                
 
+4.1.b. Bảng TAI_KHOAN (Module 1 - Quản lý bảo mật)
+-----------------------------------------------------------------------------------
+*(Lưu ý: Mật khẩu gốc là 123456, Hash BCrypt tương ứng: $2a$12$2rGy5lnIfY8uIetYHf2pGuXufJqdJyZ.vuiHw4fS5q/8a5YjR5ec2)*
+MaNV  | TrangThaiTK
+NV001 | 1
+NV002 | 1
+NV003 | 1
+NV004 | 1
+NV005 | 1
+NV006 | 1
+NV007 | 0
+NV008 | 0
+NV009 | 0
 
 4.2. Bảng LOAI_SAN_PHAM (Module 3.1)
 -----------------------------------------------------------------------------------
@@ -370,12 +383,29 @@ MaKichThuoc | TenKichThuoc | TrangThai
 17          | 30           | 1
 
 
-4.5. Bảng SAN_PHAM (Module 3.2 - Hình & Thiết kế lưu mảng link)
+4.5. Bảng SAN_PHAM (Module 3.2)
 -----------------------------------------------------------------------------------
-MaSP  | TenSP                  | TenLoai | DonVi | MoTa                 | UrlHinh                                                        | UrlFile                                                             | TrangThai
-01001 | Áo Polo ngắn tay Nam   | Áo      | Cái   | Áo thun cá sấu cộc   | http://ctymay.com/img/p1_1.jpg, http://ctymay.com/img/p1_2.jpg | http://ctymay.com/rap/p1_rap.dxf, http://ctymay.com/doc/p1_spec.pdf | 1
-02001 | Quần Tây công sở Nam   | Quần    | Chiếc | Quần âu đứng dáng    | http://ctymay.com/img/p2_1.jpg                                 | http://ctymay.com/rap/p2_rap.dxf                                    | 1
-03001 | Đầm dáng chữ A Nữ      | Đầm     | Cái   | Đầm dạo phố công sở  | http://ctymay.com/img/p3_1.jpg, http://ctymay.com/img/p3_2.jpg | http://ctymay.com/doc/p3_mau.pdf                                    | 1
+MaSP  | TenSP                  | TenLoai | DonVi | MoTa                 | TrangThai
+01001 | Áo Polo ngắn tay Nam   | Áo      | Cái   | Áo thun cá sấu cộc   | 1
+02001 | Quần Tây công sở Nam   | Quần    | Chiếc | Quần âu đứng dáng    | 1
+03001 | Đầm dáng chữ A Nữ      | Đầm     | Cái   | Đầm dạo phố công sở  | 1
+
+4.5.b. Bảng SAN_PHAM_HINH_ANH (Lưu trữ nhiều ảnh cho 1 sản phẩm)
+-----------------------------------------------------------------------------------
+MaHinhAnh | MaSP  | DuongDan                                | LaAnhChinh
+1         | 01001 | http://ctymay.com/img/p1_1.jpg          | 1
+2         | 01001 | http://ctymay.com/img/p1_2.jpg          | 0
+3         | 02001 | http://ctymay.com/img/p2_1.jpg          | 1
+4         | 03001 | http://ctymay.com/img/p3_1.jpg          | 1
+5         | 03001 | http://ctymay.com/img/p3_2.jpg          | 0
+
+4.5.c. Bảng SAN_PHAM_FILE_THIET_KE (Lưu trữ nhiều file cho 1 sản phẩm)
+-----------------------------------------------------------------------------------
+MaThietKe | MaSP  | TenTaiLieu    | DuongDan                              | LoaiFile
+1         | 01001 | Rập may chuẩn | http://ctymay.com/rap/p1_rap.dxf      | DXF
+2         | 01001 | Bảng thông số | http://ctymay.com/doc/p1_spec.pdf     | PDF
+3         | 02001 | Rập quần tây  | http://ctymay.com/rap/p2_rap.dxf      | DXF
+4         | 03001 | Tài liệu mẫu  | http://ctymay.com/doc/p3_mau.pdf      | PDF
 
 
 4.6. Bảng SAN_PHAM_CHI_TIET (Module 3.3 - 10 Biến thể chi tiết)
