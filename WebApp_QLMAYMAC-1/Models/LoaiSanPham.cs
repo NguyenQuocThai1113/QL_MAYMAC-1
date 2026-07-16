@@ -5,7 +5,7 @@ namespace WebApp_QLMAYMAC_1.Models;
 
 public partial class LoaiSanPham
 {
-    public string MaLoai { get; set; } = null!;
+    public int MaLoai { get; set; }
 
     public string TenLoai { get; set; } = null!;
 

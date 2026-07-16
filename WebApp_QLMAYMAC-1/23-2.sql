@@ -1,8 +1,3 @@
-/*===================================================================================================
-  HỆ THỐNG QUẢN LÝ CÔNG TY MAY - MASTER ERP DATABASE SCHEMA & BUSINESS TRIGGERS
-  PHIÊN BẢN: 22-1 ADVANCED (DUNG HỢP TINH TÚY BẢN 15 + BẢN 22-1) [ĐÃ DEBUGGED]
-  ĐẶC ĐIỂM: TÁCH RỜI TÀI KHOẢN, HÌNH ẢNH, FILE THIẾT KẾ - CHUẨN HÓA KẾ TOÁN KHO VẬN
-===================================================================================================*/
 
 USE master;
 GO
@@ -75,7 +70,7 @@ GO
 ===================================================================================================*/
 
 CREATE TABLE LOAI_SAN_PHAM (
-    MaLoai    VARCHAR(2)    NOT NULL,
+    MaLoai    INT           NOT NULL IDENTITY(1,1), -- Đã sửa thành INT
     TenLoai   NVARCHAR(100) NOT NULL,
     MoTa      NVARCHAR(300) NULL,
     TrangThai TINYINT       NOT NULL DEFAULT 0,
@@ -104,7 +99,7 @@ CREATE TABLE KICH_THUOC (
 CREATE TABLE SAN_PHAM (
     MaSP        CHAR(5)       NOT NULL,
     TenSP       NVARCHAR(150) NOT NULL,
-    MaLoai      VARCHAR(2)    NOT NULL,
+    MaLoai      INT           NOT NULL, -- Đã sửa thành INT
     DonVi       NVARCHAR(30)  NOT NULL,
     MoTa        NVARCHAR(500) NULL,
     TrangThai   TINYINT       NOT NULL DEFAULT 0,
@@ -746,10 +741,10 @@ INSERT INTO TAI_KHOAN (MaNV, TrangThaiTK) VALUES
 ('NV001', 1), ('NV002', 1), ('NV003', 1), ('NV004', 1), ('NV005', 1), ('NV006', 1),
 ('NV007', 0), ('NV008', 0), ('NV009', 0);
 
-INSERT INTO LOAI_SAN_PHAM (MaLoai, TenLoai, MoTa, TrangThai) VALUES
-('01', N'Áo',   N'Các loại áo nam nữ thời trang', 1),
-('02', N'Quần', N'Quần dài, quần tây, quần jean', 1),
-('03', N'Đầm',  N'Đầm liền, váy công sở nữ',      1);
+INSERT INTO LOAI_SAN_PHAM (TenLoai, MoTa, TrangThai) VALUES
+(N'Áo',   N'Các loại áo nam nữ thời trang', 1),
+(N'Quần', N'Quần dài, quần tây, quần jean', 1),
+(N'Đầm',  N'Đầm liền, váy công sở nữ',      1);
 
 INSERT INTO MAU_SAC (TenMau, TrangThai) VALUES
 (N'Trắng', 1), (N'Đen', 1), (N'Xanh Navy', 1), (N'Xanh Dương', 1), (N'Đỏ Đô', 1),
@@ -759,10 +754,11 @@ INSERT INTO KICH_THUOC (TenKichThuoc, TrangThai) VALUES
 (N'S',1), (N'M',1), (N'L',1), (N'XL',1), (N'XXL',1), (N'XXXL',1),
 (N'20',1), (N'21',1), (N'22',1), (N'23',1), (N'24',1), (N'25',1), (N'26',1), (N'27',1), (N'28',1), (N'29',1), (N'30',1);
 
+-- Lưu ý: Cột MaLoai giờ đây là kiểu INT
 INSERT INTO SAN_PHAM (MaSP, TenSP, MaLoai, DonVi, MoTa, TrangThai) VALUES
-('01001', N'Áo Polo ngắn tay Nam', '01', N'Cái',   N'Áo thun cá sấu cộc',  1),
-('02001', N'Quần Tây công sở Nam', '02', N'Chiếc', N'Quần âu đứng dáng',   1),
-('03001', N'Đầm dáng chữ A Nữ',    '03', N'Cái',   N'Đầm dạo phố công sở', 1);
+('01001', N'Áo Polo ngắn tay Nam', 1, N'Cái',   N'Áo thun cá sấu cộc',  1),
+('02001', N'Quần Tây công sở Nam', 2, N'Chiếc', N'Quần âu đứng dáng',   1),
+('03001', N'Đầm dáng chữ A Nữ',    3, N'Cái',   N'Đầm dạo phố công sở', 1);
 
 INSERT INTO SAN_PHAM_HINH_ANH (MaSP, DuongDan, LaAnhChinh) VALUES
 ('01001', N'http://ctymay.com/img/p1_1.jpg', 1),

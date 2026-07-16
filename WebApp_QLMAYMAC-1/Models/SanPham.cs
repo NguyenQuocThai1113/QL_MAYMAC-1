@@ -9,7 +9,7 @@ public partial class SanPham
 
     public string TenSp { get; set; } = null!;
 
-    public string MaLoai { get; set; } = null!;
+    public int MaLoai { get; set; }
 
     public string DonVi { get; set; } = null!;
 

@@ -1,0 +1,82 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using WebApp_QLMAYMAC_1.Data;
+using WebApp_QLMAYMAC_1.DTOs;
+using WebApp_QLMAYMAC_1.Models;
+
+namespace WebApp_QLMAYMAC_1.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    [Authorize]
+    public class KichThuocController : ControllerBase
+    {
+        private readonly AppDbContext _db;
+        public KichThuocController(AppDbContext db) => _db = db;
+
+        [HttpGet]
+        public async Task<IActionResult> DanhSach()
+        {
+            var result = await _db.KichThuocs
+                .OrderBy(k => k.MaKichThuoc)
+                .Select(k => new { MaSize = k.MaKichThuoc, TenSize = k.TenKichThuoc, k.TrangThai })
+                .ToListAsync();
+            return Ok(result);
+        }
+
+        [HttpPost]
+        [Authorize(Roles = "Admin - Admin")]
+        public async Task<IActionResult> Them([FromBody] ThemKichThuocRequest req)
+        {
+            if (string.IsNullOrWhiteSpace(req.TenSize))
+                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Tên kích thước không được để trống." });
+
+            bool trung = await _db.KichThuocs.AnyAsync(k => k.TenKichThuoc == req.TenSize.Trim());
+            if (trung)
+                return Conflict(new ApiResponse { ThanhCong = false, ThongBao = "Tên kích thước đã tồn tại." });
+
+            var kt = new KichThuoc
+            {
+                TenKichThuoc = req.TenSize.Trim(),
+                TrangThai = 1 // 1: Đang kinh doanh
+            };
+
+            _db.KichThuocs.Add(kt);
+            await _db.SaveChangesAsync();
+            return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Thêm kích thước thành công." });
+        }
+
+        [HttpPut("{id}")]
+        [Authorize(Roles = "Admin - Admin")]
+        public async Task<IActionResult> CapNhat(int id, [FromBody] CapNhatKichThuocRequest req)
+        {
+            var kt = await _db.KichThuocs.FindAsync(id);
+            if (kt == null)
+                return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy kích thước." });
+
+            bool trung = await _db.KichThuocs.AnyAsync(k => k.TenKichThuoc == req.TenSize.Trim() && k.MaKichThuoc != id);
+            if (trung)
+                return Conflict(new ApiResponse { ThanhCong = false, ThongBao = "Tên kích thước đã tồn tại." });
+
+            kt.TenKichThuoc = req.TenSize.Trim();
+            kt.TrangThai = req.TrangThai ? (byte)1 : (byte)0;
+            await _db.SaveChangesAsync();
+            return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Cập nhật kích thước thành công." });
+        }
+
+        // Soft delete — ngừng kinh doanh kích thước (không xóa cứng)
+        [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin - Admin")]
+        public async Task<IActionResult> NgungKinhDoanh(int id)
+        {
+            var kt = await _db.KichThuocs.FindAsync(id);
+            if (kt == null)
+                return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy kích thước." });
+
+            kt.TrangThai = 0; // 0: Ngừng kinh doanh
+            await _db.SaveChangesAsync();
+            return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Đã ngừng kinh doanh kích thước." });
+        }
+    }
+}

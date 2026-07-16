@@ -1,0 +1,91 @@
+using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.EntityFrameworkCore;
+using WebApp_QLMAYMAC_1.Data;
+using WebApp_QLMAYMAC_1.DTOs;
+using WebApp_QLMAYMAC_1.Models;
+
+namespace WebApp_QLMAYMAC_1.Controllers
+{
+    [ApiController]
+    [Route("api/[controller]")]
+    [Authorize]
+    public class LoaiSanPhamController : ControllerBase
+    {
+        private readonly AppDbContext _db;
+        public LoaiSanPhamController(AppDbContext db) => _db = db;
+
+        [HttpGet]
+        public async Task<IActionResult> DanhSach()
+        {
+            var result = await _db.LoaiSanPhams
+                .OrderBy(l => l.MaLoai)
+                .Select(l => new { l.MaLoai, l.TenLoai, l.MoTa, l.TrangThai, l.NgayTao })
+                .ToListAsync();
+            return Ok(result);
+        }
+
+        [HttpGet("{id}")]
+        public async Task<IActionResult> ChiTiet(int id)
+        {
+            var loai = await _db.LoaiSanPhams.FindAsync(id);
+            if (loai == null) return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy loại sản phẩm." });
+            return Ok(new { loai.MaLoai, loai.TenLoai, loai.MoTa, loai.TrangThai, loai.NgayTao });
+        }
+
+        [HttpPost]
+        [Authorize(Roles = "Admin - Admin")]
+        public async Task<IActionResult> Them([FromBody] ThemLoaiSanPhamRequest req)
+        {
+            if (string.IsNullOrWhiteSpace(req.TenLoai))
+                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Tên loại không được để trống." });
+
+            bool trung = await _db.LoaiSanPhams.AnyAsync(l => l.TenLoai == req.TenLoai);
+            if (trung)
+                return Conflict(new ApiResponse { ThanhCong = false, ThongBao = "Tên loại đã tồn tại." });
+
+            var loai = new LoaiSanPham
+            {
+                TenLoai = req.TenLoai.Trim(),
+                MoTa = req.MoTa?.Trim(),
+                TrangThai = 1, // 1: Đang hoạt động/kinh doanh
+                NgayTao = DateTime.Now
+            };
+            _db.LoaiSanPhams.Add(loai);
+            await _db.SaveChangesAsync();
+            return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Thêm loại sản phẩm thành công." });
+        }
+
+        [HttpPut("{id}")]
+        [Authorize(Roles = "Admin - Admin")]
+        public async Task<IActionResult> CapNhat(int id, [FromBody] CapNhatLoaiSanPhamRequest req)
+        {
+            var loai = await _db.LoaiSanPhams.FindAsync(id);
+            if (loai == null) return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy loại sản phẩm." });
+
+            bool trung = await _db.LoaiSanPhams.AnyAsync(l => l.TenLoai == req.TenLoai && l.MaLoai != id);
+            if (trung)
+                return Conflict(new ApiResponse { ThanhCong = false, ThongBao = "Tên loại đã tồn tại." });
+
+            loai.TenLoai = req.TenLoai.Trim();
+            loai.MoTa = req.MoTa?.Trim();
+            loai.TrangThai = req.TrangThai ? (byte)1 : (byte)0;
+            await _db.SaveChangesAsync();
+            return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Cập nhật loại sản phẩm thành công." });
+        }
+
+        // Soft delete — ngừng kinh doanh loại sản phẩm (KHÔNG xóa cứng theo Usecase)
+        [HttpDelete("{id}")]
+        [Authorize(Roles = "Admin - Admin")]
+        public async Task<IActionResult> NgungKinhDoanh(int id)
+        {
+            var loai = await _db.LoaiSanPhams.FindAsync(id);
+            if (loai == null)
+                return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy loại sản phẩm." });
+
+            loai.TrangThai = 0; // 0: Ngừng kinh doanh
+            await _db.SaveChangesAsync();
+            return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Đã ngừng kinh doanh loại sản phẩm." });
+        }
+    }
+}
