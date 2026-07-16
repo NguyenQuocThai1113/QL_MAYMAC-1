@@ -8,13 +8,6 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <Compile Remove="wwwroot\FileSanPham\01002\NewFolder\**" />
-    <Content Remove="wwwroot\FileSanPham\01002\NewFolder\**" />
-    <EmbeddedResource Remove="wwwroot\FileSanPham\01002\NewFolder\**" />
-    <None Remove="wwwroot\FileSanPham\01002\NewFolder\**" />
-  </ItemGroup>
-
-  <ItemGroup>
     <PackageReference Include="BCrypt.Net-Next" Version="4.0.3" />
     <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" Version="8.0.27" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" Version="8.0.27" />
@@ -28,15 +21,7 @@
   <ItemGroup>
     <Folder Include="Migrations\" />
     <Folder Include="wwwroot\FilePhieuNhapXuat\" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <None Include="wwwroot\FileSanPham\01002\HinhAnh\AoKhoacHoodieNam-1.webp" />
-    <None Include="wwwroot\FileSanPham\01002\HinhAnh\AoKhoacHoodieNam.webp" />
-    <None Include="wwwroot\FileSanPham\01002\ThietKe\AoKhoacHoodieNam.pdf" />
-    <None Include="wwwroot\FileSanPham\02002\HinhAnh\QuanTayCongSoNu-1.webp" />
-    <None Include="wwwroot\FileSanPham\02002\HinhAnh\QuanTayCongSoNu.webp" />
-    <None Include="wwwroot\FileSanPham\02002\ThietKe\QuanTayCongSoNu.pdf" />
+    <Folder Include="wwwroot\FileSanPham\" />
   </ItemGroup>
 
 </Project>

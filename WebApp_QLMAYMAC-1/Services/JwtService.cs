@@ -25,16 +25,16 @@ namespace WebApp_QLMAYMAC_1.Services
             var key = new SymmetricSecurityKey(
                 Encoding.UTF8.GetBytes(_config["Jwt:Key"]!));
 
-            var boPhan = taiKhoan.MaNhanVienNavigation?.MaBoPhanNavigation?.TenBoPhan ?? "Chưa Phân Công";
-            var chucVu = taiKhoan.MaNhanVienNavigation?.MaChucVuNavigation?.TenChucVu ?? "Chưa Phân Công";
+            var boPhan = taiKhoan.MaNvNavigation?.MaBoPhanNavigation?.TenBoPhan ?? "Chưa Phân Công";
+            var chucVu = taiKhoan.MaNvNavigation?.MaChucVuNavigation?.TenChucVu ?? "Chưa Phân Công";
 
             // Tạo các Claim cơ bản
             var claimsList = new List<Claim>
             {
-                new Claim(ClaimTypes.NameIdentifier, taiKhoan.MaNhanVien),
-                new Claim(ClaimTypes.Name,           taiKhoan.MaNhanVien),
-                new Claim("MaNhanVien",              taiKhoan.MaNhanVien),
-                new Claim("HoTen",                   taiKhoan.MaNhanVienNavigation?.HoTen ?? ""),
+                new Claim(ClaimTypes.NameIdentifier, taiKhoan.MaNv),
+                new Claim(ClaimTypes.Name,           taiKhoan.MaNv),
+                new Claim("MaNhanVien",              taiKhoan.MaNv),
+                new Claim("HoTen",                   taiKhoan.MaNvNavigation?.HoTen ?? ""),
                 new Claim("BoPhan",                  boPhan),
                 new Claim("ChucVu",                  chucVu),
                 

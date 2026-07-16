@@ -27,11 +27,11 @@ namespace WebApp_QLMAYMAC_1.Controllers
         public async Task<IActionResult> DangNhap([FromBody] DangNhapRequest req)
         {
             var taiKhoan = await _db.TaiKhoans
-                .Include(tk => tk.MaNhanVienNavigation)
+                .Include(tk => tk.MaNvNavigation)
                     .ThenInclude(nv => nv.MaBoPhanNavigation)
-                .Include(tk => tk.MaNhanVienNavigation)
+                .Include(tk => tk.MaNvNavigation)
                     .ThenInclude(nv => nv.MaChucVuNavigation)
-                .FirstOrDefaultAsync(tk => tk.MaNhanVien == req.TenDangNhap);
+                .FirstOrDefaultAsync(tk => tk.MaNv == req.TenDangNhap);
 
             if (taiKhoan == null || !BCrypt.Net.BCrypt.Verify(req.MatKhau, taiKhoan.MatKhau))
                 return Unauthorized(new DangNhapResponse
@@ -40,7 +40,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
                     ThongBao = "Tên đăng nhập hoặc mật khẩu không đúng."
                 });
 
-            if (taiKhoan.TrangThaiTaiKhoan == 0)
+            if (taiKhoan.TrangThaiTk == 0)
                 return Unauthorized(new DangNhapResponse
                 {
                     ThanhCong = false,
@@ -49,19 +49,19 @@ namespace WebApp_QLMAYMAC_1.Controllers
 
             var token = _jwt.TaoToken(taiKhoan);
 
-            var boPhan = taiKhoan.MaNhanVienNavigation?.MaBoPhanNavigation?.TenBoPhan ?? "Chưa Phân Công";
-            var chucVu = taiKhoan.MaNhanVienNavigation?.MaChucVuNavigation?.TenChucVu ?? "Chưa Phân Công";
+            var boPhan = taiKhoan.MaNvNavigation?.MaBoPhanNavigation?.TenBoPhan ?? "Chưa Phân Công";
+            var chucVu = taiKhoan.MaNvNavigation?.MaChucVuNavigation?.TenChucVu ?? "Chưa Phân Công";
 
             return Ok(new DangNhapResponse
             {
                 ThanhCong = true,
                 ThongBao = "Đăng nhập thành công.",
                 Token = token,
-                TenDangNhap = taiKhoan.MaNhanVien,
-                HoTen = taiKhoan.MaNhanVienNavigation?.HoTen,
+                TenDangNhap = taiKhoan.MaNv,
+                HoTen = taiKhoan.MaNvNavigation?.HoTen,
                 VaiTro = $"{boPhan} - {chucVu}", // Trả về vai trò kết hợp cho Client xử lý giao diện
                 BoPhan = boPhan,
-                MaNhanVien = taiKhoan.MaNhanVien
+                MaNhanVien = taiKhoan.MaNv
             });
         }
 
@@ -119,10 +119,10 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 .Include(x => x.MaBoPhanNavigation)
                 .Include(x => x.MaChucVuNavigation)
                 .Include(x => x.TaiKhoan)
-                .Where(x => x.MaNhanVien == maNhanVien)
+                .Where(x => x.MaNv == maNhanVien)
                 .Select(nv => new
                 {
-                    nv.MaNhanVien,
+                    nv.MaNv,
                     nv.HoTen,
                     nv.GioiTinh,
                     nv.NgaySinh,

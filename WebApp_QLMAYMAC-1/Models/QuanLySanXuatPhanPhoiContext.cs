@@ -2,7 +2,7 @@
 using System.Collections.Generic;
 using Microsoft.EntityFrameworkCore;
 
-namespace WebApplication1.Models;
+namespace WebApp_QLMAYMAC_1.Models;
 
 public partial class QuanLySanXuatPhanPhoiContext : DbContext
 {
