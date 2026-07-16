@@ -1,13 +1,15 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace WebApp_QLMAYMAC_1.Models;
+namespace WebApplication1.Models;
 
 public partial class NhanVien
 {
-    public string MaNhanVien { get; set; } = null!;
+    public string MaNv { get; set; } = null!;
 
     public string HoTen { get; set; } = null!;
+
+    public byte GioiTinh { get; set; }
 
     public DateOnly? NgaySinh { get; set; }
 
@@ -16,8 +18,6 @@ public partial class NhanVien
     public string? Email { get; set; }
 
     public string? DiaChi { get; set; }
-
-    public byte GioiTinh { get; set; }
 
     public int MaBoPhan { get; set; }
 
@@ -37,7 +37,9 @@ public partial class NhanVien
 
     public virtual ChucVu MaChucVuNavigation { get; set; } = null!;
 
-    public virtual ICollection<PhieuGiaoHang> PhieuGiaoHangs { get; set; } = new List<PhieuGiaoHang>();
+    public virtual ICollection<PhieuGiaoHang> PhieuGiaoHangMaNhanVienGiaoHangNavigations { get; set; } = new List<PhieuGiaoHang>();
+
+    public virtual ICollection<PhieuGiaoHang> PhieuGiaoHangNguoiLapPhieuNavigations { get; set; } = new List<PhieuGiaoHang>();
 
     public virtual ICollection<PhieuNhapKho> PhieuNhapKhos { get; set; } = new List<PhieuNhapKho>();
 

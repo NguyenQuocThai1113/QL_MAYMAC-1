@@ -1,9 +1,9 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace WebApp_QLMAYMAC_1.Models;
+namespace WebApplication1.Models;
 
-public partial class PhieuGiaoHangChiTiet
+public partial class ChiTietPhieuGiao
 {
     public string MaPhieuGiao { get; set; } = null!;
 
@@ -12,8 +12,6 @@ public partial class PhieuGiaoHangChiTiet
     public int SoLuongCanGiao { get; set; }
 
     public int SoLuongThucTe { get; set; }
-
-    public int? SoLuongChuaGiao { get; set; }
 
     public virtual PhieuGiaoHang MaPhieuGiaoNavigation { get; set; } = null!;
 

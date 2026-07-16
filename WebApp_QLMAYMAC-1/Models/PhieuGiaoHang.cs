@@ -1,13 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace WebApp_QLMAYMAC_1.Models;
+namespace WebApplication1.Models;
 
 public partial class PhieuGiaoHang
 {
     public string MaPhieuGiao { get; set; } = null!;
 
-    public string MaDonHang { get; set; } = null!;
+    public string MaDonDatHang { get; set; } = null!;
 
     public string MaPhieuXuat { get; set; } = null!;
 
@@ -15,25 +15,35 @@ public partial class PhieuGiaoHang
 
     public string TenKh { get; set; } = null!;
 
+    public string TenNguoiDaiDien { get; set; } = null!;
+
+    public string SoDienThoai { get; set; } = null!;
+
     public string DiaChiGiaoHang { get; set; } = null!;
 
-    public string MaNv { get; set; } = null!;
+    public string NguoiLapPhieuId { get; set; } = null!;
 
-    public string TenNguoiGiao { get; set; } = null!;
+    public string NguoiLapPhieu { get; set; } = null!;
 
-    public byte TrangThai { get; set; }
+    public string MaNhanVienGiaoHang { get; set; } = null!;
 
-    public string? GhiChu { get; set; }
+    public string TenNhanVienGiaoHang { get; set; } = null!;
 
-    public DateTime NgayLap { get; set; }
+    public byte TrangThaiGiaoHang { get; set; }
 
-    public virtual DonDatHang MaDonHangNavigation { get; set; } = null!;
+    public DateTime ThoiGianLap { get; set; }
+
+    public string? GhiChuChuyenDi { get; set; }
+
+    public virtual ICollection<ChiTietPhieuGiao> ChiTietPhieuGiaos { get; set; } = new List<ChiTietPhieuGiao>();
+
+    public virtual DonDatHang MaDonDatHangNavigation { get; set; } = null!;
 
     public virtual LoSanXuat MaLoNavigation { get; set; } = null!;
 
-    public virtual NhanVien MaNvNavigation { get; set; } = null!;
+    public virtual NhanVien MaNhanVienGiaoHangNavigation { get; set; } = null!;
 
     public virtual PhieuXuatKho MaPhieuXuatNavigation { get; set; } = null!;
 
-    public virtual ICollection<PhieuGiaoHangChiTiet> PhieuGiaoHangChiTiets { get; set; } = new List<PhieuGiaoHangChiTiet>();
+    public virtual NhanVien NguoiLapPhieuNavigation { get; set; } = null!;
 }

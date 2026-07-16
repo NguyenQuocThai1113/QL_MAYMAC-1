@@ -1,27 +1,27 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace WebApp_QLMAYMAC_1.Models;
+namespace WebApplication1.Models;
 
-public partial class Kho
+public partial class ChiTietLoTonKho
 {
     public string MaLo { get; set; } = null!;
 
     public string MaSpct { get; set; } = null!;
 
+    public int SoLuongSanXuat { get; set; }
+
     public int SoLuongChuaKiemDinh { get; set; }
 
     public int SoLuongQcdat { get; set; }
 
-    public int SoLuongQcloi { get; set; }
+    public int SoLuongQcLoi { get; set; }
 
     public int SoLuongNhapKho { get; set; }
 
     public int SoLuongXuatKho { get; set; }
 
-    public byte TrangThaiKho { get; set; }
-
-    public byte TrangThaiKiemDinh { get; set; }
+    public int? SoLuongTonKhoThat { get; set; }
 
     public virtual LoSanXuat MaLoNavigation { get; set; } = null!;
 

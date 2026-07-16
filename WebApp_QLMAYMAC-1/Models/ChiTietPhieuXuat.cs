@@ -1,15 +1,15 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace WebApp_QLMAYMAC_1.Models;
+namespace WebApplication1.Models;
 
-public partial class PhieuXuatKhoChiTiet
+public partial class ChiTietPhieuXuat
 {
     public string MaPhieuXuat { get; set; } = null!;
 
     public string MaSpct { get; set; } = null!;
 
-    public int SoLuong { get; set; }
+    public int SoLuongXuat { get; set; }
 
     public virtual PhieuXuatKho MaPhieuXuatNavigation { get; set; } = null!;
 

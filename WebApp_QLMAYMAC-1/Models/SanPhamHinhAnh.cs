@@ -1,13 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace WebApp_QLMAYMAC_1.Models;
+namespace WebApplication1.Models;
 
-public partial class SanPhamFileHinhAnh
+public partial class SanPhamHinhAnh
 {
     public int MaHinhAnh { get; set; }
 
-    public string MaSanPham { get; set; } = null!;
+    public string MaSp { get; set; } = null!;
 
     public string DuongDan { get; set; } = null!;
 
@@ -15,5 +15,5 @@ public partial class SanPhamFileHinhAnh
 
     public DateTime NgayTao { get; set; }
 
-    public virtual SanPham MaSanPhamNavigation { get; set; } = null!;
+    public virtual SanPham MaSpNavigation { get; set; } = null!;
 }

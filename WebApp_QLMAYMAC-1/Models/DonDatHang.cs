@@ -1,17 +1,17 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace WebApp_QLMAYMAC_1.Models;
+namespace WebApplication1.Models;
 
 public partial class DonDatHang
 {
-    public string MaDonHang { get; set; } = null!;
+    public string MaDonDatHang { get; set; } = null!;
 
     public int MaKh { get; set; }
 
-    public string TenKh { get; set; } = null!;
+    public string TenNguoiDaiDien { get; set; } = null!;
 
-    public DateTime ThoiGianDat { get; set; }
+    public string SoDienThoai { get; set; } = null!;
 
     public string DiaChiGiaoHang { get; set; } = null!;
 
@@ -19,15 +19,17 @@ public partial class DonDatHang
 
     public string NguoiLapDon { get; set; } = null!;
 
+    public DateTime ThoiGianTao { get; set; }
+
     public DateTime NgayHenGiao { get; set; }
 
     public int TongSoLuongDat { get; set; }
 
     public int TongSoLuongDaGiao { get; set; }
 
-    public byte TrangThai { get; set; }
+    public byte TrangThaiDon { get; set; }
 
-    public virtual ICollection<DonDatHangChiTiet> DonDatHangChiTiets { get; set; } = new List<DonDatHangChiTiet>();
+    public virtual ICollection<ChiTietDonDatHang> ChiTietDonDatHangs { get; set; } = new List<ChiTietDonDatHang>();
 
     public virtual LoSanXuat? LoSanXuat { get; set; }
 

@@ -1,13 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace WebApp_QLMAYMAC_1.Models;
+namespace WebApplication1.Models;
 
 public partial class SanPhamChiTiet
 {
     public string MaSpct { get; set; } = null!;
 
-    public string MaSanPham { get; set; } = null!;
+    public string MaSp { get; set; } = null!;
 
     public int MaMau { get; set; }
 
@@ -21,21 +21,21 @@ public partial class SanPhamChiTiet
 
     public DateTime NgayCapNhat { get; set; }
 
-    public virtual ICollection<DonDatHangChiTiet> DonDatHangChiTiets { get; set; } = new List<DonDatHangChiTiet>();
+    public virtual ICollection<ChiTietDonDatHang> ChiTietDonDatHangs { get; set; } = new List<ChiTietDonDatHang>();
 
-    public virtual ICollection<Kho> Khos { get; set; } = new List<Kho>();
+    public virtual ICollection<ChiTietLoSanXuat> ChiTietLoSanXuats { get; set; } = new List<ChiTietLoSanXuat>();
 
-    public virtual ICollection<LoSanXuatChiTiet> LoSanXuatChiTiets { get; set; } = new List<LoSanXuatChiTiet>();
+    public virtual ICollection<ChiTietLoTonKho> ChiTietLoTonKhos { get; set; } = new List<ChiTietLoTonKho>();
+
+    public virtual ICollection<ChiTietPhieuGiao> ChiTietPhieuGiaos { get; set; } = new List<ChiTietPhieuGiao>();
+
+    public virtual ICollection<ChiTietPhieuNhap> ChiTietPhieuNhaps { get; set; } = new List<ChiTietPhieuNhap>();
+
+    public virtual ICollection<ChiTietPhieuXuat> ChiTietPhieuXuats { get; set; } = new List<ChiTietPhieuXuat>();
 
     public virtual KichThuoc MaKichThuocNavigation { get; set; } = null!;
 
     public virtual MauSac MaMauNavigation { get; set; } = null!;
 
-    public virtual SanPham MaSanPhamNavigation { get; set; } = null!;
-
-    public virtual ICollection<PhieuGiaoHangChiTiet> PhieuGiaoHangChiTiets { get; set; } = new List<PhieuGiaoHangChiTiet>();
-
-    public virtual ICollection<PhieuNhapKhoChiTiet> PhieuNhapKhoChiTiets { get; set; } = new List<PhieuNhapKhoChiTiet>();
-
-    public virtual ICollection<PhieuXuatKhoChiTiet> PhieuXuatKhoChiTiets { get; set; } = new List<PhieuXuatKhoChiTiet>();
+    public virtual SanPham MaSpNavigation { get; set; } = null!;
 }

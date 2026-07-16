@@ -1,29 +1,39 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace WebApp_QLMAYMAC_1.Models;
+namespace WebApplication1.Models;
 
 public partial class LoSanXuat
 {
     public string MaLo { get; set; } = null!;
 
-    public string MaDonHang { get; set; } = null!;
+    public string MaDonDatHang { get; set; } = null!;
 
-    public DateTime NgayTaoLo { get; set; }
+    public DateTime ThoiGianTao { get; set; }
 
     public string NguoiTaoLoId { get; set; } = null!;
+
+    public string NguoiTaoLo { get; set; } = null!;
+
+    public int SoSpct { get; set; }
+
+    public int TongSoLuongSanXuat { get; set; }
 
     public byte TrangThaiSanXuat { get; set; }
 
     public byte TrangThaiKiemDinh { get; set; }
 
-    public virtual ICollection<Kho> Khos { get; set; } = new List<Kho>();
+    public byte TrangThaiKho { get; set; }
 
-    public virtual ICollection<LoSanXuatChiTiet> LoSanXuatChiTiets { get; set; } = new List<LoSanXuatChiTiet>();
+    public int TongSoLuongTonKho { get; set; }
 
-    public virtual DonDatHang MaDonHangNavigation { get; set; } = null!;
+    public virtual ICollection<ChiTietLoSanXuat> ChiTietLoSanXuats { get; set; } = new List<ChiTietLoSanXuat>();
 
-    public virtual NhanVien NguoiTaoLo { get; set; } = null!;
+    public virtual ICollection<ChiTietLoTonKho> ChiTietLoTonKhos { get; set; } = new List<ChiTietLoTonKho>();
+
+    public virtual DonDatHang MaDonDatHangNavigation { get; set; } = null!;
+
+    public virtual NhanVien NguoiTaoLoNavigation { get; set; } = null!;
 
     public virtual ICollection<PhieuGiaoHang> PhieuGiaoHangs { get; set; } = new List<PhieuGiaoHang>();
 
