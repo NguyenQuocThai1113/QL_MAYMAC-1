@@ -1,0 +1,171 @@
+﻿using System;
+using System.Collections.Generic;
+using System.Collections.ObjectModel;
+using System.Linq;
+using System.Threading.Tasks;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
+using WpfApp_QLMAYMAC_1.Services;
+
+namespace WpfApp_QLMAYMAC_1.Views.PhieuXuat
+{
+    public partial class PhieuXuatView : UserControl
+    {
+        public class PhieuXuatDTO { public string MaPhieu { get; set; } = ""; public string LoaiNhanPhieuXuat { get; set; } = ""; public string MaLo { get; set; } = ""; public DateTime ThoiGianLap { get; set; } public string NguoiLap { get; set; } = ""; public string NgayLapText => ThoiGianLap.ToString("dd/MM/yyyy HH:mm"); }
+        public class LoKhaDungDTO { public string MaLo { get; set; } = ""; }
+        public class ChiTietXuatTam { public string MaSpct { get; set; } = ""; public string TenSpct { get; set; } = ""; public int SoLuong { get; set; } }
+        public class SkuTonKhoDTO { public string MaSpct { get; set; } = ""; public string TenSpct { get; set; } = ""; public string TenSanPham { get; set; } = ""; public string TenMau { get; set; } = ""; public string TenSize { get; set; } = ""; public int SoLuongTonKhoThat { get; set; } }
+
+        private ObservableCollection<ChiTietXuatTam> _danhSachChiTiet = new();
+        private List<SkuTonKhoDTO> _listSkuHienTai = new();
+        private string _selectedMaPhieu = "";
+
+        public PhieuXuatView()
+        {
+            InitializeComponent();
+            DgChiTietPhieu.ItemsSource = _danhSachChiTiet;
+            this.Loaded += async (s, e) => { await LoadCombobox(); LoadDanhSach(); };
+        }
+
+        private async Task LoadCombobox()
+        {
+            try
+            {
+                var loList = await ApiClient.Instance.GetAsync<Models.ApiResponse<List<LoKhaDungDTO>>>("ChitietLoTonKho/lo");
+                if (loList != null && loList.ThanhCong && loList.Data != null) CmbMaLo.ItemsSource = loList.Data;
+            }
+            catch (Exception ex) { TxtThongBao.Text = "Lỗi tải danh sách lô: " + ex.Message; }
+        }
+
+        private async void LoadDanhSach()
+        {
+            try
+            {
+                string endpoint = "PhieuXuatChitietLo?";
+                if (DpTuNgay.SelectedDate.HasValue) endpoint += $"tuNgay={DpTuNgay.SelectedDate.Value:yyyy-MM-dd}&";
+                if (DpDenNgay.SelectedDate.HasValue) endpoint += $"denNgay={DpDenNgay.SelectedDate.Value:yyyy-MM-dd}&";
+
+                var res = await ApiClient.Instance.GetAsync<Models.ApiResponse<List<PhieuXuatDTO>>>(endpoint.TrimEnd('?', '&'));
+                if (res != null && res.ThanhCong) DgPhieuXuat.ItemsSource = res.Data;
+            }
+            catch (Exception ex) { TxtThongBao.Text = "Lỗi tải danh sách phiếu xuất: " + ex.Message; }
+        }
+
+        private void BtnTimKiem_Click(object sender, RoutedEventArgs e) => LoadDanhSach();
+
+        private void BtnLamMoi_Click(object sender, RoutedEventArgs e)
+        {
+            DpTuNgay.SelectedDate = null; DpDenNgay.SelectedDate = null;
+            CmbLoaiNhan.SelectedIndex = -1; CmbMaLo.SelectedIndex = -1;
+            CmbChonSPCT.ItemsSource = null;
+            TxtGhiChu.Clear(); _danhSachChiTiet.Clear(); TxtSoLuong.Clear();
+            _selectedMaPhieu = ""; PanelThaoTac.IsEnabled = false;
+            TxtThongBao.Text = "";
+            LoadDanhSach();
+        }
+
+        private void DgPhieuXuat_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (DgPhieuXuat.SelectedItem is PhieuXuatDTO row)
+            {
+                _selectedMaPhieu = row.MaPhieu;
+                PanelThaoTac.IsEnabled = true;
+            }
+        }
+
+        private async void CmbMaLo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (CmbMaLo.SelectedValue is string maLo)
+            {
+                _danhSachChiTiet.Clear();
+                CmbChonSPCT.ItemsSource = null;
+                try
+                {
+                    var res = await ApiClient.Instance.GetAsync<Models.ApiResponse<List<SkuTonKhoDTO>>>($"ChitietLoTonKho/tonkho?tuKhoa={maLo}");
+                    if (res != null && res.ThanhCong && res.Data != null)
+                    {
+                        // Chỉ cho phép chọn xuất những SKU còn tồn kho thật > 0
+                        _listSkuHienTai = res.Data.Where(x => x.SoLuongTonKhoThat > 0).ToList();
+                        foreach (var sku in _listSkuHienTai)
+                        {
+                            if (string.IsNullOrWhiteSpace(sku.TenSpct))
+                                sku.TenSpct = !string.IsNullOrEmpty(sku.TenSanPham) ? $"{sku.TenSanPham} ({sku.TenMau} - {sku.TenSize})" : sku.MaSpct;
+                        }
+                        CmbChonSPCT.ItemsSource = _listSkuHienTai;
+                    }
+                }
+                catch (Exception ex) { TxtThongBao.Text = "Lỗi tải tồn kho theo lô: " + ex.Message; }
+            }
+        }
+
+        private void BtnThemChiTiet_Click(object sender, RoutedEventArgs e)
+        {
+            if (CmbChonSPCT.SelectedValue == null) { TxtThongBao.Text = "Vui lòng chọn SKU cần xuất!"; return; }
+            if (!int.TryParse(TxtSoLuong.Text, out int sl) || sl <= 0) { TxtThongBao.Text = "Số lượng xuất không hợp lệ!"; return; }
+
+            var sku = (SkuTonKhoDTO)CmbChonSPCT.SelectedItem;
+
+            var existing = _danhSachChiTiet.FirstOrDefault(x => x.MaSpct == sku.MaSpct);
+            int daChon = existing?.SoLuong ?? 0;
+
+            if (daChon + sl > sku.SoLuongTonKhoThat)
+            {
+                TxtThongBao.Text = $"❌ Tồn kho không đủ! SKU {sku.MaSpct} chỉ còn {sku.SoLuongTonKhoThat} (đã chọn {daChon}).";
+                return;
+            }
+
+            if (existing != null) existing.SoLuong += sl;
+            else _danhSachChiTiet.Add(new ChiTietXuatTam { MaSpct = sku.MaSpct, TenSpct = sku.TenSpct, SoLuong = sl });
+
+            DgChiTietPhieu.Items.Refresh();
+            TxtSoLuong.Clear();
+            TxtThongBao.Text = "";
+        }
+
+        private async void BtnLuu_Click(object sender, RoutedEventArgs e)
+        {
+            if (CmbLoaiNhan.SelectedItem == null || CmbMaLo.SelectedValue == null || !_danhSachChiTiet.Any())
+            {
+                TxtThongBao.Text = "Vui lòng điền đủ loại nhãn, chọn lô và thêm chi tiết!"; return;
+            }
+
+            try
+            {
+                BtnLuu.IsEnabled = false;
+                string loaiNhan = ((ComboBoxItem)CmbLoaiNhan.SelectedItem).Content.ToString() ?? "";
+
+                var req = new
+                {
+                    LoaiPhieuXuat = loaiNhan,
+                    MaLo = CmbMaLo.SelectedValue.ToString(),
+                    NguoiLapId = PhienLamViec.MaNhanVien ?? "NV001",
+                    GhiChu = TxtGhiChu.Text,
+                    ChiTiets = _danhSachChiTiet.Select(x => new { MaSpct = x.MaSpct, SoLuong = x.SoLuong }).ToList()
+                };
+
+                var res = await ApiClient.Instance.PostAsync<object, Models.ApiResponse<object>>("PhieuXuatChitietLo", req);
+                if (res != null && res.ThanhCong) { BtnLamMoi_Click(null!, null!); TxtThongBao.Text = "✔ " + res.ThongBao; }
+                else TxtThongBao.Text = "❌ " + (res?.ThongBao ?? "Lỗi tạo phiếu!");
+            }
+            catch (Exception ex) { TxtThongBao.Text = "Lỗi: " + ex.Message; }
+            finally { BtnLuu.IsEnabled = true; }
+        }
+
+        private async void BtnHuyPhieu_Click(object sender, RoutedEventArgs e)
+        {
+            if (string.IsNullOrEmpty(_selectedMaPhieu)) return;
+            if (MessageBox.Show($"Hủy phiếu xuất {_selectedMaPhieu} và hoàn tồn kho?", "Xác nhận", MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes)
+            {
+                try
+                {
+                    var res = await ApiClient.Instance.DeleteAsync($"PhieuXuatChitietLo/{_selectedMaPhieu}");
+                    if (res) { LoadDanhSach(); TxtThongBao.Text = "✔ Hủy phiếu thành công!"; PanelThaoTac.IsEnabled = false; _selectedMaPhieu = ""; }
+                    else TxtThongBao.Text = "❌ Hủy thất bại do phiếu đã được giao hàng!";
+                }
+                catch (Exception ex) { TxtThongBao.Text = "Lỗi: " + ex.Message; }
+            }
+        }
+    }
+}

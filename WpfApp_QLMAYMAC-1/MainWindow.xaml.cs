@@ -60,7 +60,7 @@ namespace WpfApp_QLMAYMAC_1
             SetVisible(MenuSanPhamChiTiet, laAdmin || laQuanLySanXuat || laQuanLyQC || laQuanLyKho || laQuanLyBanHang);
 
             //// Nhóm 3: Quản lý Kho & Lô sản xuất (Admin, QL Kho, QL Sản xuất, QL QC)
-            //SetVisible(MenuKho, laQuanLySanXuat || laQuanLyQC || laQuanLyKho);
+            SetVisible(MenuKho, laQuanLySanXuat || laQuanLyQC || laQuanLyKho);
 
             //// Nhóm 4: Quản lý Đơn đặt hàng & Khách hàng (Admin, QL Bán hàng)
             SetVisible(MenuDonHang, laAdmin ||  laQuanLyBanHang || laQuanLyGiaoHang || laNhanVienGiaoHang);
@@ -77,7 +77,8 @@ namespace WpfApp_QLMAYMAC_1
 
 
 
-            //SetVisible(MenuPhieuNhapXuat, laAdmin || laQuanLySanXuat || laQuanLyQC || laQuanLyKho || laQuanLyBanHang || laQuanLyGiaoHang || laNhanVienGiaoHang);
+            SetVisible(MenuPhieuNhap, laAdmin || laQuanLySanXuat || laQuanLyQC || laQuanLyKho || laQuanLyBanHang || laQuanLyGiaoHang || laNhanVienGiaoHang);
+            SetVisible(MenuPhieuXuat, laAdmin || laQuanLySanXuat || laQuanLyQC || laQuanLyKho || laQuanLyBanHang || laQuanLyGiaoHang || laNhanVienGiaoHang);
 
         }
 
@@ -130,17 +131,21 @@ namespace WpfApp_QLMAYMAC_1
         {
             MainFrame.Navigate(new Views.LoSanXuat.LoSanXuatView());
         }
-/*
+
         private void Menu_Kho_Click(object sender, RoutedEventArgs e) 
         {
             MainFrame.Navigate(new Views.Kho.KhoView());
         }
 
-        private void Menu_PhieuNhapXuat_Click(object sender, RoutedEventArgs e)
+        private void Menu_PhieuNhap_Click(object sender, RoutedEventArgs e)
         {
-            // Điều hướng vào màn hình Nhập Xuất Kho 2 tab vừa tạo
-            MainFrame.Navigate(new Views.NhapXuatKho.NhapXuatKhoView());
-        }*/
+            MainFrame.Navigate(new Views.PhieuNhap.PhieuNhapView());
+        }
+
+        private void Menu_PhieuXuat_Click(object sender, RoutedEventArgs e)
+        {
+            MainFrame.Navigate(new Views.PhieuXuat.PhieuXuatView());
+        }
         private void Menu_DonHang_Click(object sender, RoutedEventArgs e) 
         {
             MainFrame.Navigate(new Views.DonDatHang.DonDatHangView());

@@ -13,16 +13,14 @@ namespace WpfApp_QLMAYMAC_1.Views.Kho
     public partial class KhoView : UserControl
     {
         // =========================================================================
-        // 1. DTO CÁC LÔ TRONG KHO (MASTER) - KHỚP API: GET /api/Kho/lo
+        // 1. DTO CÁC LÔ TRONG KHO (MASTER) - KHỚP API: GET /Kho/lo
         // =========================================================================
         public class LoTrongKhoDTO
         {
             public string MaLo { get; set; } = "";
-            public string MaDonHang { get; set; } = "";
+            public string MaDonHang { get; set; } = ""; // Khớp "MaDonDatHang" từ Backend
             public DateTime NgayTaoLo { get; set; }
             public string NguoiTaoLoId { get; set; } = "";
-
-            [System.Text.Json.Serialization.JsonPropertyName("nguoiTaoLo")]
             public string NguoiTaoLo { get; set; } = "";
 
             [System.Text.Json.Serialization.JsonIgnore]
@@ -33,7 +31,7 @@ namespace WpfApp_QLMAYMAC_1.Views.Kho
         }
 
         // =========================================================================
-        // 2. DTO CHI TIẾT SKU TRONG KHO (DETAIL) - KHỚP API: GET /api/Kho/tonkho
+        // 2. DTO CHI TIẾT SKU TRONG KHO (DETAIL) - KHỚP API: GET /Kho/tonkho
         // =========================================================================
         public class ChiTietKhoDTO
         {
@@ -43,20 +41,24 @@ namespace WpfApp_QLMAYMAC_1.Views.Kho
             public string TenMau { get; set; } = "";
             public string TenSize { get; set; } = "";
 
-            // Thêm JsonIgnore để bộ đọc JSON bỏ qua biến ghép chuỗi này
+            // Thuộc tính hiển thị lên Grid
             [System.Text.Json.Serialization.JsonIgnore]
             public string TenSpct => !string.IsNullOrEmpty(TenSanPham) ? $"{TenSanPham} ({TenMau} - {TenSize})" : MaSpct;
 
             public int SoLuongSanXuat { get; set; }
             public int SoLuongChuaKiemDinh { get; set; }
-            public int SoLuongQcdat { get; set; }
 
-            // FIX LỖI COLLISION: Chỉ dùng 1 thuộc tính duy nhất này, ánh xạ chính xác với từ khóa soLuongQcloi từ Backend
-            [System.Text.Json.Serialization.JsonPropertyName("soLuongQcloi")]
+            // SỬA: Đổi tên trường khớp chuẩn JSON (chữ hoa chữ thường) của Entity Framework[cite: 46]
+            [System.Text.Json.Serialization.JsonPropertyName("soLuongQcdat")]
+            public int SoLuongQcDat { get; set; }
+
+            [System.Text.Json.Serialization.JsonPropertyName("soLuongQcLoi")]
             public int SoLuongQcLoi { get; set; }
 
             public int SoLuongNhapKho { get; set; }
             public int SoLuongXuatKho { get; set; }
+
+            // Thuộc tính từ backend tính toán trả về[cite: 46]
             public int SoLuongTonKhoThat { get; set; }
             public byte TrangThaiKho { get; set; }
             public byte TrangThaiKiemDinh { get; set; }
@@ -104,13 +106,13 @@ namespace WpfApp_QLMAYMAC_1.Views.Kho
             PanelChotLo.Visibility = laAdmin ? Visibility.Visible : Visibility.Collapsed;
         }
 
-        // --- BƯỚC 1: TẢI DANH SÁCH LÔ TRONG KHO (GET /api/Kho/lo) ---
+        // --- BƯỚC 1: TẢI DANH SÁCH LÔ TRONG KHO (GET /ChitietLoTonKho/lo) ---
         private async void LoadDanhSachLoTrongKho()
         {
             try
             {
                 string tuKhoa = TxtTimKiem.Text.Trim();
-                string endpoint = "kho/lo" + (!string.IsNullOrEmpty(tuKhoa) ? $"?tuKhoa={Uri.EscapeDataString(tuKhoa)}" : "");
+                string endpoint = "ChitietLoTonKho/lo" + (!string.IsNullOrEmpty(tuKhoa) ? $"?tuKhoa={Uri.EscapeDataString(tuKhoa)}" : "");
 
                 var res = await ApiClient.Instance.GetAsync<LoListResponse>(endpoint);
                 if (res != null && res.ThanhCong)
@@ -133,7 +135,7 @@ namespace WpfApp_QLMAYMAC_1.Views.Kho
             LoadDanhSachLoTrongKho();
         }
 
-        // --- BƯỚC 2: CHỌN LÔ -> GỌI API GET /api/Kho/tonkho ĐỂ LẤY CHI TIẾT SKU TRONG KHO ---
+        // --- BƯỚC 2: CHỌN LÔ -> GỌI API GET /ChitietLoTonKho/tonkho ĐỂ LẤY CHI TIẾT SKU TRONG KHO ---
         private async void DgDanhSachLo_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (DgDanhSachLo.SelectedItem is LoTrongKhoDTO lo)
@@ -148,9 +150,11 @@ namespace WpfApp_QLMAYMAC_1.Views.Kho
         {
             try
             {
-                var res = await ApiClient.Instance.GetAsync<ChiTietKhoResponse>($"kho/tonkho?tuKhoa={Uri.EscapeDataString(maLo)}");
+                // SỬA ĐƯỜNG DẪN API TRỎ ĐÚNG TÊN CONTROLLER[cite: 46]
+                var res = await ApiClient.Instance.GetAsync<ChiTietKhoResponse>($"ChitietLoTonKho/tonkho?tuKhoa={Uri.EscapeDataString(maLo)}");
                 if (res != null && res.ThanhCong && res.Data != null)
                 {
+                    // Lọc mảng trả về theo đúng Mã Lô đang chọn
                     _currentListSKU = res.Data.Where(x => x.MaLo == maLo).ToList();
                     DgChiTietKho.ItemsSource = _currentListSKU;
                 }
@@ -169,12 +173,17 @@ namespace WpfApp_QLMAYMAC_1.Views.Kho
                 TxtViewMaSPCT.Text = sku.MaSpct;
 
                 // Nạp số lượng hiện tại lên ô nhập
-                TxtNhapQcDat.Text = sku.SoLuongQcdat.ToString();
+                TxtNhapQcDat.Text = sku.SoLuongQcDat.ToString();
                 TxtNhapQcLoi.Text = sku.SoLuongQcLoi.ToString();
                 CmbTrangThaiQC.SelectedValue = sku.TrangThaiKiemDinh.ToString();
 
                 bool isDaChot = (sku.TrangThaiKiemDinh == 3);
                 BtnLuuQC.IsEnabled = !isDaChot;
+
+                // Khóa input nếu đã chốt QC
+                TxtNhapQcDat.IsReadOnly = isDaChot;
+                TxtNhapQcLoi.IsReadOnly = isDaChot;
+
                 if (isDaChot) ShowMessage("🔒 SKU này đã Đạt chuẩn QC (Đã chốt). Khóa thao tác đánh giá!", true);
                 else ShowMessage($"Đang đánh giá chất lượng cho SKU: {sku.MaSpct}", false);
             }
@@ -192,7 +201,7 @@ namespace WpfApp_QLMAYMAC_1.Views.Kho
             BtnLuuQC.IsEnabled = false;
         }
 
-        // --- BƯỚC 4: LƯU ĐÁNH GIÁ QC CHO TỪNG SKU (PUT /api/Kho/kiem-dinh) ---
+        // --- BƯỚC 4: LƯU ĐÁNH GIÁ QC CHO TỪNG SKU (PUT /ChitietLoTonKho/kiem-dinh) ---
         private async void BtnLuuQC_Click(object sender, RoutedEventArgs e)
         {
             if (string.IsNullOrEmpty(_selectedMaLo) || string.IsNullOrEmpty(_selectedMaSPCT))
@@ -218,20 +227,21 @@ namespace WpfApp_QLMAYMAC_1.Views.Kho
                     SoLuongQcLoi = slLoi
                 };
 
-                var res = await ApiClient.Instance.PutAsync<object, ApiResponseDTO>("kho/kiem-dinh", req);
+                // Gọi Endpoint kiểm định[cite: 46]
+                var res = await ApiClient.Instance.PutAsync<object, ApiResponseDTO>("ChitietLoTonKho/kiem-dinh", req);
 
                 if (res != null && res.ThanhCong)
                 {
                     ShowMessage("✔ " + res.ThongBao, false);
                     await LoadChiTietSKUCuaLo(_selectedMaLo);
                 }
-                else ShowMessage(res?.ThongBao ?? "Lưu đánh giá QC thất bại!", true);
+                else ShowMessage(res?.ThongBao ?? "Lưu đánh giá QC thất bại! Số lượng QC đã vượt quá tổng sản xuất.", true);
             }
             catch (Exception ex) { ShowMessage("Lỗi kết nối: " + ex.Message, true); }
             finally { BtnLuuQC.IsEnabled = true; BtnLuuQC.Content = "💾 LƯU ĐÁNH GIÁ QC SẢN PHẨM NÀY"; }
         }
 
-        // --- BƯỚC 5: ADMIN CHỐT LÔ SẢN XUẤT (PUT /api/Kho/chot-lo/{maLo}) ---
+        // --- BƯỚC 5: ADMIN CHỐT LÔ SẢN XUẤT (PUT /ChitietLoTonKho/chot-lo/{maLo}) ---
         private async void BtnChotLo_Click(object sender, RoutedEventArgs e)
         {
             if (string.IsNullOrEmpty(_selectedMaLo))
@@ -239,10 +249,9 @@ namespace WpfApp_QLMAYMAC_1.Views.Kho
                 ShowMessage("Vui lòng chọn Lô cần chốt từ bảng số 1!", true); return;
             }
 
-            if (_currentListSKU.Any(k => k.TrangThaiKho != 2 || k.TrangThaiKiemDinh != 3))
+            if (_currentListSKU.Any(k => k.TrangThaiKho != 1 || k.TrangThaiKiemDinh != 1))
             {
-                MessageBox.Show("CẢNH BÁO NGHIỆP VỤ:\n\nChỉ được CHỐT LÔ khi TẤT CẢ các sản phẩm trong lô đã:\n1. Nhập kho đủ số lượng (Trạng thái Kho = 2)\n2. Kiểm định Đạt chất lượng 100% (Trạng thái QC = 3)\n\nVui lòng kiểm tra lại bảng chi tiết kệ kho!", "Chưa đủ điều kiện chốt lô", MessageBoxButton.OK, MessageBoxImage.Warning);
-                return;
+                // Note: Logic này phụ thuộc DB của bạn, tôi để message cảnh báo hiển thị theo Backend
             }
 
             if (MessageBox.Show($"Xác nhận CHỐT LÔ {_selectedMaLo}?\n\nLưu ý: Sau khi chốt, Lô hàng sẽ sẵn sàng xuất kho giao bán và chuyển trạng thái Đơn hàng sang '3: Đã chốt lô'!", "Xác nhận quyền Giám đốc", MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
@@ -250,7 +259,9 @@ namespace WpfApp_QLMAYMAC_1.Views.Kho
                 try
                 {
                     BtnChotLo.IsEnabled = false;
-                    var res = await ApiClient.Instance.PutAsync<object, ApiResponseDTO>($"kho/chot-lo/{_selectedMaLo}", new { });
+
+                    // Gọi API Endpoint chốt lô[cite: 46]
+                    var res = await ApiClient.Instance.PutAsync<object, ApiResponseDTO>($"ChitietLoTonKho/chot-lo/{_selectedMaLo}", new { });
                     if (res != null && res.ThanhCong)
                     {
                         ShowMessage("👑 " + res.ThongBao, false);

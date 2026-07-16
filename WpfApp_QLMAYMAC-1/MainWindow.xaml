@@ -69,15 +69,17 @@
                         <Button x:Name="MenuLoSanXuat" Content="📦 Quản lý Lô Sản Xuất" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
                                 Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
                                 Click="Menu_LoSanXuat_Click"/>
-<!--
                         <Button x:Name="MenuKho" Content="🏢 Quản lý Kho" Click="Menu_Kho_Click" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
                                 Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"/>
 
-                        <Button x:Name="MenuPhieuNhapXuat" Content="🏢 Quản lý Phiếu Nhập Xuất Kho" Click="Menu_PhieuNhapXuat_Click" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
-                                Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"/>-->
 
-                        
-                        
+                        <Button x:Name="MenuPhieuNhap" Content="🏢 Quản lý Phiếu Nhập" Click="Menu_PhieuNhap_Click" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
+                                Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"/>
+
+                        <Button x:Name="MenuPhieuXuat" Content="🏢 Quản lý Phiếu Xuất" Click="Menu_PhieuXuat_Click" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
+         Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"/>
+
+
 
                         <Button x:Name="MenuDonHang" Content="🛒 Quản lý Đơn hàng" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
                                 Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
