@@ -55,27 +55,27 @@ namespace WpfApp_QLMAYMAC_1
             SetVisible(MenuMauSac, laAdmin);
             SetVisible(MenuKichThuoc, laAdmin);
 
-            // Nhóm 2: Quản lý Sản phẩm (Admin, QL Sản xuất, QL QC, QL Kho, QL Bán hàng)
-            SetVisible(MenuSanPham, laAdmin || laQuanLySanXuat || laQuanLyQC || laQuanLyKho || laQuanLyBanHang);
+            //// Nhóm 2: Quản lý Sản phẩm (Admin, QL Sản xuất, QL QC, QL Kho, QL Bán hàng)
+            //SetVisible(MenuSanPham, laAdmin || laQuanLySanXuat || laQuanLyQC || laQuanLyKho || laQuanLyBanHang);
 
-            // Nhóm 3: Quản lý Kho & Lô sản xuất (Admin, QL Kho, QL Sản xuất, QL QC)
-            SetVisible(MenuKho, laQuanLySanXuat || laQuanLyQC || laQuanLyKho);
+            //// Nhóm 3: Quản lý Kho & Lô sản xuất (Admin, QL Kho, QL Sản xuất, QL QC)
+            //SetVisible(MenuKho, laQuanLySanXuat || laQuanLyQC || laQuanLyKho);
 
-            // Nhóm 4: Quản lý Đơn đặt hàng & Khách hàng (Admin, QL Bán hàng)
-            SetVisible(MenuDonHang, laAdmin ||  laQuanLyBanHang || laQuanLyGiaoHang || laNhanVienGiaoHang);
+            //// Nhóm 4: Quản lý Đơn đặt hàng & Khách hàng (Admin, QL Bán hàng)
+            //SetVisible(MenuDonHang, laAdmin ||  laQuanLyBanHang || laQuanLyGiaoHang || laNhanVienGiaoHang);
 
-            // Nhóm 5: Quản lý Giao hàng (Admin, QL Giao hàng, Nhân viên Giao hàng, QL Kho)
-            SetVisible(MenuGiaoHang, laQuanLyGiaoHang || laNhanVienGiaoHang || laQuanLyKho);
+            //// Nhóm 5: Quản lý Giao hàng (Admin, QL Giao hàng, Nhân viên Giao hàng, QL Kho)
+            //SetVisible(MenuGiaoHang, laQuanLyGiaoHang || laNhanVienGiaoHang || laQuanLyKho);
 
-            SetVisible(MenuSanPhamChiTiet, laAdmin || laQuanLySanXuat || laQuanLyQC || laQuanLyKho || laQuanLyBanHang);
+            //SetVisible(MenuSanPhamChiTiet, laAdmin || laQuanLySanXuat || laQuanLyQC || laQuanLyKho || laQuanLyBanHang);
 
-            SetVisible(MenuLoSanXuat, laAdmin || laQuanLySanXuat || laQuanLyQC || laQuanLyKho);
+            //SetVisible(MenuLoSanXuat, laAdmin || laQuanLySanXuat || laQuanLyQC || laQuanLyKho);
 
-            SetVisible(MenuKhachHang, laQuanLyBanHang || laAdmin);
+            //SetVisible(MenuKhachHang, laQuanLyBanHang || laAdmin);
 
-            SetVisible(MenuPhieuNhapXuat, laAdmin || laQuanLySanXuat || laQuanLyQC || laQuanLyKho || laQuanLyBanHang || laQuanLyGiaoHang || laNhanVienGiaoHang);
+            //SetVisible(MenuPhieuNhapXuat, laAdmin || laQuanLySanXuat || laQuanLyQC || laQuanLyKho || laQuanLyBanHang || laQuanLyGiaoHang || laNhanVienGiaoHang);
 
-            SetVisible(MenuGiaoHang, laAdmin || laQuanLyGiaoHang || laNhanVienGiaoHang || laQuanLyKho);
+            //SetVisible(MenuGiaoHang, laAdmin || laQuanLyGiaoHang || laNhanVienGiaoHang || laQuanLyKho);
         }
 
         // Hàm phụ trợ giúp ẩn/hiện control an toàn
@@ -101,7 +101,7 @@ namespace WpfApp_QLMAYMAC_1
         {
             MainFrame.Navigate(new LoaiSanPhamView()); // Đã nối Module Quản lý Loại Sản phẩm
         }
-
+        /*
         private void Menu_SanPham_Click(object sender, RoutedEventArgs e)
         {
             MainFrame.Navigate(new Views.SanPham.SanPhamView());
@@ -111,7 +111,7 @@ namespace WpfApp_QLMAYMAC_1
         {
             MainFrame.Navigate(new Views.SanPhamChiTiet.SanPhamChiTietView());
         }
-
+        */
 
         private void Menu_MauSac_Click(object sender, RoutedEventArgs e)
         {
@@ -122,7 +122,7 @@ namespace WpfApp_QLMAYMAC_1
         {
             MainFrame.Navigate(new Views.KichThuoc.KichThuocView());
         }
-
+        /*
         private void Menu_LoSanXuat_Click(object sender, RoutedEventArgs e)
         {
             MainFrame.Navigate(new Views.LoSanXuat.LoSanXuatView());
@@ -150,7 +150,7 @@ namespace WpfApp_QLMAYMAC_1
         {
             MainFrame.Navigate(new Views.KhachHang.KhachHangView());
         }
-
+        */
         // --- ĐĂNG XUẤT ---
         private void Menu_DangXuat_Click(object sender, RoutedEventArgs e)
         {

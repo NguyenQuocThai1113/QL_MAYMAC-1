@@ -28,6 +28,9 @@ Các Module Chính:
 	4.1. Quản lý Nhập Chi tiết Lô
 	4.2. Quản lý Xuất Chi tiết Lô
 5. Quản lý Khách hàng
+	5.1 Quản lý Người đại diện
+	5.2 Quản lý Số điện thoại của Doanh nghiệp
+	5.3 Quản lý Địa chỉ của Doanh nghiệp
 6. Quản lý Đơn đặt hàng
 7. Quản lý Giao hàng
 
@@ -68,7 +71,7 @@ Actor: Admin
 -<<extend>> Thêm loại sản phẩm (Mã loại (int 0-99, tự tạo, tự tăng), Tên loại, Mô tả, Thêm danh sách Hình ảnh (vào bảng SAN_PHAM_HINH_ANH), Thêm danh sách File thiết kế (vào bảng SAN_PHAM_FILE_THIET_KE), Trạng thái). (Khi thêm ảnh và file thiết kế thì sẽ tự động copy file được chèn và dán tự động vào vào thư mục wwwroot/FileSanPham/[MãSảnPhẩm]/HinhAnh + /ThietKe lưu tương ứng.)
 -<<extend>> Sửa loại sản phẩm (chỉ sửa Tên loại, Mô tả, đổi trạng thái)
 -<<extend>> Tìm loại sản phẩm (tìm theo Mã loại, Tên loại, Trạng thái)
-
+-<<extend>> Ngưng Kinh doanh loại sản phẩm
 
 Actor: Người Quản lý Sản xuất, Người Quản lý Kiểm định Chất lượng, Người Quản lý Bán hàng
 -<<include>> Xem danh sách loại sản phẩm 
@@ -82,6 +85,7 @@ Actor: Admin
 -<<extend>> Sửa Sản phẩm (sửa mọi thông tin trừ mã sản phẩm)
 -<<extend>> Tìm Sản phẩm (Tìm theo Mã, tên, loại,đơn vị, trạng thái)
 -<<extend>> Chi tiết Sản phẩm (hiện chi tiết mọi thông tin sản phẩm đó cả mô tả, hình, file thiết kế, Ngày tạo, Ngày cập nhật)
+-<<extend>> Ngừng kinh doanh sp
 
 (Luồng xử lý Upload File: Lấy đường dẫn file gốc -> Kiểm tra cây thư mục wwwroot\FileSanPham\[MaSP]\... , NẾU CHƯA TỒN TẠI thì mới tạo mới (để bảo toàn dữ liệu cũ khi Update) -> Kiểm tra nếu tên file bị trùng thì tự động thêm (1), (2) -> Copy file vào thư mục đích -> Lấy đường dẫn tương đối lưu vào CSDL.)
 
@@ -97,6 +101,7 @@ Actor: Admin
 -<<extend>> Thêm Sản phẩm Chi tiết (Mã Sản phẩm chi tiết (char(9) tự tạo tự tăng);Tên Sản phẩm chi tiết,Tên màu,Tên Kích thước,Trạng thái ). Quy trình thêm (Chọn loại sản phẩm, chọn sản phẩm, nhập tên sản phẩm, chọn màu, chọn kích thước, chọn trạng thái)
 -<<extend>> Sửa Sản phẩm Chi tiết  (trừ sửa mã)
 -<<extend>> Tìm Sản phẩm Chi tiết (tìm theo Mã, tên, màu, kích thước, trạng thái)
+-<<extend>> Ngừng kinh doanh sản phẩm chi tiết
 
 Actor: Người Quản lý Sản xuất, Người Quản lý Kiểm định Chất lượng, Người Quản lý Bán hàng
 -<<include>> Xem danh sách Sản phẩm Chi tiết 
@@ -130,6 +135,7 @@ Actor: Admin
 -<<extend>> Thêm màu sắc
 -<<extend>> Sửa màu sắc
 -<<extend>> Tìm màu sắc (tìm theo mã, tên, trạng thái)
+-<<extend>> Ngừng kinh doanh màu sắc
 
 3.6. Quản lý Kích thước
 Actor: Admin
@@ -138,6 +144,8 @@ Actor: Admin
 -<<extend>> Thêm kích thước
 -<<extend>> Sửa kích thước
 -<<extend>> Tìm kích thước (tìm theo mã, tên, trạng thái)
+-<<extend>> Ngừng kinh doanh kích thước
+
 
 ===========================
 4. Quản lý Chi tiết Lô tồn Kho (Kho)

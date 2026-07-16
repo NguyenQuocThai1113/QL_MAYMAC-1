@@ -50,13 +50,13 @@
                         <Button x:Name="MenuLoaiSanPham" Content="🏷️ Quản lý Loại Sản phẩm" Click="Menu_LoaiSanPham_Click" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
                                 Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"/>
 
-                        <Button x:Name="MenuSanPham" Content="📦 Quản lý Sản phẩm" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
+                        <!--<Button x:Name="MenuSanPham" Content="📦 Quản lý Sản phẩm" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
                                 Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
                                 Click="Menu_SanPham_Click"/>
 
                         <Button x:Name="MenuSanPhamChiTiet" Content="📦 Quản lý Sản phẩm Chi Tiết" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
                                 Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
-                                Click="Menu_SanPhamChiTiet_Click"/>
+                                Click="Menu_SanPhamChiTiet_Click"/>-->
 
                         <Button x:Name="MenuMauSac" Content="📦 Quản lý Màu sắc" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
                                 Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
@@ -66,7 +66,7 @@
                                 Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
                                 Click="Menu_KichThuoc_Click"/>
 
-                        <Button x:Name="MenuLoSanXuat" Content="📦 Quản lý Lô Sản Xuất" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
+                        <!--<Button x:Name="MenuLoSanXuat" Content="📦 Quản lý Lô Sản Xuất" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
                                 Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
                                 Click="Menu_LoSanXuat_Click"/>
 
@@ -74,19 +74,19 @@
                                 Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"/>
 
                         <Button x:Name="MenuPhieuNhapXuat" Content="🏢 Quản lý Phiếu Nhập Xuất Kho" Click="Menu_PhieuNhapXuat_Click" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
-                                Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"/>
+                                Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"/>-->
 
-                        <Button x:Name="MenuKhachHang" Content="🛒 Quản lý Khách Hàng" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
+                        <!--<Button x:Name="MenuKhachHang" Content="🛒 Quản lý Khách Hàng" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
                                 Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
-                                Click="Menu_KhachHang_Click"/>
+                                Click="Menu_KhachHang_Click"/>-->
 
-                        <Button x:Name="MenuDonHang" Content="🛒 Quản lý Đơn hàng" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
+                        <!--<Button x:Name="MenuDonHang" Content="🛒 Quản lý Đơn hàng" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
                                 Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
                                 Click="Menu_DonHang_Click"/>
 
                         <Button x:Name="MenuGiaoHang" Content="🚚 Quản lý Giao hàng" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
                                 Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
-                                Click="Menu_GiaoHang_Click"/>
+                                Click="Menu_GiaoHang_Click"/>-->
                     </StackPanel>
 
                 </ScrollViewer>
