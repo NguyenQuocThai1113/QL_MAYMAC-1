@@ -1,0 +1,121 @@
+﻿<UserControl x:Class="WpfApp_QLMAYMAC_1.Views.Kho.KhoView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             d:DesignHeight="750" d:DesignWidth="1150"
+             Background="White">
+
+    <Grid Margin="20">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="6.5*"/>
+            <ColumnDefinition Width="20"/>
+            <ColumnDefinition Width="4.5*"/>
+        </Grid.ColumnDefinitions>
+
+        <DockPanel Grid.Column="0">
+            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                <TextBlock Text="🏢 QUẢN LÝ TỒN KHO &amp; KIỂM ĐỊNH CHẤT LƯỢNG" FontSize="18" FontWeight="Bold" Foreground="#1E3A5F" Margin="0,0,0,10"/>
+                <WrapPanel Orientation="Horizontal" Margin="0,0,0,5">
+                    <TextBox x:Name="TxtTimKiem" Width="200" Height="32" Padding="6,0" VerticalContentAlignment="Center" Tag="Mã lô, mã đơn..." KeyDown="TxtTimKiem_KeyDown" Margin="0,0,10,5"/>
+                    <Button Content="🔍 Tìm" Width="60" Height="32" Background="#2563EB" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="BtnTimKiem_Click" Margin="0,0,8,5"/>
+                    <Button Content="🔄 Mới" Width="60" Height="32" Background="#E2E8F0" Click="BtnLamMoi_Click" Margin="0,0,0,5"/>
+                </WrapPanel>
+            </StackPanel>
+
+            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                <TextBlock Text="1. DANH SÁCH LÔ HÀNG TRONG KHO (Chọn Lô để xem chi tiết kệ hàng):" FontSize="13" FontWeight="Bold" Foreground="#2563EB" Margin="0,0,0,5"/>
+                <DataGrid x:Name="DgDanhSachLo" AutoGenerateColumns="False" IsReadOnly="True" Height="220"
+                          SelectionMode="Single" SelectionUnit="FullRow" HeadersVisibility="Column"
+                          GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E2E8F0" Background="White" RowHeight="32"
+                          SelectionChanged="DgDanhSachLo_SelectionChanged">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Mã Lô" Binding="{Binding MaLo}" Width="95" FontWeight="Bold"/>
+                        <DataGridTextColumn Header="Mã Đơn Hàng" Binding="{Binding MaDonHang}" Width="100"/>
+                        <DataGridTextColumn Header="Thời Gian Tạo" Binding="{Binding NgayTaoLoText}" Width="110"/>
+                        <DataGridTextColumn Header="Người Tạo" Binding="{Binding NguoiTao}" Width="*"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </StackPanel>
+
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Top" Text="2. CHI TIẾT SẢN PHẨM TRÊN KỆ KHO (Chọn SKU để đánh giá QC):" FontSize="13" FontWeight="Bold" Foreground="#10B981" Margin="0,0,0,5"/>
+                <DataGrid x:Name="DgChiTietKho" AutoGenerateColumns="False" IsReadOnly="True"
+                          SelectionMode="Single" SelectionUnit="FullRow" HeadersVisibility="Column"
+                          GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E2E8F0" Background="White" RowHeight="32"
+                          SelectionChanged="DgChiTietKho_SelectionChanged">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="SKU" Binding="{Binding MaSpct}" Width="85" FontWeight="SemiBold"/>
+                        <DataGridTextColumn Header="Tên Biến Thể" Binding="{Binding TenSpct}" Width="*"/>
+                        <DataGridTextColumn Header="Chưa QC" Binding="{Binding SoLuongChuaKiemDinh}" Width="65"/>
+                        <DataGridTextColumn Header="QC Đạt" Binding="{Binding SoLuongQcdat}" Width="60" Foreground="Green" FontWeight="Bold"/>
+                        <DataGridTextColumn Header="QC Lỗi" Binding="{Binding SoLuongQcLoi}" Width="60" Foreground="Red" FontWeight="Bold"/>
+                        <DataGridTextColumn Header="Nhập" Binding="{Binding SoLuongNhapKho}" Width="50"/>
+                        <DataGridTextColumn Header="Xuất" Binding="{Binding SoLuongXuatKho}" Width="50"/>
+                        <DataGridTextColumn Header="Tồn Thật" Binding="{Binding TonKhoThat}" Width="65" FontWeight="Bold" Foreground="Blue"/>
+                        <DataGridTextColumn Header="QC" Binding="{Binding TTKiemDinhText}" Width="95"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </DockPanel>
+        </DockPanel>
+
+        <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="5,0,0,0">
+                <TextBlock Text="--- THÔNG TIN SKU ĐƯỢC CHỌN ---" FontSize="14" FontWeight="Bold" Foreground="#2563EB" Margin="0,0,0,12"/>
+
+                <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="4" Padding="10" Margin="0,0,0,12">
+                    <StackPanel>
+                        <TextBlock x:Name="TxtLabelSKU" Text="Chưa chọn SKU nào từ bảng bên trái" FontWeight="Bold" Foreground="#1E3A5F" Margin="0,0,0,6"/>
+                        <WrapPanel>
+                            <TextBlock Text="Mã Lô: " Foreground="#64748B"/>
+                            <TextBlock x:Name="TxtViewMaLo" Text="---" FontWeight="SemiBold" Margin="0,0,15,0"/>
+                            <TextBlock Text="Mã SKU: " Foreground="#64748B"/>
+                            <TextBlock x:Name="TxtViewMaSPCT" Text="---" FontWeight="SemiBold"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+
+                <TextBlock Text="--- ĐÁNH GIÁ KIỂM ĐỊNH CHẤT LƯỢNG (QC) ---" FontSize="13" FontWeight="Bold" Foreground="#10B981" Margin="0,0,0,10"/>
+
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="SL QC Đạt Chuẩn *:" Margin="0,0,0,4" FontSize="12" FontWeight="SemiBold" Foreground="Green"/>
+                        <TextBox x:Name="TxtNhapQcDat" Height="32" Padding="6,0" VerticalContentAlignment="Center"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="SL QC Bị Lỗi *:" Margin="0,0,0,4" FontSize="12" FontWeight="SemiBold" Foreground="Red"/>
+                        <TextBox x:Name="TxtNhapQcLoi" Height="32" Padding="6,0" VerticalContentAlignment="Center"/>
+                    </StackPanel>
+                </Grid>
+
+                <StackPanel Margin="0,0,0,15">
+                    <TextBlock Text="Trạng Thái Kiểm Định SKU:" Margin="0,0,0,4" FontSize="12" FontWeight="SemiBold"/>
+                    <ComboBox x:Name="CmbTrangThaiQC" Height="32" Padding="6,4" SelectedValuePath="Tag">
+                        <ComboBoxItem Content="0: Chưa kiểm định" Tag="0"/>
+                        <ComboBoxItem Content="1: Đang kiểm định" Tag="1"/>
+                        <ComboBoxItem Content="2: ⚠️ Chưa đạt - Cần may sửa lỗi" Tag="2"/>
+                        <ComboBoxItem Content="3: ✔ Đã đạt chất lượng" Tag="3"/>
+                    </ComboBox>
+                </StackPanel>
+
+                <TextBlock x:Name="TxtThongBao" FontWeight="Medium" TextWrapping="Wrap" Margin="0,0,0,12"/>
+
+                <Button x:Name="BtnLuuQC" Content="💾 LƯU ĐÁNH GIÁ QC SẢN PHẨM NÀY" Height="38" Background="#10B981" Foreground="White" FontWeight="Bold" BorderThickness="0" Margin="0,0,0,20" Click="BtnLuuQC_Click"/>
+
+                <Border x:Name="PanelChotLo" Background="#FEF2F2" BorderBrush="#FECACA" BorderThickness="1" CornerRadius="6" Padding="12">
+                    <StackPanel>
+                        <TextBlock Text="👑 QUYỀN HẠN GIÁM ĐỐC / ADMIN" FontSize="12" FontWeight="Bold" Foreground="#DC2626" Margin="0,0,0,6"/>
+                        <TextBlock Text="Khi 100% sản phẩm trong Lô đã đủ số lượng nhập kho và đạt chuẩn kiểm định QC, nhấn Chốt Lô để xuất bán giao hàng." FontSize="11" Foreground="#7F1D1D" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                        <Button x:Name="BtnChotLo" Content="🔒 CHỐT LÔ SẢN XUẤT NÀY" Height="38" Background="#DC2626" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="BtnChotLo_Click"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
