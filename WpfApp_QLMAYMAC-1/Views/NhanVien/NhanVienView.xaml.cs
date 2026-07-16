@@ -14,7 +14,7 @@ namespace WpfApp_QLMAYMAC_1.Views.NhanVien
         // --- CÁC CLASS DTO KHỚP VỚI BACKEND ---
         public class NhanVienDTO
         {
-            public string MaNhanVien { get; set; } = "";
+            public string MaNv { get; set; } = "";
             public string HoTen { get; set; } = "";
             public string GioiTinh { get; set; } = "";
             public string? SoDienThoai { get; set; }
@@ -23,26 +23,35 @@ namespace WpfApp_QLMAYMAC_1.Views.NhanVien
             public string BoPhan { get; set; } = "";
             public string ChucVu { get; set; } = "";
             public string TrangThaiNV { get; set; } = "";
+            public string TenDangNhap { get; set; } = "";
             public string TrangThaiTK { get; set; } = "";
         }
 
         public class ChiTietNhanVienDTO
         {
-            public string MaNhanVien { get; set; } = "";
+            public string MaNv { get; set; } = "";
             public string HoTen { get; set; } = "";
-            public string? NgaySinh { get; set; }
+            public DateOnly? NgaySinh { get; set; }
             public string GioiTinh { get; set; } = "";
             public string? SoDienThoai { get; set; }
             public string? Email { get; set; }
             public string? DiaChi { get; set; }
-            public int? MaBoPhan { get; set; }
-            public int? MaChucVu { get; set; }
+            public DateTime NgayTao { get; set; }
+            public DateTime NgayCapNhat { get; set; }
+            public int MaBoPhan { get; set; }
+            public string BoPhan { get; set; } = "";
+            public int MaChucVu { get; set; }
+            public string ChucVu { get; set; } = "";
+            public string TrangThaiNV { get; set; } = "";
             public byte TrangThai { get; set; }
+            public string? MậtKhau { get; set; }
             public TaiKhoanInfo? TaiKhoan { get; set; }
         }
 
         public class TaiKhoanInfo
         {
+            public string MaNv { get; set; } = "";
+            public string TenDangNhap { get; set; } = "";
             public string TrangThaiTK { get; set; } = "";
         }
 
@@ -120,31 +129,40 @@ namespace WpfApp_QLMAYMAC_1.Views.NhanVien
         {
             if (DgNhanVien.SelectedItem is NhanVienDTO row)
             {
-                _selectedMaNV = row.MaNhanVien;
+                _selectedMaNV = row.MaNv;
                 PanelThaoTacTaiKhoan.IsEnabled = true;
 
                 var chiTiet = await ApiClient.Instance.GetAsync<ChiTietNhanVienDTO>($"nhanvien/{_selectedMaNV}");
                 if (chiTiet != null)
                 {
-                    TxtMaNV.Text = chiTiet.MaNhanVien;
+                    TxtMaNV.Text = chiTiet.MaNv;
                     TxtHoTen.Text = chiTiet.HoTen;
                     CmbGioiTinh.SelectedIndex = chiTiet.GioiTinh == "Nam" ? 0 : 1;
 
-                    if (DateTime.TryParse(chiTiet.NgaySinh, out DateTime ns)) DpNgaySinh.SelectedDate = ns;
-                    else DpNgaySinh.SelectedDate = null;
+                    // Parse ngày sinh từ DateOnly?
+                    if (chiTiet.NgaySinh.HasValue)
+                    {
+                        DpNgaySinh.SelectedDate = chiTiet.NgaySinh.Value.ToDateTime(TimeOnly.MinValue);
+                    }
+                    else
+                    {
+                        DpNgaySinh.SelectedDate = null;
+                    }
 
                     TxtSoDienThoai.Text = chiTiet.SoDienThoai ?? "";
                     TxtEmail.Text = chiTiet.Email ?? "";
                     TxtDiaChi.Text = chiTiet.DiaChi ?? "";
 
-                    CmbBoPhan.SelectedValue = chiTiet.MaBoPhan ?? 7;
-                    CmbChucVu.SelectedValue = chiTiet.MaChucVu ?? 4;
+                    CmbBoPhan.SelectedValue = chiTiet.MaBoPhan;
+                    CmbChucVu.SelectedValue = chiTiet.MaChucVu;
+                    
+                    // Trạng thái làm việc: 1 = Đang làm việc, 3 = Đã nghỉ việc
                     CmbTrangThaiLamViec.SelectedIndex = chiTiet.TrangThai == 1 ? 0 : 1;
 
                     _currentTrangThaiTK = chiTiet.TaiKhoan?.TrangThaiTK ?? "Bị khoá";
                     BtnKhoaTK.Content = _currentTrangThaiTK == "Hoạt động" ? "🔒 Khóa Tài Khoản" : "🔓 Mở Khóa TK";
 
-                    ShowMessage($"Đang chọn: {chiTiet.HoTen} ({chiTiet.MaNhanVien})", false);
+                    ShowMessage($"Đang chọn: {chiTiet.HoTen} ({chiTiet.MaNv})", false);
                 }
             }
         }
@@ -187,10 +205,18 @@ namespace WpfApp_QLMAYMAC_1.Views.NhanVien
                 if (string.IsNullOrEmpty(_selectedMaNV))
                 {
                     // THÊM MỚI (POST /api/nhanvien)
+                    // Chuyển DateTime? sang DateOnly? nếu có giá trị
+                    DateOnly? ngaySinh = null;
+                    if (DpNgaySinh.SelectedDate.HasValue)
+                    {
+                        var dt = DpNgaySinh.SelectedDate.Value;
+                        ngaySinh = DateOnly.FromDateTime(dt);
+                    }
+
                     var createReq = new
                     {
                         HoTen = TxtHoTen.Text.Trim(),
-                        NgaySinh = DpNgaySinh.SelectedDate?.ToString("yyyy-MM-dd"),
+                        NgaySinh = ngaySinh,
                         GioiTinh = (byte)(CmbGioiTinh.SelectedIndex == 0 ? 0 : 1),
                         SoDienThoai = TxtSoDienThoai.Text.Trim(),
                         Email = TxtEmail.Text.Trim(),
@@ -213,11 +239,20 @@ namespace WpfApp_QLMAYMAC_1.Views.NhanVien
                 {
                     // CẬP NHẬT (PUT /api/nhanvien/{id}/thongtin)
                     bool isWorking = CmbTrangThaiLamViec.SelectedIndex == 0;
+                    
+                    // Chuyển DateTime? sang DateOnly? nếu có giá trị
+                    DateOnly? ngaySinh = null;
+                    if (DpNgaySinh.SelectedDate.HasValue)
+                    {
+                        var dt = DpNgaySinh.SelectedDate.Value;
+                        ngaySinh = DateOnly.FromDateTime(dt);
+                    }
+
                     var updateReq = new
                     {
                         HoTen = TxtHoTen.Text.Trim(),
                         GioiTinh = (byte)(CmbGioiTinh.SelectedIndex == 0 ? 0 : 1),
-                        NgaySinh = DpNgaySinh.SelectedDate?.ToString("yyyy-MM-dd"),
+                        NgaySinh = ngaySinh,
                         SoDienThoai = TxtSoDienThoai.Text.Trim(),
                         Email = TxtEmail.Text.Trim(),
                         DiaChi = TxtDiaChi.Text.Trim(),

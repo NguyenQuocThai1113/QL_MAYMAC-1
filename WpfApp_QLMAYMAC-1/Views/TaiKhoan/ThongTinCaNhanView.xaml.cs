@@ -12,10 +12,10 @@ namespace WpfApp_QLMAYMAC_1.Views.TaiKhoan
         // Class DTO khớp 100% với JSON từ GET /api/auth/me trả về
         public class ThongTinCaNhanDTO
         {
-            public string MaNhanVien { get; set; } = "";
+            public string MaNv { get; set; } = "";
             public string HoTen { get; set; } = "";
             public byte GioiTinh { get; set; }
-            public string? NgaySinh { get; set; } // "2000-07-01"
+            public DateOnly? NgaySinh { get; set; }
             public string? SoDienThoai { get; set; }
             public string? Email { get; set; }
             public string? DiaChi { get; set; }
@@ -25,6 +25,8 @@ namespace WpfApp_QLMAYMAC_1.Views.TaiKhoan
             public string? ChucVu { get; set; }
             public byte TrangThaiLamViec { get; set; }
             public string? TrangThai { get; set; }
+            public DateTime? NgayTao { get; set; }
+            public DateTime? NgayCapNhat { get; set; }
         }
 
         public class ApiResponseDTO
@@ -53,7 +55,7 @@ namespace WpfApp_QLMAYMAC_1.Views.TaiKhoan
                 if (data != null)
                 {
                     // NẠP VÀO CÁC Ô KHÔNG ĐƯỢC SỬA (CỐ ĐỊNH)
-                    TxtMaNV.Text = data.MaNhanVien;
+                    TxtMaNV.Text = data.MaNv;
                     TxtBoPhan.Text = data.BoPhan ?? "Chưa phân công";
                     TxtChucVu.Text = data.ChucVu ?? "Chưa phân công";
                     TxtTrangThai.Text = data.TrangThai ?? "Đang làm việc";
@@ -62,10 +64,10 @@ namespace WpfApp_QLMAYMAC_1.Views.TaiKhoan
                     TxtHoTen.Text = data.HoTen;
                     CmbGioiTinh.SelectedIndex = (data.GioiTinh == 0) ? 0 : 1; // 0: Nam, 1: Nữ
 
-                    // Parse Ngày sinh
-                    if (!string.IsNullOrEmpty(data.NgaySinh) && DateTime.TryParse(data.NgaySinh, out DateTime ns))
+                    // Parse Ngày sinh từ DateOnly
+                    if (data.NgaySinh.HasValue)
                     {
-                        DpNgaySinh.SelectedDate = ns;
+                        DpNgaySinh.SelectedDate = data.NgaySinh.Value.ToDateTime(TimeOnly.MinValue);
                     }
 
                     TxtSoDienThoai.Text = data.SoDienThoai ?? "";
@@ -92,12 +94,20 @@ namespace WpfApp_QLMAYMAC_1.Views.TaiKhoan
                 BtnLuu.IsEnabled = false;
                 BtnLuu.Content = "Đang lưu...";
 
+                // Chuyển DateTime? sang DateOnly? nếu có giá trị
+                DateOnly? ngaySinh = null;
+                if (DpNgaySinh.SelectedDate.HasValue)
+                {
+                    var dt = DpNgaySinh.SelectedDate.Value;
+                    ngaySinh = DateOnly.FromDateTime(dt);
+                }
+
                 // GỬI REQUEST CẬP NHẬT LÊN API PUT /api/auth/capnhatthongtin
                 var req = new
                 {
                     HoTen = TxtHoTen.Text.Trim(),
                     GioiTinh = (byte)(CmbGioiTinh.SelectedIndex == 0 ? 0 : 1),
-                    NgaySinh = DpNgaySinh.SelectedDate?.ToString("yyyy-MM-dd"),
+                    NgaySinh = ngaySinh,
                     SoDienThoai = TxtSoDienThoai.Text.Trim(),
                     Email = TxtEmail.Text.Trim(),
                     DiaChi = TxtDiaChi.Text.Trim()

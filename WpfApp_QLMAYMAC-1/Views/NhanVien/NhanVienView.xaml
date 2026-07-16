@@ -31,7 +31,7 @@
                       GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E2E8F0"
                       Background="White" RowHeight="35" SelectionChanged="DgNhanVien_SelectionChanged">
                 <DataGrid.Columns>
-                    <DataGridTextColumn Header="Mã NV" Binding="{Binding MaNhanVien}" Width="70" FontWeight="Bold"/>
+                    <DataGridTextColumn Header="Mã NV" Binding="{Binding MaNv}" Width="70" FontWeight="Bold"/>
                     <DataGridTextColumn Header="Họ và Tên" Binding="{Binding HoTen}" Width="*"/>
                     <DataGridTextColumn Header="Bộ Phận" Binding="{Binding BoPhan}" Width="120"/>
                     <DataGridTextColumn Header="Chức Vụ" Binding="{Binding ChucVu}" Width="110"/>
