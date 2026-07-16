@@ -58,28 +58,30 @@
                 <TextBox x:Name="TxtMaKH" Height="32" Padding="6,0" IsReadOnly="True" Background="#F1F5F9" Foreground="#64748B" Margin="0,0,0,12"
                          Text="--- Thêm mới sẽ tự tạo ---"/>
 
-                <TextBlock Text="Tên Khách Hàng / Doanh Nghiệp *:" Margin="0,0,0,4"/>
-                <TextBox x:Name="TxtTenKH" Height="32" Padding="6,0" VerticalContentAlignment="Center" Margin="0,0,0,12"/>
+                <StackPanel x:Name="PanelNhapLieu">
+                    <TextBlock Text="Tên Khách Hàng / Doanh Nghiệp *:" Margin="0,0,0,4"/>
+                    <TextBox x:Name="TxtTenKH" Height="32" Padding="6,0" VerticalContentAlignment="Center" Margin="0,0,0,12"/>
 
-                <TextBlock Text="Tổng số đơn đã đặt (Tự động tính):" Margin="0,0,0,4"/>
-                <TextBox x:Name="TxtTongSoDon" Height="32" Padding="6,0" IsReadOnly="True" Background="#F1F5F9" Foreground="#64748B" Margin="0,0,0,15" Text="0"/>
+                    <TextBlock Text="Tổng số đơn đã đặt (Tự động tính):" Margin="0,0,0,4"/>
+                    <TextBox x:Name="TxtTongSoDon" Height="32" Padding="6,0" IsReadOnly="True" Background="#F1F5F9" Foreground="#64748B" Margin="0,0,0,15" Text="0"/>
 
-                <!-- Thông báo trạng thái -->
-                <TextBlock x:Name="TxtThongBao" FontWeight="Medium" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                    <!-- Thông báo trạng thái -->
+                    <TextBlock x:Name="TxtThongBao" FontWeight="Medium" TextWrapping="Wrap" Margin="0,0,0,10"/>
 
-                <!-- NHÓM NÚT LƯU & THÊM MỚI -->
-                <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
-                    <Button x:Name="BtnThemMoi" Content="➕ Tạo Form Mới" Width="110" Height="35" Margin="0,0,10,0" Background="#10B981" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="BtnThemMoi_Click"/>
-                    <Button x:Name="BtnLuu" Content="💾 Lưu Dữ Liệu" Width="120" Height="35" Background="#2563EB" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="BtnLuu_Click"/>
-                </StackPanel>
-
-                <!-- NÚT XÓA KHÁCH HÀNG (ADMIN/BÁN HÀNG) -->
-                <Border x:Name="PanelThaoTac" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="0,15,0,0" IsEnabled="False">
-                    <StackPanel>
-                        <TextBlock Text="--- THAO TÁC QUẢN TRỊ ---" FontSize="11" FontWeight="Bold" Foreground="#64748B" Margin="0,0,0,8"/>
-                        <Button x:Name="BtnXoaKhachHang" Content="🗑️ Xóa Khách Hàng Này" Height="35" Background="#DC2626" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="BtnXoaKhachHang_Click"/>
+                    <!-- NHÓM NÚT LƯU & THÊM MỚI -->
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,15">
+                        <Button x:Name="BtnThemMoi" Content="➕ Tạo Form Mới" Width="110" Height="35" Margin="0,0,10,0" Background="#10B981" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="BtnThemMoi_Click"/>
+                        <Button x:Name="BtnLuu" Content="💾 Lưu Dữ Liệu" Width="120" Height="35" Background="#2563EB" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="BtnLuu_Click"/>
                     </StackPanel>
-                </Border>
+
+                    <!-- NÚT XÓA KHÁCH HÀNG (ADMIN/BÁN HÀNG) -->
+                    <Border x:Name="PanelThaoTac" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="0,15,0,0" IsEnabled="False">
+                        <StackPanel>
+                            <TextBlock Text="--- THAO TÁC QUẢN TRỊ ---" FontSize="11" FontWeight="Bold" Foreground="#64748B" Margin="0,0,0,8"/>
+                            <Button x:Name="BtnXoaKhachHang" Content="🗑️ Xóa Khách Hàng Này" Height="35" Background="#DC2626" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="BtnXoaKhachHang_Click"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
             </StackPanel>
         </ScrollViewer>
     </Grid>

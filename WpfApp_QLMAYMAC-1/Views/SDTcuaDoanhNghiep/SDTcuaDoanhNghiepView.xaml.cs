@@ -42,6 +42,7 @@ namespace WpfApp_QLMAYMAC_1.Views.SDTcuaDoanhNghiep
         }
 
         private int _selectedId = 0; // ID của SĐT đang được chọn
+        private bool _coQuyenThaoTac = false;
 
         public SDTcuaDoanhNghiepView()
         {
@@ -51,9 +52,24 @@ namespace WpfApp_QLMAYMAC_1.Views.SDTcuaDoanhNghiep
 
         private async void View_Loaded(object sender, RoutedEventArgs e)
         {
+            PhanQuyenGiaoDien();
             await LoadKhachHangComboBox();
             await LoadDanhSach();
             LamMoiForm();
+        }
+
+        // Theo nghiệp vụ: Admin + "Bán hàng - Quản lý" được Thêm/Sửa/Xóa.
+        // "Giao hàng - Quản lý" chỉ Xem + Tìm (ẩn nút Thêm/Sửa/Xóa và các control nhập liệu).
+        private void PhanQuyenGiaoDien()
+        {
+            bool laAdmin = PhienLamViec.VaiTro == "Admin - Admin" || PhienLamViec.MaNhanVien == "NV001";
+            bool laQuanLyBanHang = PhienLamViec.VaiTro == "Bán hàng - Quản lý" || laAdmin;
+            _coQuyenThaoTac = laQuanLyBanHang;
+
+            CmbKhachHang.IsEnabled = _coQuyenThaoTac;
+            txtSoDienThoai.IsEnabled = _coQuyenThaoTac;
+            PanelNutThaoTac.Visibility = _coQuyenThaoTac ? Visibility.Visible : Visibility.Collapsed;
+            btnXoa.Visibility = _coQuyenThaoTac ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private async Task LoadKhachHangComboBox()
@@ -103,8 +119,8 @@ namespace WpfApp_QLMAYMAC_1.Views.SDTcuaDoanhNghiep
                 txtSoDienThoai.Text = item.SoDienThoai;
                 CmbKhachHang.SelectedValue = item.MaKh;
 
-                btnSua.IsEnabled = true;
-                btnXoa.IsEnabled = true;
+                btnSua.IsEnabled = _coQuyenThaoTac;
+                btnXoa.IsEnabled = _coQuyenThaoTac;
                 btnThem.IsEnabled = false;
                 ShowMessage($"Đang chọn SĐT: {item.SoDienThoai}", false);
             }
@@ -126,12 +142,13 @@ namespace WpfApp_QLMAYMAC_1.Views.SDTcuaDoanhNghiep
 
             btnSua.IsEnabled = false;
             btnXoa.IsEnabled = false;
-            btnThem.IsEnabled = true;
+            btnThem.IsEnabled = _coQuyenThaoTac;
             ShowMessage("Sẵn sàng để thêm mới.", false);
         }
 
         private async void BtnThem_Click(object sender, RoutedEventArgs e)
         {
+            if (!_coQuyenThaoTac) { ShowMessage("Bạn không có quyền thực hiện thao tác này!", true); return; }
             if (!ValidateInput()) return;
 
             // Trong BtnThem_Click và BtnSua_Click
@@ -163,7 +180,7 @@ namespace WpfApp_QLMAYMAC_1.Views.SDTcuaDoanhNghiep
 
         private async void BtnSua_Click(object sender, RoutedEventArgs e)
         {
-            if (_selectedId == 0 || !ValidateInput()) return;
+            if (!_coQuyenThaoTac || _selectedId == 0 || !ValidateInput()) return;
 
             // Trong BtnThem_Click và BtnSua_Click
             var request = new
@@ -193,7 +210,7 @@ namespace WpfApp_QLMAYMAC_1.Views.SDTcuaDoanhNghiep
 
         private async void BtnXoa_Click(object sender, RoutedEventArgs e)
         {
-            if (_selectedId == 0) return;
+            if (!_coQuyenThaoTac || _selectedId == 0) return;
 
             var confirm = MessageBox.Show($"Bạn có chắc muốn xóa số điện thoại này?", "Xác nhận xóa", MessageBoxButton.YesNo, MessageBoxImage.Warning);
             if (confirm == MessageBoxResult.Yes)

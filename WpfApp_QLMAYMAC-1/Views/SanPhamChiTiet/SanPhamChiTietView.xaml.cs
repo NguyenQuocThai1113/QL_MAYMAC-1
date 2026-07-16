@@ -52,9 +52,27 @@ namespace WpfApp_QLMAYMAC_1.Views.SanPhamChiTiet
             InitializeComponent();
             this.Loaded += async (s, e) =>
             {
+                PhanQuyenGiaoDien();
                 await LoadAllComboBoxes();
                 LoadDanhSach();
             };
+        }
+
+        // Theo nghiệp vụ: CHỈ ADMIN được Thêm/Sửa/Ngừng kinh doanh Sản phẩm Chi tiết (SKU).
+        // Các role khác (Sản xuất-QL, QC-QL, Bán hàng-QL) chỉ được Xem + Tìm kiếm.
+        private void PhanQuyenGiaoDien()
+        {
+            bool laAdmin = PhienLamViec.VaiTro == "Admin - Admin" || PhienLamViec.MaNhanVien == "NV001";
+
+            BtnThemMoi.Visibility = laAdmin ? Visibility.Visible : Visibility.Collapsed;
+            BtnLuu.Visibility = laAdmin ? Visibility.Visible : Visibility.Collapsed;
+
+            CmbLoaiSPForm.IsEnabled = laAdmin;
+            CmbSanPham.IsEnabled = laAdmin;
+            CmbMauSac.IsEnabled = laAdmin;
+            CmbKichThuoc.IsEnabled = laAdmin;
+            TxtTenSpct.IsReadOnly = !laAdmin;
+            CmbTrangThai.IsEnabled = laAdmin;
         }
 
         // Nạp song song các ComboBox để giao diện load siêu mượt
@@ -169,7 +187,8 @@ namespace WpfApp_QLMAYMAC_1.Views.SanPhamChiTiet
             if (DgSanPhamChiTiet.SelectedItem is SanPhamChiTietDTO row)
             {
                 _selectedMaSpct = row.MaSpct;
-                PanelThaoTac.IsEnabled = true;
+                bool laAdmin = PhienLamViec.VaiTro == "Admin - Admin" || PhienLamViec.MaNhanVien == "NV001";
+                PanelThaoTac.IsEnabled = laAdmin;
 
                 var chiTiet = await ApiClient.Instance.GetAsync<SanPhamChiTietDTO>($"sanphamchitiet/{_selectedMaSpct}");
                 if (chiTiet != null)

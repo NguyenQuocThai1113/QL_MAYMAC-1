@@ -87,6 +87,8 @@ namespace WpfApp_QLMAYMAC_1.Views.Kho
         private string _selectedMaLo = "";
         private string _selectedMaSPCT = "";
         private List<ChiTietKhoDTO> _currentListSKU = new List<ChiTietKhoDTO>();
+        private bool _laAdmin = false;
+        private bool _laQuanLyQC = false;
 
         public KhoView()
         {
@@ -97,13 +99,18 @@ namespace WpfApp_QLMAYMAC_1.Views.Kho
             };
         }
 
-        // CHỈ ADMIN (GIÁM ĐỐC) MỚI ĐƯỢC THẤY VÀ BẤM NÚT CHỐT LÔ
+        // Theo nghiệp vụ:
+        // - Admin: Xem + Đổi trạng thái kho + Chốt lô (duy nhất Admin).
+        // - QL Kho: Xem + Đổi trạng thái kho của chi tiết lô (không Kiểm định, không Chốt lô).
+        // - QL Kiểm định Chất lượng: Xem + Kiểm định chi tiết lô (nút Lưu QC).
+        // - QL Sản xuất, QL Bán hàng: chỉ Xem (ẩn hết nút QC và Chốt lô).
         private void PhanQuyenGiaoDien()
         {
-            bool laAdmin = PhienLamViec.VaiTro == "Ban Giám đốc - Giám đốc" ||
-                           PhienLamViec.MaNhanVien == "NV001";
+            _laAdmin = PhienLamViec.VaiTro == "Admin - Admin" || PhienLamViec.MaNhanVien == "NV001";
+            _laQuanLyQC = PhienLamViec.VaiTro == "Kiểm định Chất lượng - Quản lý" || _laAdmin;
 
-            PanelChotLo.Visibility = laAdmin ? Visibility.Visible : Visibility.Collapsed;
+            PanelChotLo.Visibility = _laAdmin ? Visibility.Visible : Visibility.Collapsed;
+            PanelDanhGiaQC.Visibility = _laQuanLyQC ? Visibility.Visible : Visibility.Collapsed;
         }
 
         // --- BƯỚC 1: TẢI DANH SÁCH LÔ TRONG KHO (GET /ChitietLoTonKho/lo) ---
@@ -178,7 +185,7 @@ namespace WpfApp_QLMAYMAC_1.Views.Kho
                 CmbTrangThaiQC.SelectedValue = sku.TrangThaiKiemDinh.ToString();
 
                 bool isDaChot = (sku.TrangThaiKiemDinh == 3);
-                BtnLuuQC.IsEnabled = !isDaChot;
+                BtnLuuQC.IsEnabled = !isDaChot && _laQuanLyQC;
 
                 // Khóa input nếu đã chốt QC
                 TxtNhapQcDat.IsReadOnly = isDaChot;
@@ -204,6 +211,10 @@ namespace WpfApp_QLMAYMAC_1.Views.Kho
         // --- BƯỚC 4: LƯU ĐÁNH GIÁ QC CHO TỪNG SKU (PUT /ChitietLoTonKho/kiem-dinh) ---
         private async void BtnLuuQC_Click(object sender, RoutedEventArgs e)
         {
+            if (!_laQuanLyQC)
+            {
+                ShowMessage("Bạn không có quyền thực hiện Kiểm định chất lượng!", true); return;
+            }
             if (string.IsNullOrEmpty(_selectedMaLo) || string.IsNullOrEmpty(_selectedMaSPCT))
             {
                 ShowMessage("Vui lòng chọn 1 SKU từ danh sách kệ kho bên trên!", true); return;
@@ -244,6 +255,10 @@ namespace WpfApp_QLMAYMAC_1.Views.Kho
         // --- BƯỚC 5: ADMIN CHỐT LÔ SẢN XUẤT (PUT /ChitietLoTonKho/chot-lo/{maLo}) ---
         private async void BtnChotLo_Click(object sender, RoutedEventArgs e)
         {
+            if (!_laAdmin)
+            {
+                ShowMessage("Chỉ Admin mới có quyền Chốt Lô!", true); return;
+            }
             if (string.IsNullOrEmpty(_selectedMaLo))
             {
                 ShowMessage("Vui lòng chọn Lô cần chốt từ bảng số 1!", true); return;

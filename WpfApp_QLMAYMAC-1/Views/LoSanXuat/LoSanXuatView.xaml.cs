@@ -115,9 +115,31 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
             DgChiTietLo.ItemsSource = _tempChiTietLos;
             this.Loaded += async (s, e) =>
             {
+                PhanQuyenGiaoDien();
                 await LoadComboboxes();
                 LoadDanhSachLo();
             };
+        }
+
+        // Theo nghiệp vụ:
+        // - Admin: Tạo/Sửa/Xóa Lô, đổi trạng thái sản xuất.
+        // - QL Sản xuất: CHỈ được đổi trạng thái sản xuất (không được Tạo/Xóa Lô).
+        // - QL Kho: CHỈ Xem + Tìm kiếm.
+        private bool _laAdmin, _laQuanLySanXuat, _laQuanLyKho;
+        private void PhanQuyenGiaoDien()
+        {
+            string vaiTro = PhienLamViec.VaiTro?.Trim() ?? "";
+            _laAdmin = vaiTro == "Admin - Admin" || PhienLamViec.MaNhanVien == "NV001";
+            _laQuanLySanXuat = vaiTro == "Sản xuất - Quản lý" || _laAdmin;
+            _laQuanLyKho = vaiTro == "Kho - Quản lý" || _laAdmin;
+
+            // Chỉ Admin được Tạo lô mới / Xóa lô
+            BtnThemMoi.Visibility = _laAdmin ? Visibility.Visible : Visibility.Collapsed;
+            PanelThaoTac.Visibility = _laAdmin ? Visibility.Visible : Visibility.Collapsed;
+
+            // Admin + QL Sản xuất được phép Lưu (tạo lô hoặc đổi trạng thái SX); QL Kho chỉ xem
+            BtnLuu.Visibility = (_laAdmin || _laQuanLySanXuat) ? Visibility.Visible : Visibility.Collapsed;
+            CmbTrangThaiSX.IsEnabled = (_laAdmin || _laQuanLySanXuat);
         }
 
         private async Task LoadComboboxes()

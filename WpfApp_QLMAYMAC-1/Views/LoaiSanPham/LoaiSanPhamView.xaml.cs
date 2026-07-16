@@ -34,7 +34,22 @@ namespace WpfApp_QLMAYMAC_1.Views.LoaiSanPham
         public LoaiSanPhamView()
         {
             InitializeComponent();
-            this.Loaded += (s, e) => LoadDanhSach();
+            this.Loaded += (s, e) => { PhanQuyenGiaoDien(); LoadDanhSach(); };
+        }
+
+        // Theo nghiệp vụ: CHỈ ADMIN được Thêm/Sửa/Ngừng kinh doanh Loại sản phẩm.
+        // Các role khác (Sản xuất-QL, QC-QL, Bán hàng-QL) chỉ được Xem + Tìm kiếm.
+        private void PhanQuyenGiaoDien()
+        {
+            bool laAdmin = PhienLamViec.VaiTro == "Admin - Admin" || PhienLamViec.MaNhanVien == "NV001";
+
+            BtnThemMoi.Visibility = laAdmin ? Visibility.Visible : Visibility.Collapsed;
+            BtnLuu.Visibility = laAdmin ? Visibility.Visible : Visibility.Collapsed;
+            PanelThaoTac.Visibility = laAdmin ? Visibility.Visible : Visibility.Collapsed;
+
+            TxtTenLoai.IsReadOnly = !laAdmin;
+            TxtMoTa.IsReadOnly = !laAdmin;
+            CmbTrangThai.IsEnabled = laAdmin;
         }
 
         private async void LoadDanhSach()
@@ -61,7 +76,8 @@ namespace WpfApp_QLMAYMAC_1.Views.LoaiSanPham
                 TxtMoTa.Text = row.MoTa ?? "";
                 CmbTrangThai.SelectedIndex = row.TrangThai == 1 ? 0 : 1;
 
-                PanelThaoTac.IsEnabled = true;
+                bool laAdmin = PhienLamViec.VaiTro == "Admin - Admin" || PhienLamViec.MaNhanVien == "NV001";
+                PanelThaoTac.IsEnabled = laAdmin;
                 ShowMessage($"Đang chọn loại: {row.TenLoai}", isError: false);
             }
         }

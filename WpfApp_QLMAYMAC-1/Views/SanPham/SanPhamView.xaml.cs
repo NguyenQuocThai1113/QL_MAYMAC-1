@@ -48,7 +48,23 @@ namespace WpfApp_QLMAYMAC_1.Views.SanPham
         public SanPhamView()
         {
             InitializeComponent();
-            this.Loaded += async (s, e) => { await LoadLoaiSanPham(); LoadDanhSach(); };
+            this.Loaded += async (s, e) => { PhanQuyenGiaoDien(); await LoadLoaiSanPham(); LoadDanhSach(); };
+        }
+
+        // Theo nghiệp vụ: CHỈ ADMIN được Thêm/Sửa Sản phẩm.
+        // Các role khác (Sản xuất-QL, QC-QL, Bán hàng-QL) chỉ được Xem + Tìm + Chi tiết.
+        private void PhanQuyenGiaoDien()
+        {
+            bool laAdmin = PhienLamViec.VaiTro == "Admin - Admin" || PhienLamViec.MaNhanVien == "NV001";
+
+            BtnThemMoi.Visibility = laAdmin ? Visibility.Visible : Visibility.Collapsed;
+            BtnLuu.Visibility = laAdmin ? Visibility.Visible : Visibility.Collapsed;
+
+            TxtTenSP.IsReadOnly = !laAdmin;
+            CmbLoaiSP.IsEnabled = laAdmin;
+            TxtDonVi.IsReadOnly = !laAdmin;
+            TxtMoTa.IsReadOnly = !laAdmin;
+            CmbTrangThai.IsEnabled = laAdmin;
         }
 
         private async Task LoadLoaiSanPham()

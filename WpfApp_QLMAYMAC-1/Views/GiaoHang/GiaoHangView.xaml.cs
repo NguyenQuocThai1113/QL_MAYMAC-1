@@ -112,15 +112,27 @@ namespace WpfApp_QLMAYMAC_1.Views.GiaoHang
         private List<PhieuXuatKhaDungDTO> _allPhieuXuatKhaDung = new List<PhieuXuatKhaDungDTO>();
         // SỬA: Đã thêm biến này vào để tránh lỗi "does not exist in the current context"
         private List<KhachHangComboDTO> _allKhachHangs = new List<KhachHangComboDTO>();
+        private bool _laQuanLyGiaoHang = false;
 
         public GiaoHangView()
         {
             InitializeComponent();
             this.Loaded += async (s, e) =>
             {
+                PhanQuyenGiaoDien();
                 await LoadComboboxChung();
                 LoadDanhSachGiaoHang();
             };
+        }
+
+        // Theo nghiệp vụ: CHỈ "Giao hàng - Quản lý" (hoặc Admin) được Lập phiếu giao hàng VÀ Cập nhật tiến độ.
+        // Admin + Bán hàng-QL chỉ Xem + Tìm (ẩn form lập phiếu + panel tiến độ).
+        private void PhanQuyenGiaoDien()
+        {
+            bool laAdmin = PhienLamViec.VaiTro == "Admin - Admin" || PhienLamViec.MaNhanVien == "NV001";
+            _laQuanLyGiaoHang = PhienLamViec.VaiTro == "Giao hàng - Quản lý" || laAdmin;
+
+            PanelLapPhieuGiao.Visibility = _laQuanLyGiaoHang ? Visibility.Visible : Visibility.Collapsed;
         }
 
         // --- TẢI DANH SÁCH TÀI XẾ, PHIẾU XUẤT KHẢ DỤNG VÀ KHÁCH HÀNG ---
@@ -214,7 +226,7 @@ namespace WpfApp_QLMAYMAC_1.Views.GiaoHang
                 BtnLuuPhieuGiao.Background = Brushes.Gray;
 
                 // Mở khung Cập nhật tiến độ chuyến xe
-                PanelTienDo.Visibility = Visibility.Visible;
+                PanelTienDo.Visibility = _laQuanLyGiaoHang ? Visibility.Visible : Visibility.Collapsed;
                 CmbCapNhatTrangThai.SelectedValue = row.TrangThaiGiaoHang.ToString();
                 TxtGhiChuTienDo.Text = row.GhiChu ?? "";
 
@@ -256,8 +268,8 @@ namespace WpfApp_QLMAYMAC_1.Views.GiaoHang
             CmbTaiXe.SelectedIndex = -1;
 
             TxtTrangThaiBanner.Text = "💡 Hãy chọn Phiếu xuất kho để tạo chuyến xe mới.";
-            BtnLuuPhieuGiao.IsEnabled = true;
-            BtnLuuPhieuGiao.Background = new SolidColorBrush(Color.FromRgb(37, 99, 235));
+            BtnLuuPhieuGiao.IsEnabled = _laQuanLyGiaoHang;
+            BtnLuuPhieuGiao.Background = _laQuanLyGiaoHang ? new SolidColorBrush(Color.FromRgb(37, 99, 235)) : Brushes.Gray;
             PanelTienDo.Visibility = Visibility.Collapsed;
             ShowMsg("Nhập thông tin và chọn Tài xế để lưu Phiếu Giao Hàng.", false);
         }

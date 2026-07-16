@@ -64,7 +64,7 @@
         <!-- CỘT PHẢI: FORM MASTER & DANH SÁCH CHI TIẾT SẢN PHẨM        -->
         <!-- ========================================================== -->
         <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
-            <StackPanel Margin="5,0,0,0">
+            <StackPanel x:Name="PanelFormChinh" Margin="5,0,0,0">
                 <TextBlock Text="--- THÔNG TIN CHUNG ĐƠN HÀNG ---" FontSize="14" FontWeight="Bold" Foreground="#2563EB" Margin="0,0,0,12"/>
 
                 <Border x:Name="BannerKhoaDon" Background="#FEF2F2" BorderBrush="#F87171" BorderThickness="1" CornerRadius="4" Padding="10" Margin="0,0,0,10" Visibility="Collapsed">

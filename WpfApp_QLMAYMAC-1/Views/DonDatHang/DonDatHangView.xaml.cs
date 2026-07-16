@@ -125,6 +125,7 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
 
         private List<SanPhamComboDTO> _allSanPhams = new List<SanPhamComboDTO>();
         private List<SanPhamChiTietComboDTO> _allSpcts = new List<SanPhamChiTietComboDTO>();
+        private bool _coQuyenThaoTac = false;
 
         public DonDatHangView()
         {
@@ -132,9 +133,21 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
             DgChiTietDon.ItemsSource = _tempChiTiets;
             this.Loaded += async (s, e) =>
             {
+                PhanQuyenGiaoDien();
                 await LoadComboboxes();
                 LoadDanhSachDonHang();
             };
+        }
+
+        // Theo nghiệp vụ: CHỈ Admin + "Bán hàng - Quản lý" được Tạo/Sửa/Duyệt/Hủy đơn hàng.
+        // "Giao hàng - Quản lý" và "Kho - Quản lý" chỉ Xem + Chi tiết + Tìm kiếm (ẩn toàn bộ form bên phải và PanelThaoTac).
+        private void PhanQuyenGiaoDien()
+        {
+            bool laAdmin = PhienLamViec.VaiTro == "Admin - Admin" || PhienLamViec.MaNhanVien == "NV001";
+            bool laQuanLyBanHang = PhienLamViec.VaiTro == "Bán hàng - Quản lý" || laAdmin;
+            _coQuyenThaoTac = laQuanLyBanHang;
+
+            PanelFormChinh.Visibility = _coQuyenThaoTac ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private async Task LoadComboboxes()
@@ -270,7 +283,7 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
 
         private void KiemTraTrangThaiKhoaForm()
         {
-            bool laChuaDuyet = (_currentTrangThai == 0);
+            bool laChuaDuyet = (_currentTrangThai == 0) && _coQuyenThaoTac;
             BannerKhoaDon.Visibility = laChuaDuyet ? Visibility.Collapsed : Visibility.Visible;
             CmbKhachHang.IsEnabled = laChuaDuyet;
             CmbNguoiDaiDien.IsEnabled = laChuaDuyet;
@@ -346,6 +359,7 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
 
         private async void BtnLuu_Click(object sender, RoutedEventArgs e)
         {
+            if (!_coQuyenThaoTac) { ShowMessage("Bạn không có quyền thực hiện thao tác này!", true); return; }
             if (CmbKhachHang.SelectedValue == null) { ShowMessage("Vui lòng chọn Khách Hàng!", true); return; }
             if (CmbNguoiDaiDien.SelectedValue == null) { ShowMessage("Vui lòng chọn người nhận hàng!", true); return; }
             if (CmbSoDienThoai.SelectedValue == null) { ShowMessage("Vui lòng chọn số điện thoại!", true); return; }
@@ -429,7 +443,7 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
 
         private async void BtnDuyetDon_Click(object sender, RoutedEventArgs e)
         {
-            if (string.IsNullOrEmpty(_selectedMaDonHang) || _currentTrangThai != 0) return;
+            if (!_coQuyenThaoTac || string.IsNullOrEmpty(_selectedMaDonHang) || _currentTrangThai != 0) return;
             if (MessageBox.Show($"Duyệt đơn đặt hàng {_selectedMaDonHang} để chuyển xuống Xưởng sản xuất?", "Xác nhận duyệt", MessageBoxButton.YesNo, MessageBoxImage.Information) == MessageBoxResult.Yes)
             {
                 await ThayDoiTrangThaiDon("duyet");
@@ -438,7 +452,7 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
 
         private async void BtnHuyDon_Click(object sender, RoutedEventArgs e)
         {
-            if (string.IsNullOrEmpty(_selectedMaDonHang) || _currentTrangThai != 0) return;
+            if (!_coQuyenThaoTac || string.IsNullOrEmpty(_selectedMaDonHang) || _currentTrangThai != 0) return;
             if (MessageBox.Show($"Xác nhận HỦY đơn đặt hàng {_selectedMaDonHang}?", "Xác nhận hủy", MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes)
             {
                 await ThayDoiTrangThaiDon("huy");

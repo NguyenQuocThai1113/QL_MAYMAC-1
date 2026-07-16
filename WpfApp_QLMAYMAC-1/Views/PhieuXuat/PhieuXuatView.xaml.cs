@@ -21,12 +21,24 @@ namespace WpfApp_QLMAYMAC_1.Views.PhieuXuat
         private ObservableCollection<ChiTietXuatTam> _danhSachChiTiet = new();
         private List<SkuTonKhoDTO> _listSkuHienTai = new();
         private string _selectedMaPhieu = "";
+        private bool _laQuanLyKho = false;
 
         public PhieuXuatView()
         {
             InitializeComponent();
             DgChiTietPhieu.ItemsSource = _danhSachChiTiet;
-            this.Loaded += async (s, e) => { await LoadCombobox(); LoadDanhSach(); };
+            this.Loaded += async (s, e) => { PhanQuyenGiaoDien(); await LoadCombobox(); LoadDanhSach(); };
+        }
+
+        // Theo nghiệp vụ: CHỈ "Kho - Quản lý" (hoặc Admin) được Lập phiếu xuất kho VÀ Hủy phiếu xuất kho.
+        // Các role khác chỉ được Xem + Tìm kiếm.
+        private void PhanQuyenGiaoDien()
+        {
+            bool laAdmin = PhienLamViec.VaiTro == "Admin - Admin" || PhienLamViec.MaNhanVien == "NV001";
+            _laQuanLyKho = PhienLamViec.VaiTro == "Kho - Quản lý" || laAdmin;
+
+            ScrollPanelLapPhieu.Visibility = _laQuanLyKho ? Visibility.Visible : Visibility.Collapsed;
+            BtnHuyPhieu.Visibility = _laQuanLyKho ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private async Task LoadCombobox()
@@ -71,7 +83,7 @@ namespace WpfApp_QLMAYMAC_1.Views.PhieuXuat
             if (DgPhieuXuat.SelectedItem is PhieuXuatDTO row)
             {
                 _selectedMaPhieu = row.MaPhieu;
-                PanelThaoTac.IsEnabled = true;
+                PanelThaoTac.IsEnabled = _laQuanLyKho;
             }
         }
 

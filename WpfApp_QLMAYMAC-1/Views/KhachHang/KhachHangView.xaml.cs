@@ -36,11 +36,23 @@ namespace WpfApp_QLMAYMAC_1.Views.KhachHang
         }
 
         private int _selectedMaKH = 0;
+        private bool _coQuyenThaoTac = false;
 
         public KhachHangView()
         {
             InitializeComponent();
-            this.Loaded += (s, e) => LoadDanhSach();
+            this.Loaded += (s, e) => { PhanQuyenGiaoDien(); LoadDanhSach(); };
+        }
+
+        // Theo nghiệp vụ: Admin + "Bán hàng - Quản lý" được Thêm/Sửa/Xóa.
+        // "Giao hàng - Quản lý" chỉ Xem + Tìm (ẩn form nhập liệu, nút Lưu, nút Xóa).
+        private void PhanQuyenGiaoDien()
+        {
+            bool laAdmin = PhienLamViec.VaiTro == "Admin - Admin" || PhienLamViec.MaNhanVien == "NV001";
+            bool laQuanLyBanHang = PhienLamViec.VaiTro == "Bán hàng - Quản lý" || laAdmin;
+            _coQuyenThaoTac = laQuanLyBanHang;
+
+            PanelNhapLieu.Visibility = _coQuyenThaoTac ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private async void LoadDanhSach(string? tuKhoa = null)
@@ -86,7 +98,7 @@ namespace WpfApp_QLMAYMAC_1.Views.KhachHang
                 TxtTenKH.Text = row.TenKH;
                 TxtTongSoDon.Text = row.TongSoDonDaDat.ToString();
 
-                PanelThaoTac.IsEnabled = true;
+                PanelThaoTac.IsEnabled = _coQuyenThaoTac;
                 ShowMessage($"Đang chọn khách hàng: {row.TenKH}", false);
             }
         }
@@ -109,6 +121,7 @@ namespace WpfApp_QLMAYMAC_1.Views.KhachHang
         // --- LƯU (TẠO MỚI HOẶC CẬP NHẬT) ---
         private async void BtnLuu_Click(object sender, RoutedEventArgs e)
         {
+            if (!_coQuyenThaoTac) { ShowMessage("Bạn không có quyền thực hiện thao tác này!", true); return; }
             if (string.IsNullOrWhiteSpace(TxtTenKH.Text))
             {
                 ShowMessage("Tên Khách hàng không được để trống!", true);
@@ -163,7 +176,7 @@ namespace WpfApp_QLMAYMAC_1.Views.KhachHang
         // --- XÓA KHÁCH HÀNG ---
         private async void BtnXoaKhachHang_Click(object sender, RoutedEventArgs e)
         {
-            if (_selectedMaKH == 0) return;
+            if (!_coQuyenThaoTac || _selectedMaKH == 0) return;
 
             // Cảnh báo nghiệp vụ xóa
             var confirm = MessageBox.Show(

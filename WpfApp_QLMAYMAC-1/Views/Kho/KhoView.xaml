@@ -78,35 +78,37 @@
 
                 <TextBlock Text="--- ĐÁNH GIÁ KIỂM ĐỊNH CHẤT LƯỢNG (QC) ---" FontSize="13" FontWeight="Bold" Foreground="#10B981" Margin="0,0,0,10"/>
 
-                <Grid Margin="0,0,0,10">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="10"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0">
-                        <TextBlock Text="SL QC Đạt Chuẩn *:" Margin="0,0,0,4" FontSize="12" FontWeight="SemiBold" Foreground="Green"/>
-                        <TextBox x:Name="TxtNhapQcDat" Height="32" Padding="6,0" VerticalContentAlignment="Center"/>
-                    </StackPanel>
-                    <StackPanel Grid.Column="2">
-                        <TextBlock Text="SL QC Bị Lỗi *:" Margin="0,0,0,4" FontSize="12" FontWeight="SemiBold" Foreground="Red"/>
-                        <TextBox x:Name="TxtNhapQcLoi" Height="32" Padding="6,0" VerticalContentAlignment="Center"/>
-                    </StackPanel>
-                </Grid>
+                <StackPanel x:Name="PanelDanhGiaQC" Margin="0,0,0,15">
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="SL QC Đạt Chuẩn *:" Margin="0,0,0,4" FontSize="12" FontWeight="SemiBold" Foreground="Green"/>
+                            <TextBox x:Name="TxtNhapQcDat" Height="32" Padding="6,0" VerticalContentAlignment="Center"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="SL QC Bị Lỗi *:" Margin="0,0,0,4" FontSize="12" FontWeight="SemiBold" Foreground="Red"/>
+                            <TextBox x:Name="TxtNhapQcLoi" Height="32" Padding="6,0" VerticalContentAlignment="Center"/>
+                        </StackPanel>
+                    </Grid>
 
-                <StackPanel Margin="0,0,0,15">
-                    <TextBlock Text="Trạng Thái Kiểm Định SKU:" Margin="0,0,0,4" FontSize="12" FontWeight="SemiBold"/>
-                    <ComboBox x:Name="CmbTrangThaiQC" Height="32" Padding="6,4" SelectedValuePath="Tag">
-                        <ComboBoxItem Content="0: Chưa kiểm định" Tag="0"/>
-                        <ComboBoxItem Content="1: Đang kiểm định" Tag="1"/>
-                        <ComboBoxItem Content="2: ⚠️ Chưa đạt - Cần may sửa lỗi" Tag="2"/>
-                        <ComboBoxItem Content="3: ✔ Đã đạt chất lượng" Tag="3"/>
-                    </ComboBox>
+                    <StackPanel Margin="0,0,0,15">
+                        <TextBlock Text="Trạng Thái Kiểm Định SKU:" Margin="0,0,0,4" FontSize="12" FontWeight="SemiBold"/>
+                        <ComboBox x:Name="CmbTrangThaiQC" Height="32" Padding="6,4" SelectedValuePath="Tag">
+                            <ComboBoxItem Content="0: Chưa kiểm định" Tag="0"/>
+                            <ComboBoxItem Content="1: Đang kiểm định" Tag="1"/>
+                            <ComboBoxItem Content="2: ⚠️ Chưa đạt - Cần may sửa lỗi" Tag="2"/>
+                            <ComboBoxItem Content="3: ✔ Đã đạt chất lượng" Tag="3"/>
+                        </ComboBox>
+                    </StackPanel>
+
+                    <Button x:Name="BtnLuuQC" Content="💾 LƯU ĐÁNH GIÁ QC SẢN PHẨM NÀY" Height="38" Background="#10B981" Foreground="White" FontWeight="Bold" BorderThickness="0" Margin="0,0,0,0" Click="BtnLuuQC_Click"/>
                 </StackPanel>
 
-                <TextBlock x:Name="TxtThongBao" FontWeight="Medium" TextWrapping="Wrap" Margin="0,0,0,12"/>
-
-                <Button x:Name="BtnLuuQC" Content="💾 LƯU ĐÁNH GIÁ QC SẢN PHẨM NÀY" Height="38" Background="#10B981" Foreground="White" FontWeight="Bold" BorderThickness="0" Margin="0,0,0,20" Click="BtnLuuQC_Click"/>
+                <TextBlock x:Name="TxtThongBao" FontWeight="Medium" TextWrapping="Wrap" Margin="0,12,0,12"/>
 
                 <Border x:Name="PanelChotLo" Background="#FEF2F2" BorderBrush="#FECACA" BorderThickness="1" CornerRadius="6" Padding="12">
                     <StackPanel>

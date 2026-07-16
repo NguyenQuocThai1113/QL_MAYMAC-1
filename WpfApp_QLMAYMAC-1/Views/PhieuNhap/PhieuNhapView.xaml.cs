@@ -25,7 +25,17 @@ namespace WpfApp_QLMAYMAC_1.Views.PhieuNhap
         {
             InitializeComponent();
             DgChiTietPhieu.ItemsSource = _danhSachChiTiet;
-            this.Loaded += async (s, e) => { await LoadCombobox(); LoadDanhSach(); };
+            this.Loaded += async (s, e) => { PhanQuyenGiaoDien(); await LoadCombobox(); LoadDanhSach(); };
+        }
+
+        // Theo nghiệp vụ: CHỈ "Kho - Quản lý" (hoặc Admin) được Lập phiếu nhập kho.
+        // Các role khác (Sản xuất-QL, QC-QL, Bán hàng-QL, Giao hàng-QL...) chỉ được Xem danh sách + Tìm kiếm.
+        private void PhanQuyenGiaoDien()
+        {
+            bool laAdmin = PhienLamViec.VaiTro == "Admin - Admin" || PhienLamViec.MaNhanVien == "NV001";
+            bool laQuanLyKho = PhienLamViec.VaiTro == "Kho - Quản lý" || laAdmin;
+
+            ScrollPanelLapPhieu.Visibility = laQuanLyKho ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private async Task LoadCombobox()

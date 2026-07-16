@@ -24,7 +24,19 @@ namespace WpfApp_QLMAYMAC_1.Views.MauSac
         public MauSacView()
         {
             InitializeComponent();
-            this.Loaded += (s, e) => LoadDanhSach();
+            this.Loaded += (s, e) => { PhanQuyenGiaoDien(); LoadDanhSach(); };
+        }
+
+        // Theo nghiệp vụ: Toàn bộ module Màu Sắc CHỈ Admin được truy cập.
+        // Đề phòng lỗ hổng nếu code gọi trực tiếp view này (menu đã ẩn ở MainWindow).
+        private void PhanQuyenGiaoDien()
+        {
+            bool laAdmin = PhienLamViec.VaiTro == "Admin - Admin" || PhienLamViec.MaNhanVien == "NV001";
+            if (!laAdmin)
+            {
+                MessageBox.Show("Bạn không có quyền truy cập chức năng Quản lý Màu Sắc!", "Từ chối truy cập", MessageBoxButton.OK, MessageBoxImage.Warning);
+                this.IsEnabled = false;
+            }
         }
 
         private async void LoadDanhSach()

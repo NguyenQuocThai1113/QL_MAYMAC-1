@@ -36,7 +36,7 @@
             </DataGrid>
         </DockPanel>
 
-        <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+        <ScrollViewer x:Name="ScrollPanelLapPhieu" Grid.Column="2" VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="5,0,0,0">
                 <TextBlock Text="--- LẬP PHIẾU NHẬP KHO MỚI ---" FontSize="14" FontWeight="Bold" Foreground="#2563EB" Margin="0,0,0,12"/>
 

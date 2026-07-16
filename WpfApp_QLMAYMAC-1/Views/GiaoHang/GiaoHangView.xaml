@@ -78,36 +78,38 @@
                     </StackPanel>
                 </Grid>
 
-                <TextBlock Text="Chọn Phiếu Xuất Kho Khả Dụng *:" Margin="0,0,0,4" FontSize="12" FontWeight="SemiBold"/>
-                <ComboBox x:Name="CmbPhieuXuat" Height="32" Padding="6,4" DisplayMemberPath="Display" SelectedValuePath="MaPhieuXuat" SelectionChanged="CmbPhieuXuat_SelectionChanged" Margin="0,0,0,10"/>
+                <StackPanel x:Name="PanelLapPhieuGiao">
+                    <TextBlock Text="Chọn Phiếu Xuất Kho Khả Dụng *:" Margin="0,0,0,4" FontSize="12" FontWeight="SemiBold"/>
+                    <ComboBox x:Name="CmbPhieuXuat" Height="32" Padding="6,4" DisplayMemberPath="Display" SelectedValuePath="MaPhieuXuat" SelectionChanged="CmbPhieuXuat_SelectionChanged" Margin="0,0,0,10"/>
 
-                <TextBlock Text="Chọn Tài Xế Giao Hàng *:" Margin="0,0,0,4" FontSize="12" FontWeight="SemiBold"/>
-                <ComboBox x:Name="CmbTaiXe" Height="32" Padding="6,4" DisplayMemberPath="Display" SelectedValuePath="MaNv" Margin="0,0,0,10"/>
-                <!-- THAY THẾ TEXTBOX ĐỊA CHỈ BẰNG 3 COMBOBOX NÀY -->
-                <Grid Margin="0,0,0,10">
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="10"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <StackPanel Grid.Column="0">
-                        <TextBlock Text="Người nhận hàng *:" Margin="0,0,0,4" FontSize="12"/>
-                        <ComboBox x:Name="CmbNguoiDaiDien" Height="32" Padding="6,4" DisplayMemberPath="TenNguoiDaiDien" SelectedValuePath="TenNguoiDaiDien"/>
+                    <TextBlock Text="Chọn Tài Xế Giao Hàng *:" Margin="0,0,0,4" FontSize="12" FontWeight="SemiBold"/>
+                    <ComboBox x:Name="CmbTaiXe" Height="32" Padding="6,4" DisplayMemberPath="Display" SelectedValuePath="MaNv" Margin="0,0,0,10"/>
+                    <!-- THAY THẾ TEXTBOX ĐỊA CHỈ BẰNG 3 COMBOBOX NÀY -->
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="10"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <StackPanel Grid.Column="0">
+                            <TextBlock Text="Người nhận hàng *:" Margin="0,0,0,4" FontSize="12"/>
+                            <ComboBox x:Name="CmbNguoiDaiDien" Height="32" Padding="6,4" DisplayMemberPath="TenNguoiDaiDien" SelectedValuePath="TenNguoiDaiDien"/>
+                        </StackPanel>
+                        <StackPanel Grid.Column="2">
+                            <TextBlock Text="Số điện thoại liên hệ *:" Margin="0,0,0,4" FontSize="12"/>
+                            <ComboBox x:Name="CmbSoDienThoai" Height="32" Padding="6,4" DisplayMemberPath="SoDienThoai" SelectedValuePath="SoDienThoai"/>
+                        </StackPanel>
+                    </Grid>
+
+                    <TextBlock Text="Địa chỉ giao hàng thực tế *:" Margin="0,0,0,4" FontSize="12"/>
+                    <ComboBox x:Name="CmbDiaChiGiao" Height="32" Padding="6,4" DisplayMemberPath="DiaChi" SelectedValuePath="DiaChi" Margin="0,0,0,15"/>
+
+                    <TextBlock x:Name="TxtThongBao" FontWeight="Medium" TextWrapping="Wrap" Margin="0,0,0,10"/>
+
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
+                        <Button Content="➕ Lập Phiếu Giao Mới" Width="140" Height="38" Margin="0,0,10,0" Background="#E2E8F0" FontWeight="Bold" Click="BtnMoi_Click"/>
+                        <Button x:Name="BtnLuuPhieuGiao" Content="💾 LƯU PHIẾU GIAO HÀNG" Width="170" Height="38" Background="#2563EB" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="BtnLuuPhieuGiao_Click"/>
                     </StackPanel>
-                    <StackPanel Grid.Column="2">
-                        <TextBlock Text="Số điện thoại liên hệ *:" Margin="0,0,0,4" FontSize="12"/>
-                        <ComboBox x:Name="CmbSoDienThoai" Height="32" Padding="6,4" DisplayMemberPath="SoDienThoai" SelectedValuePath="SoDienThoai"/>
-                    </StackPanel>
-                </Grid>
-
-                <TextBlock Text="Địa chỉ giao hàng thực tế *:" Margin="0,0,0,4" FontSize="12"/>
-                <ComboBox x:Name="CmbDiaChiGiao" Height="32" Padding="6,4" DisplayMemberPath="DiaChi" SelectedValuePath="DiaChi" Margin="0,0,0,15"/>
-
-                <TextBlock x:Name="TxtThongBao" FontWeight="Medium" TextWrapping="Wrap" Margin="0,0,0,10"/>
-
-                <StackPanel Orientation="Horizontal" Margin="0,0,0,20">
-                    <Button Content="➕ Lập Phiếu Giao Mới" Width="140" Height="38" Margin="0,0,10,0" Background="#E2E8F0" FontWeight="Bold" Click="BtnMoi_Click"/>
-                    <Button x:Name="BtnLuuPhieuGiao" Content="💾 LƯU PHIẾU GIAO HÀNG" Width="170" Height="38" Background="#2563EB" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="BtnLuuPhieuGiao_Click"/>
                 </StackPanel>
 
                 <Border x:Name="PanelTienDo" Background="#F0FDF4" BorderBrush="#BBF7D0" BorderThickness="1" CornerRadius="6" Padding="12" Visibility="Collapsed">
