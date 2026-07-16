@@ -1,0 +1,99 @@
+﻿<UserControl x:Class="WpfApp_QLMAYMAC_1.Views.SanPham.SanPhamView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
+             mc:Ignorable="d" 
+             d:DesignHeight="680" d:DesignWidth="1100"
+             Background="White">
+
+    <Grid Margin="20">
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="6*"/>
+            <ColumnDefinition Width="20"/>
+            <ColumnDefinition Width="4*"/>
+        </Grid.ColumnDefinitions>
+
+        <DockPanel Grid.Column="0">
+            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,15">
+                <TextBlock Text="📦 QUẢN LÝ SẢN PHẨM" FontSize="18" FontWeight="Bold" Foreground="#1E3A5F" Margin="0,0,0,10"/>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                    <TextBox x:Name="TxtTimKiem" Width="200" Height="32" Padding="6,0" VerticalContentAlignment="Center" 
+                             Tag="Nhập mã hoặc tên SP..." KeyDown="TxtTimKiem_KeyDown"/>
+                    <TextBlock Text="Loại:" VerticalAlignment="Center" Margin="10,0,5,0" FontWeight="SemiBold"/>
+                    <ComboBox x:Name="CmbLocLoaiSP" Width="140" Height="32" Padding="6,4" DisplayMemberPath="TenLoai" SelectedValuePath="MaLoai" SelectionChanged="CmbLocLoaiSP_SelectionChanged"/>
+                    <Button Content="🔍 Tìm" Width="60" Height="32" Margin="10,0,0,0" Background="#2563EB" Foreground="White" FontWeight="SemiBold" BorderThickness="0" Click="BtnTimKiem_Click"/>
+                    <Button Content="🔄 Làm mới" Width="75" Height="32" Margin="8,0,0,0" Background="#E2E8F0" Click="BtnLamMoi_Click"/>
+                </StackPanel>
+            </StackPanel>
+
+            <DataGrid x:Name="DgSanPham" AutoGenerateColumns="False" IsReadOnly="True" 
+                      SelectionMode="Single" SelectionUnit="FullRow" HeadersVisibility="Column"
+                      GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E2E8F0"
+                      Background="White" RowHeight="35" SelectionChanged="DgSanPham_SelectionChanged">
+                <DataGrid.Columns>
+                    <!-- Binding MaSp thay vì MaSanPham -->
+                    <DataGridTextColumn Header="Mã SP" Binding="{Binding MaSp}" Width="75" FontWeight="Bold"/>
+                    <!-- Binding TenSp thay vì TenSanPham -->
+                    <DataGridTextColumn Header="Tên Sản Phẩm" Binding="{Binding TenSp}" Width="*"/>
+                    <DataGridTextColumn Header="Loại SP" Binding="{Binding TenLoaiSanPham}" Width="120"/>
+                    <DataGridTextColumn Header="Đơn Vị" Binding="{Binding DonVi}" Width="60"/>
+                    <DataGridTextColumn Header="Trạng Thái" Binding="{Binding TenTrangThai}" Width="140"/>
+                </DataGrid.Columns>
+            </DataGrid>
+        </DockPanel>
+
+        <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="5,0,0,0">
+                <TextBlock Text="--- THÔNG TIN CHI TIẾT ---" FontSize="14" FontWeight="Bold" Foreground="#2563EB" Margin="0,0,0,12"/>
+
+                <TextBlock Text="Mã sản phẩm:" Margin="0,0,0,4"/>
+                <TextBox x:Name="TxtMaSP" Height="32" Padding="6,0" IsReadOnly="True" Background="#F1F5F9" Foreground="#64748B" Margin="0,0,0,10" Text="--- Thêm mới sẽ tự tạo ---"/>
+
+                <TextBlock Text="Tên sản phẩm *:" Margin="0,0,0,4"/>
+                <TextBox x:Name="TxtTenSP" Height="32" Padding="6,0" VerticalContentAlignment="Center" Margin="0,0,0,10"/>
+
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="6*"/>
+                        <ColumnDefinition Width="10"/>
+                        <ColumnDefinition Width="4*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Grid.Column="0">
+                        <TextBlock Text="Loại sản phẩm *:" Margin="0,0,0,4"/>
+                        <ComboBox x:Name="CmbLoaiSP" Height="32" Padding="6,4" DisplayMemberPath="TenLoai" SelectedValuePath="MaLoai"/>
+                    </StackPanel>
+                    <StackPanel Grid.Column="2">
+                        <TextBlock Text="Đơn vị tính:" Margin="0,0,0,4"/>
+                        <TextBox x:Name="TxtDonVi" Height="32" Padding="6,0" VerticalContentAlignment="Center" Text="Cái"/>
+                    </StackPanel>
+                </Grid>
+
+                <TextBlock Text="Mô tả sản phẩm:" Margin="0,0,0,4"/>
+                <TextBox x:Name="TxtMoTa" Height="50" Padding="6" TextWrapping="Wrap" VerticalContentAlignment="Top" Margin="0,0,0,10"/>
+
+                <TextBlock Text="Trạng thái kinh doanh:" Margin="0,0,0,4"/>
+                <ComboBox x:Name="CmbTrangThai" Height="32" Padding="6,4" Margin="0,0,0,12">
+                    <ComboBoxItem Content="Đang kinh doanh"/>
+                    <ComboBoxItem Content="Ngừng kinh doanh"/>
+                </ComboBox>
+
+                <TextBlock Text="--- FILE ĐÍNH KÈM (HÌNH &amp; THIẾT KẾ) ---" FontWeight="Bold" Foreground="#64748B" Margin="0,0,0,8"/>
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                    <Button Content="🖼️ Chọn Hình Mới" Width="120" Height="28" Background="#E2E8F0" Margin="0,0,10,0" Click="BtnChonAnh_Click"/>
+                    <Button Content="📐 Chọn File Thiết Kế" Width="130" Height="28" Background="#E2E8F0" Click="BtnChonFile_Click"/>
+                </StackPanel>
+
+                <TextBlock Text="Danh sách file đã chọn / hiện có:" FontSize="11" Foreground="#64748B" Margin="0,0,0,4"/>
+                <ListBox x:Name="LstFiles" Height="70" Background="#F8FAFC" BorderBrush="#E2E8F0" Margin="0,0,0,12" FontSize="11"/>
+
+                <TextBlock x:Name="TxtThongBao" FontWeight="Medium" TextWrapping="Wrap" Margin="0,0,0,10"/>
+
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                    <Button x:Name="BtnThemMoi" Content="➕ Tạo Form Mới" Width="110" Height="35" Margin="0,0,10,0" Background="#10B981" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="BtnThemMoi_Click"/>
+                    <Button x:Name="BtnLuu" Content="💾 Lưu Dữ Liệu" Width="120" Height="35" Background="#2563EB" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="BtnLuu_Click"/>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </Grid>
+</UserControl>
