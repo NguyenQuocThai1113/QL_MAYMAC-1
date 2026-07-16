@@ -37,7 +37,7 @@ namespace WpfApp_QLMAYMAC_1
             // =========================================================================
             // 1. PHÂN QUYỀN CHÍNH XÁC THEO TỪNG ROLE (BỘ PHẬN - CHỨC VỤ)
             // =========================================================================
-            bool laAdmin = vaiTro == "Ban Giám đốc - Giám đốc" || maNV == "NV001";
+            bool laAdmin = vaiTro == "Admin - Admin" || maNV == "NV001";
             bool laQuanLySanXuat = vaiTro == "Sản xuất - Quản lý" || laAdmin;
             bool laQuanLyQC = vaiTro == "Kiểm định Chất lượng - Quản lý" || laAdmin;
             bool laQuanLyKho = vaiTro == "Kho - Quản lý" || laAdmin;

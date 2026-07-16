@@ -16,6 +16,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
         public LoaiSanPhamController(AppDbContext db) => _db = db;
 
         [HttpGet]
+        [Authorize(Roles = "Admin - Admin, Sản xuất - Quản lý, Kiểm định Chất lượng - Quản lý, Bán hàng - Quản lý")]
         public async Task<IActionResult> DanhSach()
         {
             var result = await _db.LoaiSanPhams
@@ -26,6 +27,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
         }
 
         [HttpGet("{id}")]
+        [Authorize(Roles = "Admin - Admin, Sản xuất - Quản lý, Kiểm định Chất lượng - Quản lý, Bán hàng - Quản lý")]
         public async Task<IActionResult> ChiTiet(int id)
         {
             var loai = await _db.LoaiSanPhams.FindAsync(id);

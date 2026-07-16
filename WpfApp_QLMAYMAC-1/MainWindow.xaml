@@ -18,7 +18,7 @@
                 <StackPanel DockPanel.Dock="Top" Background="#2D4D76" Margin="0,0,0,15" >
                     <TextBlock x:Name="TxtXinChao" Text="Xin chào: NV001" Foreground="White" FontWeight="Bold" Margin="10,8,10,2"/>
                     <TextBlock x:Name="TxtMaNV" Text="Mã NV: NV001" Foreground="#93C5FD" FontSize="12" Margin="10,2,10,2"/>
-                    <TextBlock x:Name="TxtChucVu" Text="Chức vụ: Giám đốc" Foreground="#93C5FD" FontSize="12" Margin="10,2,10,8"/>
+                    <TextBlock x:Name="TxtChucVu" Text="Chức vụ: Admin" Foreground="#93C5FD" FontSize="12" Margin="10,2,10,8"/>
                 </StackPanel>
 
                 <Button DockPanel.Dock="Bottom" Content="🚪 Đăng xuất" Height="40" HorizontalContentAlignment="Center"
