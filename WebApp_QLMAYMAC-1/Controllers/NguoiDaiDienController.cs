@@ -73,6 +73,11 @@ namespace WebApp_QLMAYMAC_1.Controllers
             if (nguoi == null)
                 return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy người đại diện." });
 
+            if (!await _db.KhachHangs.AnyAsync(k => k.MaKh == req.MaKh))
+                return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy khách hàng." });
+
+            // Cập nhật cả địa chỉ VÀ mã khách hàng (công ty)
+            nguoi.MaKh = req.MaKh;
             nguoi.TenNguoiDaiDien = req.TenNguoiDaiDien;
             await _db.SaveChangesAsync();
 

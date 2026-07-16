@@ -95,6 +95,9 @@ Click="Menu_KhachHang_Click"/>
                         <Button x:Name="MenuSDTcuaDoanhNghiep" Content="🛒 Quản lý SDT Doanh nghiệp" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
  Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
 Click="Menu_SDTcuaDoanhNghiep_Click"/>
+                        <Button x:Name="MenuDiaChicuaDoanhNghiep" Content="🛒 Quản lý Địa chỉ Doanh nghiệp" Height="40" HorizontalContentAlignment="Left" Padding="15,0"
+ Background="Transparent" Foreground="White" BorderThickness="0" Cursor="Hand" Margin="0,0,0,5"
+Click="Menu_DiaChicuaDoanhNghiep_Click"/>
                     </StackPanel>
 
                 </ScrollViewer>

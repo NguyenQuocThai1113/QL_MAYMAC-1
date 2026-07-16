@@ -73,7 +73,13 @@ namespace WebApp_QLMAYMAC_1.Controllers
             if (sdt == null)
                 return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy số điện thoại." });
 
+            if (!await _db.KhachHangs.AnyAsync(k => k.MaKh == req.MaKh))
+                return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy khách hàng." });
+
+            // Cập nhật cả số điện thoại VÀ mã khách hàng (công ty)
             sdt.SoDienThoai = req.SoDienThoai;
+            sdt.MaKh = req.MaKh;
+
             await _db.SaveChangesAsync();
 
             return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Cập nhật số điện thoại thành công." });

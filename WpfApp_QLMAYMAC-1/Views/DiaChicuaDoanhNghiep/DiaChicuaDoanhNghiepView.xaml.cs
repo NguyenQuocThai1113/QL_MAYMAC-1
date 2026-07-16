@@ -1,27 +1,244 @@
 ﻿using System;
 using System.Collections.Generic;
-using System.Linq;
-using System.Text;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Data;
-using System.Windows.Documents;
 using System.Windows.Input;
 using System.Windows.Media;
-using System.Windows.Media.Imaging;
-using System.Windows.Shapes;
+using WpfApp_QLMAYMAC_1.Services;
 
 namespace WpfApp_QLMAYMAC_1.Views.DiaChicuaDoanhNghiep
 {
-    /// <summary>
-    /// Interaction logic for DiaChicuaDoanhNghiepView.xaml
-    /// </summary>
-    public partial class DiaChicuaDoanhNghiepView : Window
+    public partial class DiaChicuaDoanhNghiepView : UserControl
     {
+        // --- DTOs KHỚP 100% VỚI API ---
+        public class DiaChiDTO
+        {
+            public int MaDiaChi { get; set; }
+            public int MaKh { get; set; }
+            public string TenKhachHang { get; set; }
+            public string DiaChi { get; set; }
+        }
+
+        public class KhachHangDTO
+        {
+            public int MaKh { get; set; }
+            public string TenKh { get; set; }
+        }
+
+        public class ApiResponseDTO<T>
+        {
+            public bool ThanhCong { get; set; }
+            public string ThongBao { get; set; }
+            public T Data { get; set; }
+        }
+
+        private int _selectedId = 0;
+
         public DiaChicuaDoanhNghiepView()
         {
             InitializeComponent();
+            this.Loaded += View_Loaded;
+        }
+
+        private async void View_Loaded(object sender, RoutedEventArgs e)
+        {
+            await LoadKhachHangComboBox();
+            await LoadDanhSach();
+            LamMoiForm();
+        }
+
+        private async Task LoadKhachHangComboBox()
+        {
+            try
+            {
+                var response = await ApiClient.Instance.GetAsync<ApiResponseDTO<List<KhachHangDTO>>>("khachhang");
+                if (response != null && response.ThanhCong && response.Data != null)
+                {
+                    CmbKhachHang.ItemsSource = response.Data;
+                    CmbKhachHang.DisplayMemberPath = "TenKh";
+                    CmbKhachHang.SelectedValuePath = "MaKh";
+                }
+            }
+            catch (Exception ex)
+            {
+                ShowMessage("Lỗi tải danh sách khách hàng: " + ex.Message, true);
+            }
+        }
+
+        private async Task LoadDanhSach(string tuKhoa = null)
+        {
+            try
+            {
+                string endpoint = "diachi";
+                if (!string.IsNullOrWhiteSpace(tuKhoa))
+                {
+                    endpoint += $"?tuKhoa={Uri.EscapeDataString(tuKhoa)}";
+                }
+                var response = await ApiClient.Instance.GetAsync<ApiResponseDTO<List<DiaChiDTO>>>(endpoint);
+
+                if (response != null && response.ThanhCong && response.Data != null)
+                {
+                    dgDiaChi.ItemsSource = response.Data;
+                }
+            }
+            catch (Exception ex)
+            {
+                ShowMessage("Lỗi tải danh sách Địa chỉ: " + ex.Message, true);
+            }
+        }
+
+        private void DgDiaChi_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (dgDiaChi.SelectedItem is DiaChiDTO item)
+            {
+                _selectedId = item.MaDiaChi;
+                txtDiaChi.Text = item.DiaChi;
+                CmbKhachHang.SelectedValue = item.MaKh;
+
+                btnSua.IsEnabled = true;
+                btnXoa.IsEnabled = true;
+                btnThem.IsEnabled = false;
+                ShowMessage($"Đang chọn Địa chỉ ID: {item.MaDiaChi}", false);
+            }
+        }
+
+        private async void BtnLamMoi_Click(object sender, RoutedEventArgs e)
+        {
+            LamMoiForm();
+            txtTimKiem.Clear();
+            await LoadDanhSach();
+        }
+
+        private void LamMoiForm()
+        {
+            _selectedId = 0;
+            txtDiaChi.Clear();
+            CmbKhachHang.SelectedIndex = -1;
+            dgDiaChi.SelectedItem = null;
+
+            btnSua.IsEnabled = false;
+            btnXoa.IsEnabled = false;
+            btnThem.IsEnabled = true;
+            ShowMessage("Sẵn sàng để thêm mới.", false);
+        }
+
+        private async void BtnThem_Click(object sender, RoutedEventArgs e)
+        {
+            if (!ValidateInput()) return;
+
+            var request = new
+            {
+                DiaChi = txtDiaChi.Text.Trim(),
+                MaKh = (int)CmbKhachHang.SelectedValue
+            };
+
+            try
+            {
+                var response = await ApiClient.Instance.PostAsync<object, ApiResponseDTO<object>>("diachi", request);
+                if (response != null && response.ThanhCong)
+                {
+                    ShowMessage("✔ Thêm địa chỉ thành công!", false);
+                    LamMoiForm();
+                    await LoadDanhSach();
+                }
+                else
+                {
+                    ShowMessage(response?.ThongBao ?? "Thêm mới thất bại.", true);
+                }
+            }
+            catch (Exception ex)
+            {
+                ShowMessage($"Lỗi: {ex.Message}", true);
+            }
+        }
+
+        private async void BtnSua_Click(object sender, RoutedEventArgs e)
+        {
+            if (_selectedId == 0 || !ValidateInput()) return;
+
+            var request = new
+            {
+                DiaChi = txtDiaChi.Text.Trim(),
+                MaKh = (int)CmbKhachHang.SelectedValue
+            };
+
+            try
+            {
+                var response = await ApiClient.Instance.PutAsync<object, ApiResponseDTO<object>>($"diachi/{_selectedId}", request);
+                if (response != null && response.ThanhCong)
+                {
+                    ShowMessage("✔ Cập nhật thành công!", false);
+                    await LoadDanhSach();
+                }
+                else
+                {
+                    ShowMessage(response?.ThongBao ?? "Cập nhật thất bại.", true);
+                }
+            }
+            catch (Exception ex)
+            {
+                ShowMessage($"Lỗi: {ex.Message}", true);
+            }
+        }
+
+        private async void BtnXoa_Click(object sender, RoutedEventArgs e)
+        {
+            if (_selectedId == 0) return;
+
+            var confirm = MessageBox.Show($"Bạn có chắc muốn xóa địa chỉ này?", "Xác nhận xóa", MessageBoxButton.YesNo, MessageBoxImage.Warning);
+            if (confirm == MessageBoxResult.Yes)
+            {
+                try
+                {
+                    var success = await ApiClient.Instance.DeleteAsync($"diachi/{_selectedId}");
+                    if (success)
+                    {
+                        ShowMessage("✔ Xóa thành công!", false);
+                        LamMoiForm();
+                        await LoadDanhSach();
+                    }
+                }
+                catch (Exception ex)
+                {
+                    ShowMessage($"Lỗi: {ex.Message}", true);
+                }
+            }
+        }
+
+        private bool ValidateInput()
+        {
+            if (string.IsNullOrWhiteSpace(txtDiaChi.Text))
+            {
+                ShowMessage("Địa chỉ không được để trống.", true);
+                return false;
+            }
+            if (CmbKhachHang.SelectedValue == null)
+            {
+                ShowMessage("Vui lòng chọn khách hàng (công ty).", true);
+                return false;
+            }
+            return true;
+        }
+
+        private void ShowMessage(string message, bool isError)
+        {
+            txtThongBao.Text = message;
+            txtThongBao.Foreground = isError ? Brushes.Red : Brushes.Green;
+            txtThongBao.Visibility = Visibility.Visible;
+        }
+
+        private async void BtnTimKiem_Click(object sender, RoutedEventArgs e)
+        {
+            await LoadDanhSach(txtTimKiem.Text.Trim());
+        }
+
+        private void TxtTimKiem_KeyDown(object sender, KeyEventArgs e)
+        {
+            if (e.Key == Key.Enter)
+            {
+                BtnTimKiem_Click(sender, e);
+            }
         }
     }
 }

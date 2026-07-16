@@ -73,7 +73,13 @@ namespace WebApp_QLMAYMAC_1.Controllers
             if (diaChi == null)
                 return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy địa chỉ." });
 
+            if (!await _db.KhachHangs.AnyAsync(k => k.MaKh == req.MaKh))
+                return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy khách hàng." });
+
+            // Cập nhật cả địa chỉ VÀ mã khách hàng (công ty)
             diaChi.DiaChi = req.DiaChi;
+            diaChi.MaKh = req.MaKh;
+
             await _db.SaveChangesAsync();
 
             return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Cập nhật địa chỉ thành công." });
