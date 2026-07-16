@@ -7,7 +7,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
 {
     [ApiController]
     [Route("api/[controller]")]
-    [Authorize(Roles = "Admin - Admin")]
+    [Authorize]
     public class ChucVuController : ControllerBase
     {
         private readonly AppDbContext _db;
