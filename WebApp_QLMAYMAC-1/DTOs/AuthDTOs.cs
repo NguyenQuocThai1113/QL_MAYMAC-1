@@ -30,7 +30,7 @@ namespace WebApp_QLMAYMAC_1.DTOs
     public class DatLaiMatKhauRequest
     {
         public string MaNhanVien { get; set; } = string.Empty;
-        public string MatKhauMoi { get; set; } = string.Empty;
+        //public string MatKhauMoi { get; set; } = string.Empty;
     }
 
     // ---- NhanVien ----

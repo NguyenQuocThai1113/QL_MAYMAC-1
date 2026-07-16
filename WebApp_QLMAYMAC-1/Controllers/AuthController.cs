@@ -92,7 +92,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
 
         // POST api/auth/datlaimatkhau (Chỉ Ban Giám đốc được phép reset mật khẩu của người khác)
         [HttpPost("datlaimatkhau")]
-        [Authorize(Roles = "Ban Giám đốc - Giám đốc,Giám đốc")]
+        [Authorize(Roles = "Admin - Admin")]
         public async Task<IActionResult> DatLaiMatKhau([FromBody] DatLaiMatKhauRequest req)
         {
             var taiKhoan = await _db.TaiKhoans.FindAsync(req.MaNhanVien);
