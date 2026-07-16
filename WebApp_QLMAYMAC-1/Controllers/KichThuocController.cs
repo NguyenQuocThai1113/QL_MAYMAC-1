@@ -65,6 +65,11 @@ namespace WebApp_QLMAYMAC_1.Controllers
             return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Cập nhật kích thước thành công." });
         }
 
+        /*{
+            "tenSize": "31",
+            "trangThai": true
+        }*/
+
         // Soft delete — ngừng kinh doanh kích thước (không xóa cứng)
         [HttpDelete("{id}")]
         [Authorize(Roles = "Admin - Admin")]

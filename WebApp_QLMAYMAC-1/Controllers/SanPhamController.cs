@@ -246,6 +246,19 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 Data = new { MaSanPham = maSp }
             });
         }
+        /*{
+  "tenSanPham": "Găng tay thể thao Nam",
+  "maLoai": 4,
+  "donVi": "Đôi",
+  "moTa": "bám dính tốt",
+  "trangThai": 1,
+  "urlHinhAnhs": [
+    "E:\\STU\\NAM IV\\HOC KI 2\\LUAN VAN TOT NGHIEP\\KHO FILE SAN PHAM\\Anh\\gang-tay-the-thao-nam.avif"
+  ],
+  "urlThietKes": [
+    "E:\\STU\\NAM IV\\HOC KI 2\\LUAN VAN TOT NGHIEP\\KHO FILE SAN PHAM\\ThietKe\\gang-tay-the-thao-nam.pdf"
+  ]
+}*/
 
         // PUT api/sanpham/{id} — chỉ Admin sửa mọi thông tin trừ MaSanPham
         [HttpPut("{id}")]
