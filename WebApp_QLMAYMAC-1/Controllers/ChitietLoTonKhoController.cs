@@ -270,5 +270,71 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 });
             }
         }
+        // PUT api/kho/trang-thai-kho/{maLo}
+        // Đổi trạng thái kho của lô (đổi thủ công)
+        // Actor: Admin, Quản lý Kho
+        [HttpPut("trang-thai-kho/{maLo}")]
+        [Authorize(Roles = "Admin - Admin, Kho - Quản lý")]
+        public async Task<IActionResult> DoiTrangThaiKho(string maLo, [FromBody] DoiTrangThaiKhoDTO dto)
+        {
+            if (string.IsNullOrWhiteSpace(maLo))
+                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Vui lòng cung cấp mã Lô cần đổi trạng thái." });
+
+            if (!ModelState.IsValid)
+                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Dữ liệu không hợp lệ." });
+
+            var lo = await _db.LoSanXuats.FirstOrDefaultAsync(l => l.MaLo == maLo);
+
+            if (lo == null)
+                return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy lô sản xuất." });
+
+            // Ràng buộc bảo vệ: Chỉ Admin mới được can thiệp gạt trạng thái nếu số lượng thực tế chưa đủ
+            // Quản lý kho chỉ được xác nhận lại trạng thái nếu thực tế đã khớp
+            var isAdmin = User.IsInRole("Admin - Admin");
+
+            if (!isAdmin)
+            {
+                var danhSachKho = await _db.ChiTietLoTonKhos.Where(k => k.MaLo == maLo).ToListAsync();
+                var chuaDuSoLuong = danhSachKho.Any(k => k.SoLuongNhapKho < k.SoLuongSanXuat);
+
+                // Nếu thủ kho cố tình đổi thành 1 (Đã đủ) nhưng số lượng thực tế chưa đủ
+                if (dto.TrangThaiKho == 1 && chuaDuSoLuong)
+                {
+                    return BadRequest(new ApiResponse
+                    {
+                        ThanhCong = false,
+                        ThongBao = "Từ chối quyền: Số lượng nhập kho thực tế chưa đủ chỉ tiêu. Chỉ Admin mới có quyền ép trạng thái 'Đã đủ số lượng' trong trường hợp này."
+                    });
+                }
+            }
+
+            lo.TrangThaiKho = dto.TrangThaiKho;
+
+            try
+            {
+                await _db.SaveChangesAsync();
+
+                return Ok(new ApiResponse
+                {
+                    ThanhCong = true,
+                    ThongBao = "Đổi trạng thái kho thành công.",
+                    Data = new { MaLo = maLo, TrangThaiKho = lo.TrangThaiKho }
+                });
+            }
+            catch (Exception ex)
+            {
+                return StatusCode(500, new ApiResponse
+                {
+                    ThanhCong = false,
+                    ThongBao = "Lỗi hệ thống khi đổi trạng thái kho: " + ex.Message
+                });
+            }
+        }
+
+        public class DoiTrangThaiKhoDTO
+        {
+            // 0: Chưa đủ số lượng, 1: Đã đủ số lượng
+            public byte TrangThaiKho { get; set; }
+        }
     }
 }

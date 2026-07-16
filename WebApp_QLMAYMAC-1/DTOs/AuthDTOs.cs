@@ -174,6 +174,15 @@ namespace WebApp_QLMAYMAC_1.DTOs
         public byte TrangThaiSanXuat { get; set; }
     }
 
+    // DTO để sửa thông tin lô sản xuất (chỉ sửa ngày bắt đầu may)
+    public class SuaLoSanXuatDTO
+    {
+        // DTO này chỉ nhận list chi tiết để sửa ngày, không nhận MaDonHang vì không được phép đổi đơn
+        [Required]
+        [MinLength(1, ErrorMessage = "Phải có ít nhất 1 chi tiết sản phẩm trong lô")]
+        public List<TaoLoSanXuatChiTietDTO> ChiTietLos { get; set; } = new List<TaoLoSanXuatChiTietDTO>();
+    }
+
     // ---- Kho ----
     public class LapPhieuNhapKhoRequest
     {
