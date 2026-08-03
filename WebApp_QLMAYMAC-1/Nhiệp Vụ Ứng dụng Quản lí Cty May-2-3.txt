@@ -71,7 +71,7 @@ Actor: Admin
 -<<extend>> Thêm loại sản phẩm (Mã loại (int 0-99, tự tạo, tự tăng), Tên loại, Mô tả, Thêm danh sách Hình ảnh (vào bảng SAN_PHAM_HINH_ANH), Thêm danh sách File thiết kế (vào bảng SAN_PHAM_FILE_THIET_KE), Trạng thái). (Khi thêm ảnh và file thiết kế thì sẽ tự động copy file được chèn và dán tự động vào vào thư mục wwwroot/FileSanPham/[MãSảnPhẩm]/HinhAnh + /ThietKe lưu tương ứng.)
 -<<extend>> Sửa loại sản phẩm (chỉ sửa Tên loại, Mô tả, đổi trạng thái)
 -<<extend>> Tìm loại sản phẩm (tìm theo Mã loại, Tên loại, Trạng thái)
--<<extend>> Ngưng Kinh doanh loại sản phẩm
+-<<extend>> Ngưng Kinh doanh loại sản phẩm (khi ngưng thì thì phải ngưng cả các cấp con của nó : sản phẩm, sản phẩm chi tiết)
 
 Actor: Người Quản lý Sản xuất, Người Quản lý Kiểm định Chất lượng, Người Quản lý Bán hàng
 -<<include>> Xem danh sách loại sản phẩm 
@@ -85,7 +85,7 @@ Actor: Admin
 -<<extend>> Sửa Sản phẩm (sửa mọi thông tin trừ mã sản phẩm)
 -<<extend>> Tìm Sản phẩm (Tìm theo Mã, tên, loại,đơn vị, trạng thái)
 -<<extend>> Chi tiết Sản phẩm (hiện chi tiết mọi thông tin sản phẩm đó cả mô tả, hình, file thiết kế, Ngày tạo, Ngày cập nhật)
--<<extend>> Ngừng kinh doanh sp
+-<<extend>> Ngừng kinh doanh sp (khi ngưng thì thì phải ngưng cả các cấp con của nó : sản phẩm chi tiết)
 
 (Luồng xử lý Upload File: Lấy đường dẫn file gốc -> Kiểm tra cây thư mục wwwroot\FileSanPham\[MaSP]\... , NẾU CHƯA TỒN TẠI thì mới tạo mới (để bảo toàn dữ liệu cũ khi Update) -> Kiểm tra nếu tên file bị trùng thì tự động thêm (1), (2) -> Copy file vào thư mục đích -> Lấy đường dẫn tương đối lưu vào CSDL.)
 
@@ -101,7 +101,7 @@ Actor: Admin
 -<<extend>> Thêm Sản phẩm Chi tiết (Mã Sản phẩm chi tiết (char(9) tự tạo tự tăng);Tên Sản phẩm chi tiết,Tên màu,Tên Kích thước,Trạng thái ). Quy trình thêm (Chọn loại sản phẩm, chọn sản phẩm, nhập tên sản phẩm, chọn màu, chọn kích thước, chọn trạng thái)
 -<<extend>> Sửa Sản phẩm Chi tiết  (trừ sửa mã)
 -<<extend>> Tìm Sản phẩm Chi tiết (tìm theo Mã, tên, màu, kích thước, trạng thái)
--<<extend>> Ngừng kinh doanh sản phẩm chi tiết
+-<<extend>> Ngừng kinh doanh sản phẩm chi tiết 
 
 Actor: Người Quản lý Sản xuất, Người Quản lý Kiểm định Chất lượng, Người Quản lý Bán hàng
 -<<include>> Xem danh sách Sản phẩm Chi tiết 
@@ -135,7 +135,7 @@ Actor: Admin
 -<<extend>> Thêm màu sắc
 -<<extend>> Sửa màu sắc
 -<<extend>> Tìm màu sắc (tìm theo mã, tên, trạng thái)
--<<extend>> Ngừng kinh doanh màu sắc
+-<<extend>> Ngừng kinh doanh màu sắc (khi ngưng thì thì phải ngưng cả các sản phẩm chi tiết có dùng màu đó)
 
 3.6. Quản lý Kích thước
 Actor: Admin
@@ -144,11 +144,11 @@ Actor: Admin
 -<<extend>> Thêm kích thước
 -<<extend>> Sửa kích thước
 -<<extend>> Tìm kích thước (tìm theo mã, tên, trạng thái)
--<<extend>> Ngừng kinh doanh kích thước
+-<<extend>> Ngừng kinh doanh kích thước (khi ngưng thì thì phải ngưng cả các sản phẩm chi tiết có dùng kích thước đó)
 
 
 ===========================
-4. Quản lý Chi tiết Lô tồn Kho (Kho)
+4. Quản lý Sản phẩm Sản xuất
 Actor: Admin
 
 -<<include>> Xem danh sách lô trong kho (Mã lô; Mã đơn đặt hàng; Thời gian tạo lô; Số sản phẩm chi tiết trong lô; Tổng số lượng sản xuất; Tổng số lượng tồn kho; Trạng thái Kho (tinyint [Chưa đủ số lượng (Mặc định) → Đã đủ số lượng]); Trạng thái Kiểm định (tinyint [ Chưa kiểm định (Mặc định) → Đang kiểm định → Chưa đạt chất lượng - Cần sửa → Đã đạt chất lượng]))
@@ -181,7 +181,7 @@ Actor: Người Quản lý Kiểm định Chất lượng
 
 
 
-4.1. Quản lý Nhập Chi tiết Lô
+4.1. Quản lý Nhập Sản phẩm
 Actor: Người Quản lý Kho
 
 -<<include>> Xem danh sách phiếu nhập kho (Mã phiếu nhập; loại nhãn phiếu nhập; thời gian lập, mã lô, Mã đơn đặt hàng, Người lập phiếu, số lượng)
@@ -192,7 +192,7 @@ Actor: Admin, Người Quản lý Sản xuất, Người Quản lý Kiểm đị
 -<<include>> Xem danh sách phiếu nhập kho
 -<<extend>> Tìm phiếu
 
-4.2. Quản lý Xuất Chi tiết Lô
+4.2. Quản lý Xuất Sản phẩm
 Actor: Người Quản lý Kho
 
 -<<include>> Xem danh sách phiếu xuất kho (Mã phiếu xuất; loại nhãn phiếu xuất; thời gian lập, mã lô, Mã đơn đặt hàng, Người lập phiếu, số lượng)
@@ -209,7 +209,7 @@ Actor: Admin, Người Quản lý Sản xuất, Người Quản lý Kiểm đị
 Actor: Admin, Người Quản lí Bán hàng
 (Một Doanh nghiệp (Khách hàng) có thể có nhiều Người nhận hàng. Một Doanh nghiệp (Khách hàng) có thể có nhiều Số điện thoại và nhiều Địa chỉ giao hàng.)
 
--<<include>> Xem danh sách Khách hàng(Mã khách hàng (int); Tên Khách hàng/doanh nghiệp (nvarchar))
+-<<include>> Xem danh sách Khách hàng(Mã khách hàng (int, tự tăng, 1,2,3,...); Tên Khách hàng/doanh nghiệp (nvarchar))
 -<<extend>> Thêm Khách hàng
 -<<extend>> Sửa thông tin Khách hàng
 -<<extend>> Tìm Khách hàng
@@ -262,7 +262,7 @@ Actor: Người Quản lý Giao hàng
 6. Quản lý Đơn đặt hàng
 Actor: Admin, Người Quản lí Bán hàng
 
--<<include>> Xem danh sách đặt hàng (Mã đơn đặt hàng (varchar(15), chuỗi "DH-ddmmyy-XXX", tự tạo, tự tăng); Mã Khách hàng; Tên Khách hàng/doanh nghiệp; Người đặt hàng (Chọn tên nằm trong thuộc tính Người đại diện khi đã lọc theo Tên Khách hàng) ; số điện thoại liên hệ người đặt hàng (số điện thoại); địa chỉ giao hàng(địa chỉ); Người lập đơn; Thời gian tạo đơn; Ngày hẹn giao; Tổng số lượng đặt; Trạng thái đơn (tinyint [0: Chưa duyệt (mặc định) → 1: Đã duyệt - Chờ sản xuất → 2: Đang sản xuất → 3: Đã Chốt lô (Chờ giao hàng) → 4: Đang giao → 5: Hoàn tất → 6: Đã huỷ]))
+-<<include>> Xem danh sách đặt hàng (Mã đơn đặt hàng (varchar(15), chuỗi "DH-ddmmyy-XXX", tự tạo, tự tăng); Mã Khách hàng; Tên Khách hàng/doanh nghiệp; Người đặt hàng (Chọn tên nằm trong thuộc tính Người đại diện khi đã lọc theo Tên Khách hàng) ; số điện thoại liên hệ người đặt hàng (số điện thoại);  Người lập đơn; Thời gian tạo đơn; Ngày hẹn giao; Tổng số lượng đặt; Trạng thái đơn (tinyint [0: Chưa duyệt (mặc định) → 1: Đã duyệt - Chờ sản xuất → 2: Đang sản xuất → 3: Đã Chốt lô (Chờ giao hàng) → 4: Đang giao → 5: Hoàn tất → 6: Đã huỷ]))
 -<<extend>> Xem Chi tiết danh sách đặt hàng (Mã Sản phẩm Chi tiết; Tên Sản phẩm chi tiết; tổng số lượng đặt)
 -<<extend>> Tạo đơn đặt hàng mới (Mã đặt hàng tự tạo tự tăng; Quy trình: Chọn Khách hàng/ doanh nghiệp -> Chọn người đặt hàng (người đại diện) -> chọn số điện thoại liên hệ -> chọn địa chỉ giao -> Chọn ngày hẹn giao -> Lặp lại [Chọn loại sản phẩm -> chọn sản phẩm -> Chọn Sản phẩm chi tiết -> Nhập số lượng đặt] -> Lưu đơn).(Hệ thống tự động bốc trường họ tên của Nhân viên đang đăng nhập hiện tại gán vào cột Người lập đơn)
 -<<extend>> Cập nhật đơn đặt hàng (Chỉ được phép sửa thông tin khi Trạng thái đơn là "Chưa duyệt")
@@ -312,6 +312,10 @@ P. Người Quản lý Giao hàng đổi thủ công trạng thái giao hàng th
 Q. Nếu Người Quản lý Giao hàng đổi trạng thái giao hàng của phiếu giao thành "3: Giao thất bại". Người Quản lý Kho lập phiếu nhập kho loại nhãn "Nhập kho hàng bị hoàn trả" -> sẽ enable 1 combobox chứa mã các phiếu giao mà có trạng thái giao hàng là "3: Giao thất bại" -> chọn phiếu giao hàng đó và tự động cộng dồn lên số lượng tồn kho tương ứng lô và từng sản phẩm chi tiết -> nhấn lưu. (Ràng buộc hệ thống: ComboBox này chỉ hiển thị các Phiếu giao thất bại CHƯA TỪNG được tham chiếu bởi bất kỳ Phiếu nhập kho hoàn trả nào. Khi một Phiếu giao thất bại đã được nhập kho hoàn trả thành công, mã phiếu đó bị khóa/ẩn đi để tránh việc nhập trùng lặp làm khống tồn kho).
 R. Sau khi đã hồi phục tồn kho, Để tiếp tục giao bù cho khách, Người Quản lý Kho quay lại thực hiện từ BƯỚC M (Lập Phiếu xuất kho giao hàng mới cho phần hàng còn thiếu), và Người Quản lý Giao hàng tiếp tục thực hiện BƯỚC N, O, P cho đến khi giao thành công.
 S. Nếu Người Quản lý Giao hàng đổi trạng thái giao hàng của phiếu giao thành "2: Đã giao hoàn tất" cứ tiếp tục cho đến khi lô đó trong kho hết sạch. thì tự động đổi trạng thái đơn tương ứng với lô đó thành "5: Hoàn tất"
+
+W. Khi ngừng kinh doanh Loại sản phẩm -> code C# tự động ngừng Sản phẩm, Sản phẩm chi tiết tương ứng.
+Khi ngừng kinh doanh Sản phẩm -> code C# tự động ngừng Sản phẩm chi tiết tương ứng.
+Khi ngừng kinh doanh màu hoặc kích thước -> code C# tự động ngừng Sản phẩm chi tiết tương ứng
 
 ===================================================
 ------------------IV. DỮ LIỆU MẪU------------------
@@ -434,49 +438,49 @@ MaSPCT    | TenLoai | TenSP                 | TenSPCT                           
 4.7. Bảng KHACH_HANG (Module 5)
 -----------------------------------------------------------------------------------
 MaKH | TenKH                     | TongSoDonDaDat
-101  | Công ty Thời trang Việt   | 2
-102  | Tập đoàn May mặc Global   | 1
-103  | Tổng công ty Dệt may Xuất | 0
+1  | Công ty Thời trang Việt   | 2
+2  | Tập đoàn May mặc Global   | 1
+3  | Tổng công ty Dệt may Xuất | 0
 
 
 4.8. Bảng NGUOI_DAI_DIEN (Module 5.1)
 -----------------------------------------------------------------------------------
 MaKH | MaNguoiDaiDien  | TenNguoiDaiDien
-101  | 1               | Trần Văn Khách
-101  | 2               | Lê Thị Mua
-102  | 3               | John Smith
-102  | 4               | Hà
-103  | 5               | Hoàng Thu Thủy
-103  | 6               | Nam
+1  | 1               | Trần Văn Khách
+1  | 2               | Lê Thị Mua
+2  | 3               | John Smith
+2  | 4               | Hà
+3  | 5               | Hoàng Thu Thủy
+3  | 6               | Nam
 
 
 
 4.9. Bảng SO_DIEN_THOAI_DOANH_NGHIEP (Module 5.2)
 -----------------------------------------------------------------------------------
 MaKH | TenKH                   | MaSoDienThoai | SoDienThoai
-101  | Công ty Thời trang Việt | 1             | 0909123456
-101  | Công ty Thời trang Việt | 2             | 0918654321
-102  | Tập đoàn May mặc Global | 3             | 0988777888
-102  | Tập đoàn May mặc Global | 4             | 0966888666
-103  | Tổng công ty Dệt may    | 5             | 0933222111
-103  | Tổng công ty Dệt may    | 6             | 0911122233
+1  | Công ty Thời trang Việt | 1             | 0909123456
+1  | Công ty Thời trang Việt | 2             | 0918654321
+2  | Tập đoàn May mặc Global | 3             | 0988777888
+2  | Tập đoàn May mặc Global | 4             | 0966888666
+3  | Tổng công ty Dệt may    | 5             | 0933222111
+3  | Tổng công ty Dệt may    | 6             | 0911122233
 
 
 4.10. Bảng DIA_CHI_DOANH_NGHIEP (Module 5.3)
 -----------------------------------------------------------------------------------
 MaKH | TenKH                   | MaDiaChi | DiaChi
-101  | Công ty Thời trang Việt | 1        | 123 Lê Lợi, Phường Bến Thành, Quận 1, TP.HCM
-101  | Công ty Thời trang Việt | 2        | Kho KCN Tân Bình, Phường Tây Thạnh, Quận Tân Phú, TP.HCM
-102  | Tập đoàn May mặc Global | 3        | Tòa nhà Lotte, 54 Liễu Giai, Ba Đình, Hà Nội
-103  | Tổng công ty Dệt may    | 4        | 45 Nguyễn Tất Thành, Hải Châu, Đà Nẵng
+1  | Công ty Thời trang Việt | 1        | 123 Lê Lợi, Phường Bến Thành, Quận 1, TP.HCM
+1  | Công ty Thời trang Việt | 2        | Kho KCN Tân Bình, Phường Tây Thạnh, Quận Tân Phú, TP.HCM
+2  | Tập đoàn May mặc Global | 3        | Tòa nhà Lotte, 54 Liễu Giai, Ba Đình, Hà Nội
+3  | Tổng công ty Dệt may    | 4        | 45 Nguyễn Tất Thành, Hải Châu, Đà Nẵng
 
 
 4.11. Bảng DON_DAT_HANG & CHI_TIET_DON_DAT_HANG (Module 6)
 -----------------------------------------------------------------------------------
 [DON_DAT_HANG]
-MaDonDatHang | MaKH | TenKH                 | TenNguoiDaiDien | SoDienThoai | DiaChiGiaoHang                           | NguoiLapDon    | ThoiGianTao         | NgayHenGiao | TongSoLuongDat | TrangThaiDon
-DH-150726-001| 101  | Công ty Thời trang Việt| Trần Văn Khách  | 0909123456  | 123 Lê Lợi, P. Bến Thành, Q.1, TP.HCM    | Nguyễn Văn Bán | 2026-07-15 08:30:00 | 2026-07-25  | 1500           | 3 (Đã chốt lô (Chờ giao hàng))
-DH-150726-002| 102  | Tập đoàn May mặc Global| Hà  | 0988777888  | Tòa nhà Lotte, 54 Liễu Giai, Ba Đình, Hà Nội    | Nguyễn Văn Bán | 2026-07-15 08:30:00 | 2026-07-25  | 500           | 1 (Đã duyệt)
+MaDonDatHang | MaKH | TenKH                 | TenNguoiDaiDien | SoDienThoai | NguoiLapDon    | ThoiGianTao         | NgayHenGiao | TongSoLuongDat | TrangThaiDon
+DH-150726-001| 1  | Công ty Thời trang Việt| Trần Văn Khách  | 0909123456  | Nguyễn Văn Bán | 2026-07-15 08:30:00 | 2026-07-25  | 1500           | 3 (Đã chốt lô (Chờ giao hàng))
+DH-150726-002| 2  | Tập đoàn May mặc Global| Hà  | 0988777888  | Nguyễn Văn Bán | 2026-07-15 08:30:00 | 2026-07-25  | 500           | 1 (Đã duyệt)
 
 [CHI_TIET_DON_DAT_HANG] (Thuộc Đơn hàng DH-150726-001)
 MaSPCT    | TenSPCT                               | TongSoLuongDat

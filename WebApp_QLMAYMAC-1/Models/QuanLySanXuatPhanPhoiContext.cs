@@ -282,7 +282,6 @@ public partial class QuanLySanXuatPhanPhoiContext : DbContext
             entity.Property(e => e.MaDonDatHang)
                 .HasMaxLength(15)
                 .IsUnicode(false);
-            entity.Property(e => e.DiaChiGiaoHang).HasMaxLength(300);
             entity.Property(e => e.MaKh).HasColumnName("MaKH");
             entity.Property(e => e.NgayHenGiao).HasColumnType("datetime");
             entity.Property(e => e.NguoiLapDon).HasMaxLength(100);

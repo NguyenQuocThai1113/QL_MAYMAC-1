@@ -93,7 +93,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
             if (diaChi == null)
                 return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy địa chỉ." });
 
-            if (await _db.DonDatHangs.AnyAsync(d => d.DiaChiGiaoHang == diaChi.DiaChi))
+            if (await _db.DonDatHangs.AnyAsync(d => d.MaKh == diaChi.MaKh))
                 return BadRequest(new ApiResponse
                 {
                     ThanhCong = false,

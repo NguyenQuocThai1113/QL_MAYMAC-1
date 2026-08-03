@@ -1,16 +1,16 @@
-# Script t? ??ng c?p nh?t ph�n quy?n cho t?t c? Controllers
-# Ch?y trong PowerShell t? th? m?c g?c WebApp_QLMAYMAC-1
+# Script tự động cập nhật phân quyền cho tất cả Controllers
+# Chạy trong PowerShell t? th? m?c g?c WebApp_QLMAYMAC-1
 
-Write-Host "=== B?T ??U C?P NH?T PH�N QUY?N CHO C�C CONTROLLERS ===" -ForegroundColor Green
+Write-Host "=== BẮT ĐẦU CẬP NHẬT PHÂN QUYỀN CHO CÁC CONTROLLERS ===" -ForegroundColor Green
 
-# ??nh ngh?a c�c role pattern
+# ??nh ngh?a các role pattern
 $ADMIN = 'Admin - Admin'
-$SAN_XUAT = 'S?n xu?t - Qu?n l�'
-$KIEM_DINH = 'Ki?m ??nh Ch?t l??ng - Qu?n l�'
-$KHO = 'Kho - Qu?n l�'
-$BAN_HANG = 'B�n h�ng - Qu?n l�'
-$GIAO_HANG_QL = 'Giao h�ng - Qu?n l�'
-$GIAO_HANG_NV = 'Giao h�ng - Nh�n vi�n'
+$SAN_XUAT = 'Sản xuất - Quản lý'
+$KIEM_DINH = 'Kiểm định Chất lượng - Quản lý'
+$KHO = 'Kho - Quản lý'
+$BAN_HANG = 'Bán hàng - Quản lý'
+$GIAO_HANG_QL = 'Giao hàng - Quản lý'
+$GIAO_HANG_NV = 'Giao hàng - Nhân viên'
 
 # Role combinations
 $ADMIN_ONLY = "$ADMIN"
@@ -24,8 +24,8 @@ $VIEW_DONHANG = "$ADMIN, $BAN_HANG, $KHO, $GIAO_HANG_QL"
 $EDIT_DONHANG = "$ADMIN, $BAN_HANG"
 $VIEW_GIAOHANG = "$ADMIN, $BAN_HANG, $GIAO_HANG_QL"
 
-Write-Host "`n? ?� ??nh ngh?a t?t c? role patterns" -ForegroundColor Cyan
-Write-Host "?? Vui l�ng �p d?ng th? c�ng c�c role sau v�o t?ng Controller:" -ForegroundColor Yellow
+Write-Host "`n? Đã định nghĩa tất cả role patterns" -ForegroundColor Cyan
+Write-Host "?? Vui lòng áp dụng thủ công các role sau vào từng Controller:" -ForegroundColor Yellow
 
 # H??ng d?n cho t?ng controller
 $controllers = @(
@@ -45,7 +45,7 @@ $controllers = @(
     @{Name="GiaoHangController"; GET=$VIEW_GIAOHANG; POST=$GIAO_HANG_QL; TRANGTHAI=$GIAO_HANG_QL}
 )
 
-Write-Host "`n?? DANH S�CH C?P NH?T:" -ForegroundColor Magenta
+Write-Host "`n?? DANH SÁCH CẬP NHẬT:" -ForegroundColor Magenta
 foreach ($ctrl in $controllers) {
     Write-Host "`n?? $($ctrl.Name)" -ForegroundColor White
     foreach ($key in $ctrl.Keys) {
@@ -55,5 +55,5 @@ foreach ($ctrl in $controllers) {
     }
 }
 
-Write-Host "`n=== HO�N TH�NH ===" -ForegroundColor Green
-Write-Host "??  C?n c?p nh?t th? c�ng t?ng Controller theo b?ng PHAN_QUYEN_CONTROLLERS.md" -ForegroundColor Yellow
+Write-Host "`n=== HOÀN THÀNH ===" -ForegroundColor Green
+Write-Host "??  Cần cập nhật thủ công từng Controller theo bảng PHAN_QUYEN_CONTROLLERS.md" -ForegroundColor Yellow

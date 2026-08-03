@@ -13,7 +13,6 @@ public partial class DonDatHang
 
     public string SoDienThoai { get; set; } = null!;
 
-    public string DiaChiGiaoHang { get; set; } = null!;
 
     public string NguoiLapDonId { get; set; } = null!;
 

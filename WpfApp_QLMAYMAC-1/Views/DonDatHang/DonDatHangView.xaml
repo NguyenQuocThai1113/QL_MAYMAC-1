@@ -121,8 +121,8 @@
                     </StackPanel>
                 </Grid>
 
-                <TextBlock Text="Địa chỉ giao hàng *:" Margin="0,0,0,4"/>
-                <ComboBox x:Name="CmbDiaChiGiao" Height="32" Padding="6,4" DisplayMemberPath="DiaChi" SelectedValuePath="DiaChi" Margin="0,0,0,15"/>
+                <!--<TextBlock Text="Địa chỉ giao hàng *:" Margin="0,0,0,4"/>
+                <ComboBox x:Name="CmbDiaChiGiao" Height="32" Padding="6,4" DisplayMemberPath="DiaChi" SelectedValuePath="DiaChi" Margin="0,0,0,15"/>-->
                 <TextBlock Text="--- CHỌN SẢN PHẨM ĐẶT HÀNG ---" FontSize="14" FontWeight="Bold" Foreground="#2563EB" Margin="0,0,0,8"/>
 
                 <Border x:Name="PanelThemSanPham" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="4" Padding="10" Margin="0,0,0,10">

@@ -70,7 +70,7 @@ GO
 ===================================================================================================*/
 
 CREATE TABLE LOAI_SAN_PHAM (
-    MaLoai    INT           NOT NULL IDENTITY(1,1), -- Đã sửa thành INT
+    MaLoai    INT           NOT NULL IDENTITY(1,1),
     TenLoai   NVARCHAR(100) NOT NULL,
     MoTa      NVARCHAR(300) NULL,
     TrangThai TINYINT       NOT NULL DEFAULT 0,
@@ -162,7 +162,7 @@ GO
 ===================================================================================================*/
 
 CREATE TABLE KHACH_HANG (
-    MaKH           INT           NOT NULL IDENTITY(101,1),
+    MaKH           INT           NOT NULL IDENTITY(1,1),
     TenKH          NVARCHAR(150) NOT NULL,
     TongSoDonDaDat INT           NOT NULL DEFAULT 0,
     CONSTRAINT PK_KHACH_HANG PRIMARY KEY (MaKH)
@@ -197,7 +197,6 @@ CREATE TABLE DON_DAT_HANG (
     MaKH              INT           NOT NULL,
     TenNguoiDaiDien   NVARCHAR(100) NOT NULL,
     SoDienThoai       VARCHAR(15)   NOT NULL,
-    DiaChiGiaoHang    NVARCHAR(300) NOT NULL,
     NguoiLapDonId     CHAR(5)       NOT NULL,
     NguoiLapDon       NVARCHAR(100) NOT NULL,
     ThoiGianTao       DATETIME      NOT NULL DEFAULT GETDATE(),
@@ -791,29 +790,29 @@ INSERT INTO KHACH_HANG (TenKH, TongSoDonDaDat) VALUES
 (N'Tổng công ty Dệt may Xuất', 0);
 
 INSERT INTO NGUOI_DAI_DIEN (MaKH, TenNguoiDaiDien) VALUES
-(101, N'Trần Văn Khách'), (101, N'Lê Thị Mua'),
-(102, N'John Smith'),     (102, N'Hà'),
-(103, N'Hoàng Thu Thủy'), (103, N'Nam');
+(1, N'Trần Văn Khách'), (1, N'Lê Thị Mua'),
+(2, N'John Smith'),     (2, N'Hà'),
+(3, N'Hoàng Thu Thủy'), (3, N'Nam');
 
 INSERT INTO SO_DIEN_THOAI_DOANH_NGHIEP (MaKH, SoDienThoai) VALUES
-(101, '0909123456'), (101, '0918654321'),
-(102, '0988777888'), (102, '0966888666'),
-(103, '0933222111'), (103, '0911122233');
+(1, '0909123456'), (1, '0918654321'),
+(2, '0988777888'), (2, '0966888666'),
+(3, '0933222111'), (3, '0911122233');
 
 INSERT INTO DIA_CHI_DOANH_NGHIEP (MaKH, DiaChi) VALUES
-(101, N'123 Lê Lợi, Phường Bến Thành, Quận 1, TP.HCM'),
-(101, N'Kho KCN Tân Bình, Phường Tây Thạnh, Quận Tân Phú, TP.HCM'),
-(102, N'Tòa nhà Lotte, 54 Liễu Giai, Ba Đình, Hà Nội'),
-(103, N'45 Nguyễn Tất Thành, Hải Châu, Đà Nẵng');
+(1, N'123 Lê Lợi, Phường Bến Thành, Quận 1, TP.HCM'),
+(1, N'Kho KCN Tân Bình, Phường Tây Thạnh, Quận Tân Phú, TP.HCM'),
+(2, N'Tòa nhà Lotte, 54 Liễu Giai, Ba Đình, Hà Nội'),
+(3, N'45 Nguyễn Tất Thành, Hải Châu, Đà Nẵng');
 
 -------------------------------------------------------------------------
 -- CHẠY MÔ PHỎNG DỮ LIỆU ĐỂ TRIGGER TỰ ĐỘNG TÍNH TOÁN
 -------------------------------------------------------------------------
 
 -- 1. Tạo Đơn đặt hàng (Trạng thái 1: Đã duyệt)
-INSERT INTO DON_DAT_HANG (MaDonDatHang, MaKH, TenNguoiDaiDien, SoDienThoai, DiaChiGiaoHang, NguoiLapDonId, NguoiLapDon, ThoiGianTao, NgayHenGiao, TrangThaiDon) VALUES
-('DH-150726-001', 101, N'Trần Văn Khách', '0909123456', N'123 Lê Lợi, P. Bến Thành, Q.1, TP.HCM',          'NV002', N'Nguyễn Văn Bán', '2026-07-15 08:30:00', '2026-07-25', 1),
-('DH-150726-002', 102, N'Hà',             '0988777888', N'Tòa nhà Lotte, 54 Liễu Giai, Ba Đình, Hà Nội', 'NV002', N'Nguyễn Văn Bán', '2026-07-15 08:30:00', '2026-07-25', 1);
+INSERT INTO DON_DAT_HANG (MaDonDatHang, MaKH, TenNguoiDaiDien, SoDienThoai, NguoiLapDonId, NguoiLapDon, ThoiGianTao, NgayHenGiao, TrangThaiDon) VALUES
+('DH-150726-001', 1, N'Trần Văn Khách', '0909123456', 'NV002', N'Nguyễn Văn Bán', '2026-07-15 08:30:00', '2026-07-25', 1),
+('DH-150726-002', 2, N'Hà',             '0988777888', 'NV002', N'Nguyễn Văn Bán', '2026-07-15 08:30:00', '2026-07-25', 1);
 
 INSERT INTO CHI_TIET_DON_DAT_HANG (MaDonDatHang, MaSPCT, TongSoLuongDat) VALUES
 ('DH-150726-001', '010010002', 1000), ('DH-150726-001', '010010004', 500),

@@ -30,7 +30,7 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
             public string NguoiLapDonId { get; set; } = "";
             public string TenNguoiDaiDien { get; set; } = "";
             public string SoDienThoai { get; set; } = "";
-            public string DiaChiGiao { get; set; } = "";
+            //public string DiaChiGiao { get; set; } = "";
             public DateTime NgayHenGiao { get; set; }
             public List<ChiTietDonDatHangRequest> ChiTiets { get; set; } = new List<ChiTietDonDatHangRequest>();
         }
@@ -41,7 +41,7 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
             public string NguoiLapDonId { get; set; } = "";
             public string TenNguoiDaiDien { get; set; } = "";
             public string SoDienThoai { get; set; } = "";
-            public string DiaChiGiao { get; set; } = "";
+            //public string DiaChiGiao { get; set; } = "";
             public DateTime NgayHenGiao { get; set; }
             public List<ChiTietDonDatHangRequest> ChiTiets { get; set; } = new List<ChiTietDonDatHangRequest>();
         }
@@ -85,7 +85,7 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
             public string TenKh { get; set; } = "";
             public string TenNguoiDaiDien { get; set; } = "";
             public string SoDienThoai { get; set; } = "";
-            public string DiaChiGiaoHang { get; set; } = "";
+            //public string DiaChiGiaoHang { get; set; } = "";
             public DateTime NgayHenGiao { get; set; }
             public byte TrangThai { get; set; }
             public List<ChiTietDonDTO>? ChiTiets { get; set; }
@@ -162,18 +162,18 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
             {
                 CmbNguoiDaiDien.ItemsSource = kh.NguoiDaiDien;
                 CmbSoDienThoai.ItemsSource = kh.SoDienThoai;
-                CmbDiaChiGiao.ItemsSource = kh.DiaChi;
+                //CmbDiaChiGiao.ItemsSource = kh.DiaChi;
 
                 // Tự động chọn giá trị đầu tiên nếu có để người dùng không phải click tay
                 if (kh.NguoiDaiDien.Count > 0) CmbNguoiDaiDien.SelectedIndex = 0;
                 if (kh.SoDienThoai.Count > 0) CmbSoDienThoai.SelectedIndex = 0;
-                if (kh.DiaChi.Count > 0) CmbDiaChiGiao.SelectedIndex = 0;
+                //if (kh.DiaChi.Count > 0) CmbDiaChiGiao.SelectedIndex = 0;
             }
             else
             {
                 CmbNguoiDaiDien.ItemsSource = null;
                 CmbSoDienThoai.ItemsSource = null;
-                CmbDiaChiGiao.ItemsSource = null;
+                //CmbDiaChiGiao.ItemsSource = null;
             }
         }
         private void CmbChonLoaiSP_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -251,7 +251,7 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
 
                         CmbNguoiDaiDien.SelectedValue = data.TenNguoiDaiDien;
                         CmbSoDienThoai.SelectedValue = data.SoDienThoai;
-                        CmbDiaChiGiao.SelectedValue = data.DiaChiGiaoHang;
+                        //CmbDiaChiGiao.SelectedValue = data.DiaChiGiaoHang;
                         DpNgayHenGiao.SelectedDate = data.NgayHenGiao;
 
                         _tempChiTiets.Clear();
@@ -275,7 +275,7 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
             CmbKhachHang.IsEnabled = laChuaDuyet;
             CmbNguoiDaiDien.IsEnabled = laChuaDuyet;
             CmbSoDienThoai.IsEnabled = laChuaDuyet;
-            CmbDiaChiGiao.IsEnabled = laChuaDuyet;
+            //CmbDiaChiGiao.IsEnabled = laChuaDuyet;
             DpNgayHenGiao.IsEnabled = laChuaDuyet;
             PanelThemSanPham.Visibility = laChuaDuyet ? Visibility.Visible : Visibility.Collapsed;
             BtnLuu.IsEnabled = laChuaDuyet;
@@ -298,7 +298,7 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
             CmbKhachHang.SelectedIndex = -1;
             CmbNguoiDaiDien.SelectedIndex = -1;
             CmbSoDienThoai.SelectedIndex = -1;
-            CmbDiaChiGiao.SelectedIndex = -1;
+            //CmbDiaChiGiao.SelectedIndex = -1;
             DpNgayHenGiao.SelectedDate = DateTime.Now.AddDays(7);
 
             CmbChonLoaiSP.SelectedIndex = -1;
@@ -349,7 +349,7 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
             if (CmbKhachHang.SelectedValue == null) { ShowMessage("Vui lòng chọn Khách Hàng!", true); return; }
             if (CmbNguoiDaiDien.SelectedValue == null) { ShowMessage("Vui lòng chọn người nhận hàng!", true); return; }
             if (CmbSoDienThoai.SelectedValue == null) { ShowMessage("Vui lòng chọn số điện thoại!", true); return; }
-            if (CmbDiaChiGiao.SelectedValue == null) { ShowMessage("Vui lòng chọn địa chỉ giao hàng!", true); return; }
+            //if (CmbDiaChiGiao.SelectedValue == null) { ShowMessage("Vui lòng chọn địa chỉ giao hàng!", true); return; }
             if (DpNgayHenGiao.SelectedDate == null) { ShowMessage("Vui lòng chọn ngày hẹn giao!", true); return; }
 
             if (_tempChiTiets.Count == 0 && CmbChonSPCT.SelectedValue != null && int.TryParse(TxtSoLuongDat.Text, out int slTam) && slTam > 0)
@@ -363,8 +363,14 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
             {
                 BtnLuu.IsEnabled = false; BtnLuu.Content = "⏳ Đang gửi dữ liệu...";
 
-                // Lưu ý: Lấy mã NV thực tế từ hệ thống (nếu có), tạm thời gán cứng NV001 để tránh null error.
-                string maNV = "NV001";
+                // Lấy mã nhân viên lập đơn từ session/phiên làm việc thực tế
+                string maNV = PhienLamViec.MaNhanVien ?? PhienLamViec.TenDangNhap ?? "";
+                if (string.IsNullOrEmpty(maNV))
+                {
+                    ShowMessage("Không tìm thấy thông tin phiên đăng nhập của nhân viên!", true);
+                    return;
+                }
+
                 int maKh = (int)CmbKhachHang.SelectedValue;
 
                 var listChiTietsMapped = _tempChiTiets.Select(x => new ChiTietDonDatHangRequest
@@ -381,7 +387,7 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
                         MaKh = maKh,
                         TenNguoiDaiDien = CmbNguoiDaiDien.SelectedValue.ToString() ?? "",
                         SoDienThoai = CmbSoDienThoai.SelectedValue.ToString() ?? "",
-                        DiaChiGiao = CmbDiaChiGiao.SelectedValue.ToString() ?? "",
+                        //DiaChiGiao = CmbDiaChiGiao.SelectedValue.ToString() ?? "",
                         NgayHenGiao = DpNgayHenGiao.SelectedDate.Value, // Gửi DateTime thay vì string
                         NguoiLapDonId = maNV,
                         ChiTiets = listChiTietsMapped
@@ -403,7 +409,7 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
                         MaKh = maKh,
                         TenNguoiDaiDien = CmbNguoiDaiDien.SelectedValue.ToString() ?? "",
                         SoDienThoai = CmbSoDienThoai.SelectedValue.ToString() ?? "",
-                        DiaChiGiao = CmbDiaChiGiao.SelectedValue.ToString() ?? "",
+                       //DiaChiGiao = CmbDiaChiGiao.SelectedValue.ToString() ?? "",
                         NgayHenGiao = DpNgayHenGiao.SelectedDate.Value,
                         NguoiLapDonId = maNV,
                         ChiTiets = listChiTietsMapped

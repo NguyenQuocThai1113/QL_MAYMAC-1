@@ -24,7 +24,6 @@ namespace WebApp_QLMAYMAC_1.Controllers
         {
             var query = _db.DonDatHangs
                 .Include(d => d.MaKhNavigation)
-                //.Include(d => d.NguoiLapDonIdNavigation)
                 .AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(tuKhoa))
@@ -57,7 +56,6 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 SoLuongConLai = d.TongSoLuongDat - d.TongSoLuongDaGiao,
                 d.TenNguoiDaiDien,
                 d.SoDienThoai,
-                d.DiaChiGiaoHang,
                 TrangThai = d.TrangThaiDon
             }).OrderByDescending(d => d.ThoiGianDat).ToListAsync();
 
@@ -86,7 +84,6 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 don.NguoiLapDon,
                 don.TenNguoiDaiDien,
                 don.SoDienThoai,
-                don.DiaChiGiaoHang,
                 don.TongSoLuongDat,
                 don.TongSoLuongDaGiao,
                 SoLuongConLai = don.TongSoLuongDat - don.TongSoLuongDaGiao,
@@ -161,7 +158,6 @@ namespace WebApp_QLMAYMAC_1.Controllers
                     MaKh = req.MaKh,
                     TenNguoiDaiDien = req.TenNguoiDaiDien,
                     SoDienThoai = req.SoDienThoai,
-                    DiaChiGiaoHang = req.DiaChiGiao,
                     NguoiLapDonId = req.NguoiLapDonId,
                     NguoiLapDon = nv.HoTen,
                     ThoiGianTao = DateTime.Now,
@@ -229,7 +225,6 @@ namespace WebApp_QLMAYMAC_1.Controllers
             {
                 don.TenNguoiDaiDien = req.TenNguoiDaiDien;
                 don.SoDienThoai = req.SoDienThoai;
-                don.DiaChiGiaoHang = req.DiaChiGiao;
                 don.NgayHenGiao = req.NgayHenGiao;
                 don.TongSoLuongDat = groupedDetails.Sum(d => d.SoLuong);
 
@@ -314,7 +309,6 @@ namespace WebApp_QLMAYMAC_1.Controllers
         public string NguoiLapDonId { get; set; } = null!;
         public string TenNguoiDaiDien { get; set; } = null!;
         public string SoDienThoai { get; set; } = null!;
-        public string DiaChiGiao { get; set; } = null!;
         public DateTime NgayHenGiao { get; set; }
         public List<ChiTietDonHangRequest> ChiTiets { get; set; } = new();
     }
