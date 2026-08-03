@@ -16,7 +16,7 @@
 
         <DockPanel Grid.Column="0">
             <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
-                <TextBlock Text="🏢 QUẢN LÝ TỒN KHO &amp; KIỂM ĐỊNH CHẤT LƯỢNG" FontSize="18" FontWeight="Bold" Foreground="#1E3A5F" Margin="0,0,0,10"/>
+                <TextBlock Text="🏢 QUẢN LÝ SẢN PHẨM SẢN XUẤT" FontSize="18" FontWeight="Bold" Foreground="#1E3A5F" Margin="0,0,0,10"/>
                 <WrapPanel Orientation="Horizontal" Margin="0,0,0,5">
                     <TextBox x:Name="TxtTimKiem" Width="200" Height="32" Padding="6,0" VerticalContentAlignment="Center" Tag="Mã lô, mã đơn..." KeyDown="TxtTimKiem_KeyDown" Margin="0,0,10,5"/>
                     <Button Content="🔍 Tìm" Width="60" Height="32" Background="#2563EB" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="BtnTimKiem_Click" Margin="0,0,8,5"/>
