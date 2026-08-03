@@ -94,13 +94,25 @@
                 </Border>
 
                 <DataGrid x:Name="DgChiTietPhieu" AutoGenerateColumns="False" IsReadOnly="True" 
-                          HeadersVisibility="Column" Background="White" RowHeight="30" Height="150" Margin="0,0,0,10">
+                          SelectionMode="Single" SelectionUnit="FullRow"
+                          HeadersVisibility="Column" Background="White" RowHeight="30" Height="150" Margin="0,0,0,6">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Mã SKU" Binding="{Binding MaSpct}" Width="85"/>
                         <DataGridTextColumn Header="Tên Biến Thể" Binding="{Binding TenSpct}" Width="*"/>
                         <DataGridTextColumn Header="SL Xuất" Binding="{Binding SoLuong}" Width="70" FontWeight="Bold" Foreground="#DC2626"/>
+                        <DataGridTemplateColumn Header="" Width="40">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="🗑️" Width="28" Height="24" Background="Transparent" BorderThickness="0"
+                                            ToolTip="Xóa SKU này khỏi phiếu"
+                                            Click="BtnXoaChiTiet_Click" Tag="{Binding}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
                     </DataGrid.Columns>
                 </DataGrid>
+
+        
 
                 <TextBlock x:Name="TxtThongBao" FontWeight="Medium" TextWrapping="Wrap" Margin="0,0,0,10"/>
                 <Button x:Name="BtnLuu" Content="🚀 TẠO PHIẾU XUẤT KHO" Height="38" Background="#F59E0B" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="BtnLuu_Click"/>

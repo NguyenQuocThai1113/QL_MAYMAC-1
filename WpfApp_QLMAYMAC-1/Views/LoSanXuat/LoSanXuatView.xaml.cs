@@ -124,9 +124,6 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
         {
             try
             {
-                var resSpct = await ApiClient.Instance.GetAsync<List<ComboSanPhamChiTietDTO>>("SanPhamChiTiet");
-                if (resSpct != null) CmbChonSPCT.ItemsSource = resSpct;
-
                 var resDh = await ApiClient.Instance.GetAsync<DonDatHangListResponse>("DonDatHang?trangThai=1");
                 if (resDh != null && resDh.ThanhCong) CmbDonHang.ItemsSource = resDh.Data;
             }
@@ -175,7 +172,7 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
                 _selectedMaLo = row.MaLo;
                 PanelThaoTac.IsEnabled = true;
 
-                PanelThemSKU.Visibility = Visibility.Collapsed;
+                //PanelThemSKU.Visibility = Visibility.Collapsed;
                 CmbDonHang.Visibility = Visibility.Collapsed;
                 TxtMaDonHangReadOnly.Visibility = Visibility.Visible;
 
@@ -233,43 +230,44 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
             BtnLuu.IsEnabled = true;
             BtnLuu.Background = new SolidColorBrush(Color.FromRgb(37, 99, 235));
 
-            PanelThemSKU.Visibility = Visibility.Visible;
+            //PanelThemSKU.Visibility = Visibility.Visible;
             _tempChiTietLos.Clear();
 
-            TxtSoLuong.Clear();
-            DpNgayMay.SelectedDate = DateTime.Now;
+            //TxtSoLuong.Clear();
+            //DpNgayMay.SelectedDate = DateTime.Now;
             PanelThaoTac.IsEnabled = false;
 
-            ShowMessage("Chọn Đơn hàng và thêm các SKU vào danh sách trước khi Lưu.", false);
+            //ShowMessage("Chọn Đơn hàng và thêm các SKU vào danh sách trước khi Lưu.", false);
+            ShowMessage("Chọn Đơn hàng để tự động nạp danh sách Sản phẩm chi tiết trước khi Lưu.", false);
 
             var resDh = await ApiClient.Instance.GetAsync<DonDatHangListResponse>("DonDatHang?trangThai=1");
             if (resDh != null && resDh.ThanhCong) CmbDonHang.ItemsSource = resDh.Data;
         }
 
-        private void BtnThemSKUVaoList_Click(object sender, RoutedEventArgs e)
-        {
-            if (CmbChonSPCT.SelectedValue == null) { ShowMessage("Vui lòng chọn SKU!", true); return; }
-            if (!int.TryParse(TxtSoLuong.Text, out int sl) || sl <= 0) { ShowMessage("Số lượng phải là số nguyên > 0!", true); return; }
+        //private void BtnThemSKUVaoList_Click(object sender, RoutedEventArgs e)
+        //{
+        //    if (CmbChonSPCT.SelectedValue == null) { ShowMessage("Vui lòng chọn SKU!", true); return; }
+        //    if (!int.TryParse(TxtSoLuong.Text, out int sl) || sl <= 0) { ShowMessage("Số lượng phải là số nguyên > 0!", true); return; }
 
-            string maSpct = CmbChonSPCT.SelectedValue.ToString() ?? "";
-            string tenSpct = ((ComboSanPhamChiTietDTO)CmbChonSPCT.SelectedItem).TenSpct;
+        //    string maSpct = CmbChonSPCT.SelectedValue.ToString() ?? "";
+        //    string tenSpct = ((ComboSanPhamChiTietDTO)CmbChonSPCT.SelectedItem).TenSpct;
 
-            if (_tempChiTietLos.Any(x => x.MaSpct == maSpct))
-            {
-                ShowMessage("SKU này đã được thêm vào danh sách bên dưới!", true); return;
-            }
+        //    if (_tempChiTietLos.Any(x => x.MaSpct == maSpct))
+        //    {
+        //        ShowMessage("SKU này đã được thêm vào danh sách bên dưới!", true); return;
+        //    }
 
-            _tempChiTietLos.Add(new ChiTietLoDTO
-            {
-                MaSpct = maSpct,
-                TenSPCT = tenSpct,
-                SoLuongSanXuat = sl,
-                NgayBatDauMay = DpNgayMay.SelectedDate?.ToString("yyyy-MM-dd") ?? DateTime.Now.ToString("yyyy-MM-dd")
-            });
+        //    _tempChiTietLos.Add(new ChiTietLoDTO
+        //    {
+        //        MaSpct = maSpct,
+        //        TenSPCT = tenSpct,
+        //        SoLuongSanXuat = sl,
+        //        NgayBatDauMay = DpNgayMay.SelectedDate?.ToString("yyyy-MM-dd") ?? DateTime.Now.ToString("yyyy-MM-dd")
+        //    });
 
-            TxtSoLuong.Clear();
-            ShowMessage($"Đã thêm {tenSpct} vào danh sách chờ.", false);
-        }
+        //    TxtSoLuong.Clear();
+        //    ShowMessage($"Đã thêm {tenSpct} vào danh sách chờ.", false);
+        //}
 
         private async void BtnLuu_Click(object sender, RoutedEventArgs e)
         {
@@ -280,7 +278,7 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
                 if (string.IsNullOrEmpty(_selectedMaLo))
                 {
                     if (CmbDonHang.SelectedValue == null) { ShowMessage("Vui lòng chọn một Đơn hàng!", true); return; }
-                    if (_tempChiTietLos.Count == 0) { ShowMessage("Lô sản xuất phải có ít nhất 1 SKU!", true); return; }
+                    if (_tempChiTietLos.Count == 0) { ShowMessage("Lô sản xuất phải có ít nhất 1 SKU! Đơn hàng chưa có sản phẩm chi tiết nào.", true); return; }
 
                     var reqCreate = new
                     {

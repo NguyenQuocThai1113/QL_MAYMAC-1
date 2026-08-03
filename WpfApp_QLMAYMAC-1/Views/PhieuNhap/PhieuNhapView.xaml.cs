@@ -125,6 +125,27 @@ namespace WpfApp_QLMAYMAC_1.Views.PhieuNhap
             TxtThongBao.Text = "";
         }
 
+        // Xóa 1 SKU khỏi danh sách tạm bằng nút trên từng dòng (icon thùng rác)
+        private void BtnXoaChiTiet_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button btn && btn.Tag is ChiTietNhapTam item)
+            {
+                XoaChiTietKhoiDanhSach(item);
+            }
+        }
+
+ 
+
+        private void XoaChiTietKhoiDanhSach(ChiTietNhapTam item)
+        {
+            if (MessageBox.Show($"Xác nhận xóa SKU '{item.TenSpct}' khỏi danh sách phiếu nhập?", "Xác nhận xóa",
+                MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+            {
+                _danhSachChiTiet.Remove(item);
+                TxtThongBao.Text = $"Đã xóa '{item.TenSpct}' khỏi danh sách phiếu nhập.";
+            }
+        }
+
         private async void BtnLuu_Click(object sender, RoutedEventArgs e)
         {
             if (CmbLoaiNhan.SelectedItem == null || CmbMaLo.SelectedValue == null || !_danhSachChiTiet.Any())
