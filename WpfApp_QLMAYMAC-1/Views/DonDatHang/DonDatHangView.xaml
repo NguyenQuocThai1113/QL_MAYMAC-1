@@ -166,7 +166,8 @@
 
                 <!-- Bảng danh sách SPCT của Đơn hàng hiện tại -->
                 <DataGrid x:Name="DgChiTietDon" AutoGenerateColumns="False" IsReadOnly="True" 
-                          HeadersVisibility="Column" Background="White" RowHeight="30" Height="140" Margin="0,0,0,10"
+                          SelectionMode="Single" SelectionUnit="FullRow"
+                          HeadersVisibility="Column" Background="White" RowHeight="30" Height="140" Margin="0,0,0,6"
                           GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E2E8F0">
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Mã SKU" Binding="{Binding MaSpct}" Width="85"/>
@@ -174,8 +175,19 @@
                         <!-- ĐÃ SỬA: Binding chuẩn xác theo DTO backend -->
                         <DataGridTextColumn Header="SL Đặt" Binding="{Binding TongSoLuongDat}" Width="55"/>
                         <DataGridTextColumn Header="Đã Giao" Binding="{Binding SoLuongDaGiao}" Width="60"/>
+                        <DataGridTemplateColumn Header="" Width="40">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="🗑️" Width="28" Height="24" Background="Transparent" BorderThickness="0"
+                                            ToolTip="Xóa SKU này khỏi đơn"
+                                            Click="BtnXoaChiTiet_Click" Tag="{Binding}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
                     </DataGrid.Columns>
                 </DataGrid>
+
+           
 
                 <TextBlock x:Name="TxtThongBao" FontWeight="Medium" TextWrapping="Wrap" Margin="0,0,0,10"/>
 

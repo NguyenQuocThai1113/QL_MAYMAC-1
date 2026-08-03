@@ -344,6 +344,34 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
             TxtSoLuongDat.Clear();
         }
 
+        // Xóa 1 SKU khỏi danh sách tạm bằng nút trên từng dòng (icon thùng rác)
+        private void BtnXoaChiTiet_Click(object sender, RoutedEventArgs e)
+        {
+            if (sender is Button btn && btn.Tag is ChiTietDonDTO item)
+            {
+                XoaChiTietKhoiDanhSach(item);
+            }
+        }
+
+
+
+        private void XoaChiTietKhoiDanhSach(ChiTietDonDTO item)
+        {
+            // Nếu đơn đã được xem chi tiết và có SL đã giao > 0 thì không cho xóa (tránh lệch dữ liệu đã giao)
+            if (item.SoLuongDaGiao > 0)
+            {
+                ShowMessage($"Không thể xóa SKU '{item.TenSPCT}' vì đã có số lượng được giao!", true);
+                return;
+            }
+
+            if (MessageBox.Show($"Xác nhận xóa SKU '{item.TenSPCT}' khỏi danh sách đơn hàng?", "Xác nhận xóa",
+                MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+            {
+                _tempChiTiets.Remove(item);
+                ShowMessage($"Đã xóa '{item.TenSPCT}' khỏi danh sách đơn.", false);
+            }
+        }
+
         private async void BtnLuu_Click(object sender, RoutedEventArgs e)
         {
             if (CmbKhachHang.SelectedValue == null) { ShowMessage("Vui lòng chọn Khách Hàng!", true); return; }
