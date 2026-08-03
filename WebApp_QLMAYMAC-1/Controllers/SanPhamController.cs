@@ -340,20 +340,31 @@ namespace WebApp_QLMAYMAC_1.Controllers
         }
 
         // DELETE api/sanpham/{id}  — Soft delete
+        // Cascading: tự động ngừng kinh doanh tất cả Sản phẩm Chi tiết thuộc Sản phẩm này
         [HttpDelete("{id}")]
         [Authorize(Roles = "Admin - Admin")]
         public async Task<IActionResult> Xoa(string id)
         {
-            var sp = await _db.SanPhams.FindAsync(id);
+            var sp = await _db.SanPhams
+                .Include(s => s.SanPhamChiTiets)
+                .FirstOrDefaultAsync(s => s.MaSp == id);
+
             if (sp == null)
                 return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy sản phẩm." });
 
             sp.TrangThai = 0; // 0: Đã ngừng kinh doanh
             sp.NgayCapNhat = DateTime.Now;
 
+            // Cascading: ngừng kinh doanh tất cả Sản phẩm Chi tiết thuộc Sản phẩm này
+            foreach (var spct in sp.SanPhamChiTiets)
+            {
+                spct.TrangThai = 0;
+                spct.NgayCapNhat = DateTime.Now;
+            }
+
             await _db.SaveChangesAsync();
 
-            return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Đã ngừng kinh doanh sản phẩm." });
+            return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Đã ngừng kinh doanh sản phẩm và toàn bộ Sản phẩm Chi tiết liên quan." });
         }
 
         /// <summary>

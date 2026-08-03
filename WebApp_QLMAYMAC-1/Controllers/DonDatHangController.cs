@@ -126,11 +126,19 @@ namespace WebApp_QLMAYMAC_1.Controllers
 
             foreach (var detail in groupedDetails)
             {
-                if (!await _db.SanPhamChiTiets.AnyAsync(s => s.MaSpct == detail.MaSpct))
+                var spct = await _db.SanPhamChiTiets.FirstOrDefaultAsync(s => s.MaSpct == detail.MaSpct);
+                if (spct == null)
                     return NotFound(new ApiResponse
                     {
                         ThanhCong = false,
                         ThongBao = $"Không tìm thấy sản phẩm chi tiết: {detail.MaSpct}"
+                    });
+
+                if (spct.TrangThai != 1)
+                    return BadRequest(new ApiResponse
+                    {
+                        ThanhCong = false,
+                        ThongBao = $"Sản phẩm chi tiết '{spct.TenSpct}' đã ngừng kinh doanh, không thể đặt hàng."
                     });
             }
 

@@ -65,6 +65,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
         }
 
         // Soft delete — ngừng kinh doanh màu sắc (không xóa cứng)
+        // Cascading: tự động ngừng kinh doanh tất cả Sản phẩm Chi tiết dùng màu này
         [HttpDelete("{id}")]
         [Authorize(Roles = "Admin - Admin")]
         public async Task<IActionResult> NgungKinhDoanh(int id)
@@ -74,8 +75,17 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy màu sắc." });
 
             mau.TrangThai = 0; // 0: Ngừng kinh doanh
+
+            // Cascading: ngừng kinh doanh tất cả Sản phẩm Chi tiết dùng màu này
+            var spcts = await _db.SanPhamChiTiets.Where(s => s.MaMau == id).ToListAsync();
+            foreach (var spct in spcts)
+            {
+                spct.TrangThai = 0;
+                spct.NgayCapNhat = DateTime.Now;
+            }
+
             await _db.SaveChangesAsync();
-            return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Đã ngừng kinh doanh màu sắc." });
+            return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Đã ngừng kinh doanh màu sắc và toàn bộ Sản phẩm Chi tiết liên quan." });
         }
     }
 }

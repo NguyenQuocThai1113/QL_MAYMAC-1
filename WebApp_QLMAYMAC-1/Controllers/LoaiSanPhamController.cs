@@ -77,17 +77,37 @@ namespace WebApp_QLMAYMAC_1.Controllers
         }
 
         // Soft delete — ngừng kinh doanh loại sản phẩm (KHÔNG xóa cứng theo Usecase)
+        // Cascading: tự động ngừng kinh doanh tất cả Sản phẩm và Sản phẩm Chi tiết thuộc Loại này
         [HttpDelete("{id}")]
         [Authorize(Roles = "Admin - Admin")]
         public async Task<IActionResult> NgungKinhDoanh(int id)
         {
-            var loai = await _db.LoaiSanPhams.FindAsync(id);
+            var loai = await _db.LoaiSanPhams
+                .Include(l => l.SanPhams)
+                    .ThenInclude(sp => sp.SanPhamChiTiets)
+                .FirstOrDefaultAsync(l => l.MaLoai == id);
+
             if (loai == null)
                 return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy loại sản phẩm." });
 
             loai.TrangThai = 0; // 0: Ngừng kinh doanh
+
+            // Cascading: ngừng kinh doanh tất cả Sản phẩm thuộc loại này
+            foreach (var sp in loai.SanPhams)
+            {
+                sp.TrangThai = 0;
+                sp.NgayCapNhat = DateTime.Now;
+
+                // Cascading: ngừng kinh doanh tất cả Sản phẩm Chi tiết thuộc Sản phẩm này
+                foreach (var spct in sp.SanPhamChiTiets)
+                {
+                    spct.TrangThai = 0;
+                    spct.NgayCapNhat = DateTime.Now;
+                }
+            }
+
             await _db.SaveChangesAsync();
-            return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Đã ngừng kinh doanh loại sản phẩm." });
+            return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Đã ngừng kinh doanh loại sản phẩm và toàn bộ Sản phẩm, Sản phẩm Chi tiết liên quan." });
         }
     }
 }

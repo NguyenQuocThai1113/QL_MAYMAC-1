@@ -71,6 +71,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
         }*/
 
         // Soft delete — ngừng kinh doanh kích thước (không xóa cứng)
+        // Cascading: tự động ngừng kinh doanh tất cả Sản phẩm Chi tiết dùng kích thước này
         [HttpDelete("{id}")]
         [Authorize(Roles = "Admin - Admin")]
         public async Task<IActionResult> NgungKinhDoanh(int id)
@@ -80,8 +81,17 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy kích thước." });
 
             kt.TrangThai = 0; // 0: Ngừng kinh doanh
+
+            // Cascading: ngừng kinh doanh tất cả Sản phẩm Chi tiết dùng kích thước này
+            var spcts = await _db.SanPhamChiTiets.Where(s => s.MaKichThuoc == id).ToListAsync();
+            foreach (var spct in spcts)
+            {
+                spct.TrangThai = 0;
+                spct.NgayCapNhat = DateTime.Now;
+            }
+
             await _db.SaveChangesAsync();
-            return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Đã ngừng kinh doanh kích thước." });
+            return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Đã ngừng kinh doanh kích thước và toàn bộ Sản phẩm Chi tiết liên quan." });
         }
     }
 }
