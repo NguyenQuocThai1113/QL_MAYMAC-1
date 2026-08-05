@@ -73,6 +73,26 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 if (nhanVien.TrangThaiLamViec != 1)
                     return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = $"Nhân viên '{nhanVien.HoTen}' không trong tình trạng đang làm việc." });
 
+                // ⚠️ QUAN TRỌNG: Kiểm tra trước điều kiện của trigger TR_PHIEU_NHAP_KHO_VALIDATION.
+                // Nếu để trigger RAISERROR + ROLLBACK bên trong transaction của EF sẽ sinh lỗi 500 khó hiểu.
+                if (req.LoaiPhieuNhap == "Nhập kho thành phẩm" && loSanXuat.TrangThaiSanXuat != 4)
+                {
+                    return BadRequest(new ApiResponse
+                    {
+                        ThanhCong = false,
+                        ThongBao = $"Không thể lập Phiếu nhập thành phẩm: Lô '{req.MaLo}' đang ở trạng thái sản xuất {loSanXuat.TrangThaiSanXuat}. Yêu cầu phải là '4: Đã sản xuất xong'."
+                    });
+                }
+
+                if (req.LoaiPhieuNhap == "Nhập kho sau sửa" && loSanXuat.TrangThaiSanXuat != 3)
+                {
+                    return BadRequest(new ApiResponse
+                    {
+                        ThanhCong = false,
+                        ThongBao = $"Không thể lập Phiếu nhập sau sửa: Lô '{req.MaLo}' đang ở trạng thái sản xuất {loSanXuat.TrangThaiSanXuat}. Yêu cầu phải là '3: Đã sửa xong'."
+                    });
+                }
+
                 // Group and sum duplicated items
                 var groupedDetails = req.ChiTiets
                     .GroupBy(c => c.MaSpct)
@@ -132,12 +152,21 @@ namespace WebApp_QLMAYMAC_1.Controllers
                         NguoiLapPhieuId = req.NguoiLapId,
                         NguoiLapPhieu = nhanVien.HoTen,
                         TongSoLuongNhap = groupedDetails.Sum(d => d.SoLuong),
-                        GhiChu = req.GhiChu ?? ""
+                        GhiChu = req.GhiChu ?? "",
+                        MaPhieuGiaoHoanTra = req.LoaiPhieuNhap == "Nhập kho hàng bị hoàn trả"
+                            ? (string.IsNullOrWhiteSpace(req.MaPhieuGiaoHoanTra) ? null : req.MaPhieuGiaoHoanTra.Trim())
+                            : null
                     };
                     _db.PhieuNhapKhos.Add(phieu);
                     await _db.SaveChangesAsync(); // Lưu master trước
 
-                    // 2. Create detail records & Update inventory
+                    // 2. Create detail records.
+                    // ⚠️ KHÔNG cập nhật CHI_TIET_LO_TON_KHO tại đây!
+                    // Trigger TR_CHI_TIET_PHIEU_NHAP_AFTER_INSERT trong DB đã tự động:
+                    //   - Cộng SoLuongNhapKho
+                    //   - Cộng SoLuongChuaKiemDinh (với "Nhập kho thành phẩm" / "Nhập kho sau sửa")
+                    //   - Trừ SoLuongCanSua, cập nhật TrangThaiKho / TongSoLuongTonKho của Lô
+                    // Nếu cộng thêm ở C# sẽ làm tồn kho bị nhân đôi.
                     foreach (var detail in groupedDetails)
                     {
                         _db.ChiTietPhieuNhaps.Add(new ChiTietPhieuNhap
@@ -146,37 +175,6 @@ namespace WebApp_QLMAYMAC_1.Controllers
                             MaSpct = detail.MaSpct,
                             SoLuongNhap = detail.SoLuong
                         });
-
-                        var khoRecord = await _db.ChiTietLoTonKhos
-                            .FirstOrDefaultAsync(k => k.MaLo == req.MaLo && k.MaSpct == detail.MaSpct);
-                        
-                        if (khoRecord != null)
-                        {
-                            // Apply classification logic for returned goods (Task 3)
-                            if (req.LoaiPhieuNhap == "Nhập kho hàng bị hoàn trả")
-                            {
-                                khoRecord.SoLuongQcdat += detail.SoLuong;
-                            }
-                            else
-                            {
-                                khoRecord.SoLuongChuaKiemDinh += detail.SoLuong;
-                            }
-                        }
-                        else
-                        {
-                            // Create new inventory record
-                            _db.ChiTietLoTonKhos.Add(new ChiTietLoTonKho
-                            {
-                                MaLo = req.MaLo,
-                                MaSpct = detail.MaSpct,
-                                SoLuongSanXuat = detail.SoLuong,
-                                SoLuongNhapKho = 0,
-                                SoLuongChuaKiemDinh = req.LoaiPhieuNhap == "Nhập kho hàng bị hoàn trả" ? 0 : detail.SoLuong, 
-                                SoLuongQcdat = req.LoaiPhieuNhap == "Nhập kho hàng bị hoàn trả" ? detail.SoLuong : 0, 
-                                SoLuongQcLoi = 0,
-                                SoLuongXuatKho = 0
-                            });
-                        }
                     }
 
                     await _db.SaveChangesAsync();
@@ -193,16 +191,30 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 {
                     await transaction.RollbackAsync();
                     var innerMsg = dbEx.InnerException?.Message ?? dbEx.Message;
-                    
-                    // Chi tiết lỗi DB
-                    string detailMsg = innerMsg;
+
+                    // Lỗi do RAISERROR trong trigger nghiệp vụ -> trả 400 kèm thông điệp gốc
                     if (dbEx.InnerException is SqlException sqlEx)
-                        detailMsg = $"SQL Error {sqlEx.Number}: {sqlEx.Message}";
-                    
+                    {
+                        if (sqlEx.Class == 16 || innerMsg.Contains("[LỖI NGHIỆP VỤ") || innerMsg.Contains("[RÀNG BUỘC"))
+                        {
+                            return BadRequest(new ApiResponse
+                            {
+                                ThanhCong = false,
+                                ThongBao = sqlEx.Message
+                            });
+                        }
+
+                        return StatusCode(500, new ApiResponse
+                        {
+                            ThanhCong = false,
+                            ThongBao = $"❌ Lỗi cập nhật database (SQL {sqlEx.Number}): {sqlEx.Message}"
+                        });
+                    }
+
                     return StatusCode(500, new ApiResponse 
                     { 
                         ThanhCong = false, 
-                        ThongBao = $"❌ Lỗi cập nhật database:\n{detailMsg}" 
+                        ThongBao = $"❌ Lỗi cập nhật database:\n{innerMsg}" 
                     });
                 }
                 catch (Exception innerEx)

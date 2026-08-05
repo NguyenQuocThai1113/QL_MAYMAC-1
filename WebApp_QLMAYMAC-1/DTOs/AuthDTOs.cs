@@ -191,6 +191,8 @@ namespace WebApp_QLMAYMAC_1.DTOs
         [Required] public string NguoiLapId { get; set; } = null!;
         [Required] public List<ChiTietPhieuRequest> ChiTiets { get; set; } = new();
         public string? GhiChu { get; set; } // Added optional GhiChu field
+        // Bắt buộc khi LoaiPhieuNhap = "Nhập kho hàng bị hoàn trả"
+        public string? MaPhieuGiaoHoanTra { get; set; }
     }
 
     public class LapPhieuXuatKhoRequest
