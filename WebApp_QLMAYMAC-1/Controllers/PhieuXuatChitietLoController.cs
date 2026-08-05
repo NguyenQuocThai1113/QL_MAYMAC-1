@@ -108,6 +108,14 @@ namespace WebApp_QLMAYMAC_1.Controllers
                     });
                 }
 
+                // Phiếu xuất nhãn "Xuất kho sửa lỗi" -> Lô quay lại xưởng may sửa
+                // => tự động đổi Tiến độ sản xuất của Lô sang 2: Đang sửa hàng lỗi
+                if (string.Equals(req.LoaiPhieuXuat?.Trim(), "Xuất kho sửa lỗi", StringComparison.OrdinalIgnoreCase)
+                    && loSanXuat.TrangThaiSanXuat != 2)
+                {
+                    loSanXuat.TrangThaiSanXuat = 2;
+                }
+
                 await _db.SaveChangesAsync();
                 await transaction.CommitAsync();
 
