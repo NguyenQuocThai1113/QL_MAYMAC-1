@@ -25,11 +25,10 @@
                     <ComboBox x:Name="CmbLocTrangThai" Width="140" Height="32" Padding="6,4" 
           SelectedValuePath="Tag" SelectionChanged="CmbLocTrangThai_SelectionChanged" Margin="0,0,10,5">
                         <ComboBoxItem Content="-- Tất cả trạng thái --" Tag="" IsSelected="True"/>
-                        <ComboBoxItem Content="0: Chờ giao hàng" Tag="0"/>
-                        <ComboBoxItem Content="1: Đang giao trên đường" Tag="1"/>
-                        <ComboBoxItem Content="2: Đã giao một phần" Tag="2"/>
-                        <ComboBoxItem Content="3: Giao thành công" Tag="3"/>
-                        <ComboBoxItem Content="4: Giao thất bại / Hoàn" Tag="4"/>
+                        <ComboBoxItem Content="0: Chưa giao" Tag="0"/>
+                        <ComboBoxItem Content="1: Đang giao" Tag="1"/>
+                        <ComboBoxItem Content="2: Giao thành công" Tag="2"/>
+                        <ComboBoxItem Content="3: Giao thất bại" Tag="3"/>
                     </ComboBox>
 
                     <Button Content="🔍 Tìm" Width="65" Height="32" Background="#2563EB" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="BtnTimKiem_Click" Margin="0,0,8,5"/>
@@ -117,10 +116,10 @@
 
                         <TextBlock Text="Cập nhật Trạng thái giao hàng *:" Margin="0,0,0,4" FontSize="12" FontWeight="SemiBold"/>
                         <ComboBox x:Name="CmbCapNhatTrangThai" Height="32" Padding="6,4" SelectedValuePath="Tag" Margin="0,0,0,10">
-                            <ComboBoxItem Content="0: ⏳ Chờ xuất phát / Chuẩn bị" Tag="0"/>
-                            <ComboBoxItem Content="1: 🚚 Đang giao hàng trên đường" Tag="1"/>
-                            <ComboBoxItem Content="3: ✔ Giao thành công 100%" Tag="3"/>
-                            <ComboBoxItem Content="4: ⚠️ Giao thất bại / Khách trả về" Tag="4"/>
+                            <ComboBoxItem Content="0: ⏳ Chưa giao / Chuẩn bị" Tag="0"/>
+                            <ComboBoxItem Content="1: 🚚 Đang giao trên đường" Tag="1"/>
+                            <ComboBoxItem Content="2: ✔ Giao thành công" Tag="2"/>
+                            <ComboBoxItem Content="3: ⚠️ Giao thất bại / Khách trả về" Tag="3"/>
                         </ComboBox>
 
                         <TextBlock Text="Ghi chú tiến độ / Lý do (Nếu có):" Margin="0,0,0,4" FontSize="12"/>

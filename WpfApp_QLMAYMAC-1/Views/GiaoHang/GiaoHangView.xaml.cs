@@ -51,11 +51,10 @@ namespace WpfApp_QLMAYMAC_1.Views.GiaoHang
             public string NgayLapText => NgayLap.ToString("dd/MM/yyyy HH:mm");
             public string TrangThaiText => TrangThaiGiaoHang switch
             {
-                0 => "0: ⏳ Chờ giao hàng",
-                1 => "1: 🚚 Đang giao trên đường",
-                2 => "2: 📦 Đã giao hoàn tất",
-                3 => "3: ✔ Giao thành công 100%", // Đã sửa lỗi hiển thị theo ComboBox
-                4 => "4: ⚠️ Giao thất bại / Hoàn",
+                0 => "0: ⏳ Chưa giao",
+                1 => "1: 🚚 Đang giao",
+                2 => "2: ✔ Giao thành công",
+                3 => "3: ⚠️ Giao thất bại",
                 _ => "---"
             };
             public string TenNguoiDaiDien { get; set; } = "";
@@ -166,7 +165,7 @@ namespace WpfApp_QLMAYMAC_1.Views.GiaoHang
         }
 
         // =========================================================================
-        // 5. NGHIỆP VỤ DANH SÁCH PHIẾU GIAO HÀNG (GET /GiaoHang)
+        // 5. NGHIỆP VỤ DANH SÁCH PHIếu GIAO HÀNG (GET /GiaoHang)
         // =========================================================================
         private async void LoadDanhSachGiaoHang()
         {

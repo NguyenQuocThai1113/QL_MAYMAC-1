@@ -238,10 +238,18 @@ namespace WebApp_QLMAYMAC_1.Controllers
         }
 
         // PUT: api/GiaoHang/{id}/trang-thai
+        // Bảng mã trạng thái giao hàng: 0 Chưa giao, 1 Đang giao, 2 Giao thành công, 3 Giao thất bại.
         [HttpPut("{id}/trang-thai")]
         [Authorize(Roles = "Admin - Admin, Giao hàng - Quản lý")]
         public async Task<IActionResult> CapNhatTrangThai(string id, [FromBody] CapNhatTrangThaiGiaoRequest req)
         {
+            if (req.TrangThai > 3)
+                return BadRequest(new ApiResponse
+                {
+                    ThanhCong = false,
+                    ThongBao = "Trạng thái giao hàng chỉ nhận 0 (Chưa giao), 1 (Đang giao), 2 (Giao thành công) hoặc 3 (Giao thất bại)."
+                });
+
             var phieu = await _db.PhieuGiaoHangs
                 .Include(p => p.ChiTietPhieuGiaos)
                 .FirstOrDefaultAsync(p => p.MaPhieuGiao == id);
@@ -253,38 +261,100 @@ namespace WebApp_QLMAYMAC_1.Controllers
 
             if (req.TrangThai == 2)
             {
+                // Giao thành công: số lượng thực tế = số lượng cần giao
                 foreach (var ct in phieu.ChiTietPhieuGiaos)
-                {
                     ct.SoLuongThucTe = ct.SoLuongCanGiao;
-                }
             }
             else if (req.TrangThai == 3)
             {
+                // Giao thất bại: không giao được món nào
                 foreach (var ct in phieu.ChiTietPhieuGiaos)
-                {
                     ct.SoLuongThucTe = 0;
-                }
             }
             else if (req.TrangThai == 1 && req.ChiTiets != null)
             {
                 foreach (var updateInfo in req.ChiTiets)
                 {
                     var ct = phieu.ChiTietPhieuGiaos.FirstOrDefault(c => c.MaSpct == updateInfo.MaSpct);
-                    if (ct != null)
-                    {
-                        ct.SoLuongThucTe = updateInfo.SoLuongThucTe;
-                    }
+                    if (ct != null) ct.SoLuongThucTe = updateInfo.SoLuongThucTe;
                 }
             }
 
             await _db.SaveChangesAsync();
 
+            // Đồng bộ trạng thái Đơn đặt hàng theo tiến độ giao hàng
+            var trangThaiDon = await DongBoTrangThaiDonHangAsync(phieu.MaDonDatHang, phieu.MaLo);
+
             return Ok(new ApiResponse
             {
                 ThanhCong = true,
-                ThongBao = "Cập nhật trạng thái giao hàng thành công."
+                ThongBao = trangThaiDon.HasValue
+                    ? $"Cập nhật trạng thái giao hàng thành công. Đơn hàng đã chuyển sang '{TenTrangThaiDon(trangThaiDon.Value)}'."
+                    : "Cập nhật trạng thái giao hàng thành công."
             });
         }
+
+        /// <summary>
+        /// Quy tắc: 1 Lô = 1 Đơn hàng, 1 Lô có nhiều Phiếu giao hàng.
+        /// Đồng bộ trạng thái Đơn đặt hàng theo tiến độ giao hàng của lô:
+        ///   - Có phiếu giao ở trạng thái 0 (Chưa giao) hoặc 1 (Đang giao) -> Đơn = 4 (Đang giao).
+        ///   - Tất cả phiếu giao của lô đều 2 (Giao thành công) VÀ không còn tồn kho thật -> Đơn = 5 (Hoàn tất).
+        ///   - Còn lại (ví dụ có phiếu giao thất bại) -> giữ Đơn = 4 (Đang giao) để xử lý hoàn/giao lại.
+        /// Trả về trạng thái mới nếu có thay đổi, null nếu không đổi.
+        /// </summary>
+        private async Task<byte?> DongBoTrangThaiDonHangAsync(string maDonDatHang, string? maLo)
+        {
+            if (string.IsNullOrWhiteSpace(maDonDatHang) || string.IsNullOrWhiteSpace(maLo))
+                return null;
+
+            var donHang = await _db.DonDatHangs.FirstOrDefaultAsync(d => d.MaDonDatHang == maDonDatHang);
+            if (donHang == null) return null;
+
+            // Đơn đã hủy thì không tự động đổi
+            if (donHang.TrangThaiDon == 6) return null;
+
+            var trangThaiGiaoCuaLo = await _db.PhieuGiaoHangs
+                .Where(p => p.MaLo == maLo)
+                .Select(p => p.TrangThaiGiaoHang)
+                .ToListAsync();
+
+            if (trangThaiGiaoCuaLo.Count == 0) return null;
+
+            byte trangThaiMoi;
+
+            bool tatCaGiaoThanhCong = trangThaiGiaoCuaLo.All(tt => tt == 2);
+            if (tatCaGiaoThanhCong)
+            {
+                bool conTonKho = await _db.ChiTietLoTonKhos
+                    .AnyAsync(k => k.MaLo == maLo && (k.SoLuongNhapKho - k.SoLuongXuatKho) > 0);
+
+                // Giao xong toàn bộ và kho đã sạch -> Hoàn tất, ngược lại vẫn đang giao phần còn lại
+                trangThaiMoi = conTonKho ? (byte)4 : (byte)5;
+            }
+            else
+            {
+                // Còn phiếu chưa giao / đang giao / giao thất bại -> Đơn đang giao
+                trangThaiMoi = 4;
+            }
+
+            if (donHang.TrangThaiDon == trangThaiMoi) return null;
+
+            donHang.TrangThaiDon = trangThaiMoi;
+            await _db.SaveChangesAsync();
+            return trangThaiMoi;
+        }
+
+        private static string TenTrangThaiDon(byte trangThai) => trangThai switch
+        {
+            0 => "Chưa duyệt",
+            1 => "Đã duyệt - Chờ sản xuất",
+            2 => "Đang sản xuất",
+            3 => "Đã chốt lô - Chờ giao hàng",
+            4 => "Đang giao",
+            5 => "Hoàn tất",
+            6 => "Đã hủy",
+            _ => $"Trạng thái {trangThai}"
+        };
     }
 
     public class TaoPhieuGiaoRequest

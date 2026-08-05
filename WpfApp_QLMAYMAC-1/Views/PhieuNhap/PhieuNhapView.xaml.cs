@@ -112,12 +112,12 @@ namespace WpfApp_QLMAYMAC_1.Views.PhieuNhap
             catch (Exception ex) { TxtThongBao.Text = "Lỗi tải danh sách lô: " + ex.Message; }
         }
 
-        // Tải danh sách phiếu giao bị "Giao thất bại / Hoàn" (trạng thái 4) để chọn khi Nhập kho hàng hoàn trả
+        // Tải danh sách phiếu giao bị "Giao thất bại / Hoàn" (trạng thái 3) để chọn khi Nhập kho hàng hoàn trả
         private async Task LoadPhieuGiaoThatBai()
         {
             try
             {
-                var res = await ApiClient.Instance.GetAsync<Models.ApiResponse<List<PhieuGiaoThatBaiDTO>>>("GiaoHang?trangThai=4");
+                var res = await ApiClient.Instance.GetAsync<Models.ApiResponse<List<PhieuGiaoThatBaiDTO>>>("GiaoHang?trangThai=3");
                 if (res != null && res.ThanhCong && res.Data != null) CmbPhieuGiao.ItemsSource = res.Data;
             }
             catch (Exception ex) { TxtThongBao.Text = "Lỗi tải danh sách phiếu giao thất bại: " + ex.Message; }
