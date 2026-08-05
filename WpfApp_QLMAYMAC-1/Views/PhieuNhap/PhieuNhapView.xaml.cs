@@ -13,11 +13,15 @@ namespace WpfApp_QLMAYMAC_1.Views.PhieuNhap
 {
     public partial class PhieuNhapView : UserControl
     {
-        public class PhieuNhapDTO { public string MaPhieu { get; set; } = ""; public string LoaiNhanPhieuNhap { get; set; } = ""; public string MaLo { get; set; } = ""; public DateTime ThoiGianLap { get; set; } public string NguoiLap { get; set; } = ""; public string NgayLapText => ThoiGianLap.ToString("dd/MM/yyyy HH:mm"); }
+        public class PhieuNhapDTO { public string MaPhieu { get; set; } = ""; public string LoaiNhanPhieuNhap { get; set; } = ""; public string MaLo { get; set; } = ""; public DateTime ThoiGianLap { get; set; } public string NguoiLap { get; set; } = ""; public string NgayLapText => ThoiGianLap.ToString("dd/MM/yyyy HH:mm"); public List<PhieuNhapChiTietDTO> ChiTiets { get; set; } = new(); }
+        public class PhieuNhapChiTietDTO { public string MaSpct { get; set; } = ""; public int SoLuongNhap { get; set; } }
         public class LoKhaDungDTO { public string MaLo { get; set; } = ""; public byte TrangThaiSanXuat { get; set; } }
         public class ChiTietNhapTam { public string MaSpct { get; set; } = ""; public string TenSpct { get; set; } = ""; public int SoLuong { get; set; } }
         public class SkuTonKhoDTO { public string MaSpct { get; set; } = ""; public string TenSpct { get; set; } = ""; public string TenSanPham { get; set; } = ""; public string TenMau { get; set; } = ""; public string TenSize { get; set; } = ""; }
         public class PhieuGiaoThatBaiDTO { public string MaPhieuGiao { get; set; } = ""; public string MaDonDatHang { get; set; } = ""; public string TenKh { get; set; } = ""; public int TrangThaiGiaoHang { get; set; } }
+
+        // DTO to match /sanphamchitiet/{id} response
+        public class SpctDetailDTO { public string MaSpct { get; set; } = ""; public string MaSp { get; set; } = ""; public string TenSanPham { get; set; } = ""; public string TenSpct { get; set; } = ""; }
 
         private ObservableCollection<ChiTietNhapTam> _danhSachChiTiet = new();
         private List<SkuTonKhoDTO> _listSkuHienTai = new();
@@ -218,6 +222,72 @@ namespace WpfApp_QLMAYMAC_1.Views.PhieuNhap
             finally 
             { 
                 BtnLuu.IsEnabled = true; 
+            }
+        }
+
+        // --- UPDATED: Use product-detail API to get TenSpct when not available locally ---
+        private void DgPhieuNhap_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        {
+            if (DgPhieuNhap.SelectedItem is PhieuNhapDTO row)
+            {
+                // Set Loại phiếu
+                bool found = false;
+                for (int i = 0; i < CmbLoaiNhan.Items.Count; i++)
+                {
+                    if (CmbLoaiNhan.Items[i] is ComboBoxItem cb && cb.Content.ToString() == row.LoaiNhanPhieuNhap)
+                    {
+                        CmbLoaiNhan.SelectedIndex = i; found = true; break;
+                    }
+                }
+                if (!found) CmbLoaiNhan.SelectedIndex = -1;
+
+                PanelPhieuGiaoHoanTra.Visibility = row.LoaiNhanPhieuNhap == "Nhập kho hàng bị hoàn trả" ? Visibility.Visible : Visibility.Collapsed;
+
+                // Select MaLo (this will trigger loading of SKUs)
+                CmbMaLo.SelectedValue = row.MaLo;
+
+                // Populate chi tiết phiếu after allowing SKU load to complete
+                System.Windows.Threading.Dispatcher.CurrentDispatcher.BeginInvoke(new Action(async () =>
+                {
+                    try { await Task.Delay(250); } catch { }
+
+                    _danhSachChiTiet.Clear();
+                    if (row.ChiTiets != null)
+                    {
+                        foreach (var ct in row.ChiTiets)
+                        {
+                            string ten = ct.MaSpct;
+
+                            // Try local SKU list first
+                            var sku = _listSkuHienTai.FirstOrDefault(s => s.MaSpct == ct.MaSpct);
+                            if (sku != null)
+                            {
+                                ten = !string.IsNullOrWhiteSpace(sku.TenSpct) ? sku.TenSpct : sku.MaSpct;
+                            }
+                            else
+                            {
+                                // Fallback: call API to fetch SanPhamChiTiet detail for TenSpct
+                                try
+                                {
+                                    var spct = await ApiClient.Instance.GetAsync<SpctDetailDTO>($"sanphamchitiet/{ct.MaSpct}");
+                                    if (spct != null)
+                                    {
+                                        if (!string.IsNullOrWhiteSpace(spct.TenSpct)) ten = spct.TenSpct;
+                                        else if (!string.IsNullOrWhiteSpace(spct.TenSanPham)) ten = spct.TenSanPham;
+                                    }
+                                }
+                                catch (Exception ex)
+                                {
+                                    System.Diagnostics.Debug.WriteLine($"Không lấy được tên sản phẩm chi tiết cho {ct.MaSpct}: {ex.Message}");
+                                }
+                            }
+
+                            _danhSachChiTiet.Add(new ChiTietNhapTam { MaSpct = ct.MaSpct, TenSpct = ten, SoLuong = ct.SoLuongNhap });
+                        }
+                    }
+                    DgChiTietPhieu.Items.Refresh();
+                    TxtThongBao.Text = $"Đang xem phiếu: {row.MaPhieu}";
+                }));
             }
         }
     }
