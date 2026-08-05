@@ -108,7 +108,10 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 .Include(px => px.MaDonDatHangNavigation)
                 .Include(px => px.ChiTietPhieuXuats)
                 .Where(px => px.LoaiNhanPhieuXuat == "Xuất kho giao hàng"
-                          && !_db.PhieuGiaoHangs.Any(pg => pg.MaPhieuXuat == px.MaPhieuXuat))
+                          && !_db.PhieuGiaoHangs.Any(pg => pg.MaPhieuXuat == px.MaPhieuXuat)
+                          // Đơn đã Hoàn tất (5) hoặc Đã hủy (6) thì không cho phát sinh thêm chuyến giao
+                          && px.MaDonDatHangNavigation.TrangThaiDon != 5
+                          && px.MaDonDatHangNavigation.TrangThaiDon != 6)
                 .AsQueryable();
 
             if (!string.IsNullOrWhiteSpace(maDonHang))
@@ -167,6 +170,13 @@ namespace WebApp_QLMAYMAC_1.Controllers
 
             if (_db.PhieuGiaoHangs.Any(pg => pg.MaPhieuXuat == req.MaPhieuXuat))
                 return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Phiếu xuất này đã có phiếu giao hàng." });
+
+            // Chặn tạo chuyến giao mới cho đơn đã Hoàn tất hoặc Đã hủy (tránh vòng lặp phiếu giao vô tận)
+            if (donHang.TrangThaiDon == 5)
+                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Đơn hàng đã Hoàn tất, không thể lập thêm phiếu giao." });
+            if (donHang.TrangThaiDon == 6)
+                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Đơn hàng đã bị hủy, không thể lập phiếu giao." });
+
 
             var taiXe = await _db.NhanViens.FirstOrDefaultAsync(n => n.MaNv == req.MaNv && n.TrangThaiLamViec == 1);
             if (taiXe == null)
@@ -295,16 +305,16 @@ namespace WebApp_QLMAYMAC_1.Controllers
         }
 
         /// <summary>
-        /// Quy tắc: 1 Lô = 1 Đơn hàng, 1 Lô có nhiều Phiếu giao hàng.
-        /// Đồng bộ trạng thái Đơn đặt hàng theo tiến độ giao hàng của lô:
-        ///   - Có phiếu giao ở trạng thái 0 (Chưa giao) hoặc 1 (Đang giao) -> Đơn = 4 (Đang giao).
-        ///   - Tất cả phiếu giao của lô đều 2 (Giao thành công) VÀ không còn tồn kho thật -> Đơn = 5 (Hoàn tất).
-        ///   - Còn lại (ví dụ có phiếu giao thất bại) -> giữ Đơn = 4 (Đang giao) để xử lý hoàn/giao lại.
+        /// Quy tắc: 1 Lô = 1 Đơn hàng, 1 Đơn có nhiều Phiếu giao hàng (giao nhiều đợt, có thể giao lại sau khi thất bại).
+        /// Đồng bộ trạng thái Đơn đặt hàng theo SỐ LƯỢNG ĐÃ GIAO THÀNH CÔNG, không phụ thuộc việc
+        /// có tồn tại phiếu giao thất bại hay không (phiếu thất bại chỉ là 1 lần thử, sẽ được giao lại):
+        ///   - Đã giao đủ số lượng đặt của tất cả SKU  -> Đơn = 5 (Hoàn tất).
+        ///   - Chưa đủ nhưng đã phát sinh phiếu giao   -> Đơn = 4 (Đang giao).
         /// Trả về trạng thái mới nếu có thay đổi, null nếu không đổi.
         /// </summary>
         private async Task<byte?> DongBoTrangThaiDonHangAsync(string maDonDatHang, string? maLo)
         {
-            if (string.IsNullOrWhiteSpace(maDonDatHang) || string.IsNullOrWhiteSpace(maLo))
+            if (string.IsNullOrWhiteSpace(maDonDatHang))
                 return null;
 
             var donHang = await _db.DonDatHangs.FirstOrDefaultAsync(d => d.MaDonDatHang == maDonDatHang);
@@ -313,29 +323,31 @@ namespace WebApp_QLMAYMAC_1.Controllers
             // Đơn đã hủy thì không tự động đổi
             if (donHang.TrangThaiDon == 6) return null;
 
-            var trangThaiGiaoCuaLo = await _db.PhieuGiaoHangs
-                .Where(p => p.MaLo == maLo)
-                .Select(p => p.TrangThaiGiaoHang)
+            // Phải có ít nhất 1 phiếu giao mới bắt đầu tính tiến độ giao
+            bool coPhieuGiao = await _db.PhieuGiaoHangs.AnyAsync(p => p.MaDonDatHang == maDonDatHang);
+            if (!coPhieuGiao) return null;
+
+            // Số lượng đặt theo từng SKU của đơn
+            var soLuongDat = await _db.ChiTietDonDatHangs
+                .Where(ct => ct.MaDonDatHang == maDonDatHang)
+                .GroupBy(ct => ct.MaSpct)
+                .Select(g => new { MaSpct = g.Key, SoLuong = g.Sum(x => x.TongSoLuongDat) })
                 .ToListAsync();
 
-            if (trangThaiGiaoCuaLo.Count == 0) return null;
+            if (soLuongDat.Count == 0) return null;
 
-            byte trangThaiMoi;
+            // Số lượng đã giao thành công (chỉ tính phiếu giao ở trạng thái 2)
+            var soLuongDaGiao = await _db.ChiTietPhieuGiaos
+                .Where(ct => ct.MaPhieuGiaoNavigation.MaDonDatHang == maDonDatHang
+                          && ct.MaPhieuGiaoNavigation.TrangThaiGiaoHang == 2)
+                .GroupBy(ct => ct.MaSpct)
+                .Select(g => new { MaSpct = g.Key, SoLuong = g.Sum(x => x.SoLuongThucTe) })
+                .ToListAsync();
 
-            bool tatCaGiaoThanhCong = trangThaiGiaoCuaLo.All(tt => tt == 2);
-            if (tatCaGiaoThanhCong)
-            {
-                bool conTonKho = await _db.ChiTietLoTonKhos
-                    .AnyAsync(k => k.MaLo == maLo && (k.SoLuongNhapKho - k.SoLuongXuatKho) > 0);
+            bool daGiaoDu = soLuongDat.All(dat =>
+                (soLuongDaGiao.FirstOrDefault(g => g.MaSpct == dat.MaSpct)?.SoLuong ?? 0) >= dat.SoLuong);
 
-                // Giao xong toàn bộ và kho đã sạch -> Hoàn tất, ngược lại vẫn đang giao phần còn lại
-                trangThaiMoi = conTonKho ? (byte)4 : (byte)5;
-            }
-            else
-            {
-                // Còn phiếu chưa giao / đang giao / giao thất bại -> Đơn đang giao
-                trangThaiMoi = 4;
-            }
+            byte trangThaiMoi = daGiaoDu ? (byte)5 : (byte)4;
 
             if (donHang.TrangThaiDon == trangThaiMoi) return null;
 
