@@ -18,8 +18,15 @@ namespace WpfApp_QLMAYMAC_1.Views.Kho
         public class LoTrongKhoDTO
         {
             public string MaLo { get; set; } = "";
-            public string MaDonHang { get; set; } = ""; // Khớp "MaDonDatHang" từ Backend
+
+            // API trả về "maDonDatHang"
+            [System.Text.Json.Serialization.JsonPropertyName("maDonDatHang")]
+            public string MaDonHang { get; set; } = "";
+
+            // API trả về "thoiGianTao"
+            [System.Text.Json.Serialization.JsonPropertyName("thoiGianTao")]
             public DateTime NgayTaoLo { get; set; }
+
             public string NguoiTaoLoId { get; set; } = "";
             public string NguoiTaoLo { get; set; } = "";
 

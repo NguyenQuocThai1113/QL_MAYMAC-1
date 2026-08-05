@@ -49,7 +49,7 @@
                         <DataGridTextColumn Header="SKU" Binding="{Binding MaSpct}" Width="85" FontWeight="SemiBold"/>
                         <DataGridTextColumn Header="Tên Biến Thể" Binding="{Binding TenSpct}" Width="*"/>
                         <DataGridTextColumn Header="Chưa QC" Binding="{Binding SoLuongChuaKiemDinh}" Width="65"/>
-                        <DataGridTextColumn Header="QC Đạt" Binding="{Binding SoLuongQcdat}" Width="60" Foreground="Green" FontWeight="Bold"/>
+                        <DataGridTextColumn Header="QC Đạt" Binding="{Binding SoLuongQcDat}" Width="60" Foreground="Green" FontWeight="Bold"/>
                         <DataGridTextColumn Header="QC Lỗi" Binding="{Binding SoLuongQcLoi}" Width="60" Foreground="Red" FontWeight="Bold"/>
                         <DataGridTextColumn Header="Nhập" Binding="{Binding SoLuongNhapKho}" Width="50"/>
                         <DataGridTextColumn Header="Xuất" Binding="{Binding SoLuongXuatKho}" Width="50"/>
