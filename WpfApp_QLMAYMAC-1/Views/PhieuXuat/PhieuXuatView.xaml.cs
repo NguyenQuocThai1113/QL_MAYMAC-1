@@ -13,7 +13,20 @@ namespace WpfApp_QLMAYMAC_1.Views.PhieuXuat
 {
     public partial class PhieuXuatView : UserControl
     {
-        public class PhieuXuatDTO { public string MaPhieu { get; set; } = ""; public string LoaiNhanPhieuXuat { get; set; } = ""; public string MaLo { get; set; } = ""; public DateTime ThoiGianLap { get; set; } public string NguoiLap { get; set; } = ""; public string NgayLapText => ThoiGianLap.ToString("dd/MM/yyyy HH:mm"); }
+        public class PhieuXuatDTO
+        {
+            public string MaPhieu { get; set; } = "";
+            public string LoaiNhanPhieuXuat { get; set; } = "";
+            public string MaLo { get; set; } = "";
+            public DateTime ThoiGianLap { get; set; }
+            public string NguoiLap { get; set; } = "";
+            public string NgayLapText => ThoiGianLap.ToString("dd/MM/yyyy HH:mm");
+            public List<PhieuXuatChiTietDTO> ChiTiets { get; set; } = new();
+        }
+        public class PhieuXuatChiTietDTO { public string MaSpct { get; set; } = ""; public int SoLuongXuat { get; set; } }
+        // DTO khớp response /sanphamchitiet/{id}
+        public class SpctDetailDTO { public string MaSpct { get; set; } = ""; public string TenSanPham { get; set; } = ""; public string TenSpct { get; set; } = ""; }
+
         public class LoKhaDungDTO { public string MaLo { get; set; } = ""; }
         public class ChiTietXuatTam { public string MaSpct { get; set; } = ""; public string TenSpct { get; set; } = ""; public int SoLuong { get; set; } }
         public class SkuTonKhoDTO { public string MaSpct { get; set; } = ""; public string TenSpct { get; set; } = ""; public string TenSanPham { get; set; } = ""; public string TenMau { get; set; } = ""; public string TenSize { get; set; } = ""; public int SoLuongTonKhoThat { get; set; } }
@@ -58,6 +71,7 @@ namespace WpfApp_QLMAYMAC_1.Views.PhieuXuat
         private void BtnLamMoi_Click(object sender, RoutedEventArgs e)
         {
             DpTuNgay.SelectedDate = null; DpDenNgay.SelectedDate = null;
+            DgPhieuXuat.SelectedItem = null;
             CmbLoaiNhan.SelectedIndex = -1; CmbMaLo.SelectedIndex = -1;
             CmbChonSPCT.ItemsSource = null;
             TxtGhiChu.Clear(); _danhSachChiTiet.Clear(); TxtSoLuong.Clear();
@@ -66,13 +80,65 @@ namespace WpfApp_QLMAYMAC_1.Views.PhieuXuat
             LoadDanhSach();
         }
 
-        private void DgPhieuXuat_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        private async void DgPhieuXuat_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
-            if (DgPhieuXuat.SelectedItem is PhieuXuatDTO row)
+            if (DgPhieuXuat.SelectedItem is not PhieuXuatDTO row) return;
+
+            _selectedMaPhieu = row.MaPhieu;
+            PanelThaoTac.IsEnabled = true;
+
+            // 1. Loại nhãn phiếu xuất
+            int idx = -1;
+            for (int i = 0; i < CmbLoaiNhan.Items.Count; i++)
             {
-                _selectedMaPhieu = row.MaPhieu;
-                PanelThaoTac.IsEnabled = true;
+                if (CmbLoaiNhan.Items[i] is ComboBoxItem cb && cb.Content?.ToString() == row.LoaiNhanPhieuXuat)
+                {
+                    idx = i; break;
+                }
             }
+            CmbLoaiNhan.SelectedIndex = idx;
+
+            // 2. Lô sản xuất — gán trước để CmbMaLo_SelectionChanged nạp danh sách SKU của lô
+            CmbMaLo.SelectedValue = row.MaLo;
+            await NapTonKhoTheoLo(row.MaLo);
+
+            // 3. Chi tiết phiếu xuất
+            _danhSachChiTiet.Clear();
+            foreach (var ct in row.ChiTiets)
+            {
+                string ten = await LayTenSpctAsync(ct.MaSpct);
+                _danhSachChiTiet.Add(new ChiTietXuatTam
+                {
+                    MaSpct = ct.MaSpct,
+                    TenSpct = ten,
+                    SoLuong = ct.SoLuongXuat
+                });
+            }
+            DgChiTietPhieu.Items.Refresh();
+
+            TxtThongBao.Text = $"Đang xem phiếu: {row.MaPhieu} — Lô {row.MaLo} — Người lập: {row.NguoiLap}";
+        }
+
+        // Lấy tên biến thể: ưu tiên danh sách tồn kho đã nạp, sau đó gọi API sản phẩm chi tiết
+        private async Task<string> LayTenSpctAsync(string maSpct)
+        {
+            var sku = _listSkuHienTai.FirstOrDefault(s => s.MaSpct == maSpct);
+            if (sku != null && !string.IsNullOrWhiteSpace(sku.TenSpct)) return sku.TenSpct;
+
+            try
+            {
+                var spct = await ApiClient.Instance.GetAsync<SpctDetailDTO>($"sanphamchitiet/{maSpct}");
+                if (spct != null)
+                {
+                    if (!string.IsNullOrWhiteSpace(spct.TenSpct)) return spct.TenSpct;
+                    if (!string.IsNullOrWhiteSpace(spct.TenSanPham)) return spct.TenSanPham;
+                }
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Không lấy được tên SKU {maSpct}: {ex.Message}");
+            }
+            return maSpct;
         }
 
         private async void CmbMaLo_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -80,24 +146,32 @@ namespace WpfApp_QLMAYMAC_1.Views.PhieuXuat
             if (CmbMaLo.SelectedValue is string maLo)
             {
                 _danhSachChiTiet.Clear();
-                CmbChonSPCT.ItemsSource = null;
-                try
-                {
-                    var res = await ApiClient.Instance.GetAsync<Models.ApiResponse<List<SkuTonKhoDTO>>>($"ChitietLoTonKho/tonkho?tuKhoa={maLo}");
-                    if (res != null && res.ThanhCong && res.Data != null)
-                    {
-                        // Chỉ cho phép chọn xuất những SKU còn tồn kho thật > 0
-                        _listSkuHienTai = res.Data.Where(x => x.SoLuongTonKhoThat > 0).ToList();
-                        foreach (var sku in _listSkuHienTai)
-                        {
-                            if (string.IsNullOrWhiteSpace(sku.TenSpct))
-                                sku.TenSpct = !string.IsNullOrEmpty(sku.TenSanPham) ? $"{sku.TenSanPham} ({sku.TenMau} - {sku.TenSize})" : sku.MaSpct;
-                        }
-                        CmbChonSPCT.ItemsSource = _listSkuHienTai;
-                    }
-                }
-                catch (Exception ex) { TxtThongBao.Text = "Lỗi tải tồn kho theo lô: " + ex.Message; }
+                await NapTonKhoTheoLo(maLo);
             }
+        }
+
+        // Nạp danh sách SKU còn tồn kho của lô vào CmbChonSPCT
+        private async Task NapTonKhoTheoLo(string maLo)
+        {
+            if (string.IsNullOrWhiteSpace(maLo)) return;
+
+            CmbChonSPCT.ItemsSource = null;
+            try
+            {
+                var res = await ApiClient.Instance.GetAsync<Models.ApiResponse<List<SkuTonKhoDTO>>>($"ChitietLoTonKho/tonkho?tuKhoa={maLo}");
+                if (res != null && res.ThanhCong && res.Data != null)
+                {
+                    // Chỉ cho phép chọn xuất những SKU còn tồn kho thật > 0
+                    _listSkuHienTai = res.Data.Where(x => x.SoLuongTonKhoThat > 0).ToList();
+                    foreach (var sku in _listSkuHienTai)
+                    {
+                        if (string.IsNullOrWhiteSpace(sku.TenSpct))
+                            sku.TenSpct = !string.IsNullOrEmpty(sku.TenSanPham) ? $"{sku.TenSanPham} ({sku.TenMau} - {sku.TenSize})" : sku.MaSpct;
+                    }
+                    CmbChonSPCT.ItemsSource = _listSkuHienTai;
+                }
+            }
+            catch (Exception ex) { TxtThongBao.Text = "Lỗi tải tồn kho theo lô: " + ex.Message; }
         }
 
         private void BtnThemChiTiet_Click(object sender, RoutedEventArgs e)
