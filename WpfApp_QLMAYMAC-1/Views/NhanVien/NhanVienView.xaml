@@ -16,7 +16,7 @@
 
         <DockPanel Grid.Column="0">
             <StackPanel DockPanel.Dock="Top" Margin="0,0,0,15">
-                <TextBlock Text="👥 QUẢN LÝ NHÂN VIÊN (ADMIN)" FontSize="18" FontWeight="Bold" Foreground="#1E3A5F" Margin="0,0,0,10"/>
+                <TextBlock Text="👥 QUẢN LÝ NHÂN VIÊN" FontSize="18" FontWeight="Bold" Foreground="#1E3A5F" Margin="0,0,0,10"/>
 
                 <StackPanel Orientation="Horizontal">
                     <TextBox x:Name="TxtTimKiem" Width="250" Height="32" Padding="6,0" VerticalContentAlignment="Center" 
