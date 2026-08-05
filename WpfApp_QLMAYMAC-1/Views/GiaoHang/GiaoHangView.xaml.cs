@@ -21,6 +21,35 @@ namespace WpfApp_QLMAYMAC_1.Views.GiaoHang
         public class PhieuXuatKhaDungResponse { public bool ThanhCong { get; set; } public List<PhieuXuatKhaDungDTO> Data { get; set; } = new List<PhieuXuatKhaDungDTO>(); }
         public class ApiResponseDTO { public bool ThanhCong { get; set; } public string ThongBao { get; set; } = ""; }
 
+        // Chi tiết SKU của phiếu giao (nguồn gốc từ phiếu xuất kho tương ứng)
+        public class ChiTietPhieuGiaoDTO
+        {
+            public string MaSpct { get; set; } = "";
+            public string TenSPCT { get; set; } = "";
+            public int SoLuongCanGiao { get; set; }
+            public int SoLuongThucTe { get; set; }
+            public int SoLuongChuaGiao { get; set; }
+        }
+
+        public class GiaoHangChiTietData
+        {
+            public string MaPhieuGiao { get; set; } = "";
+            public string MaPhieuXuat { get; set; } = "";
+            public string MaLo { get; set; } = "";
+            public int MaKhDummy { get; set; }
+            public string TenNguoiDaiDien { get; set; } = "";
+            public string SoDienThoai { get; set; } = "";
+            public string DiaChiGiaoHang { get; set; } = "";
+            public List<ChiTietPhieuGiaoDTO> ChiTiets { get; set; } = new();
+        }
+
+        public class GiaoHangChiTietResponse
+        {
+            public bool ThanhCong { get; set; }
+            public string ThongBao { get; set; } = "";
+            public GiaoHangChiTietData Data { get; set; } = new();
+        }
+
         // --- DTO LẤY DANH SÁCH KHÁCH HÀNG TỪ MODULE ĐƠN ĐẶT HÀNG ---
         public class KhachHangComboResponse { public bool ThanhCong { get; set; } public List<KhachHangComboDTO> Data { get; set; } = new(); }
         public class KhachHangComboDTO { public int MaKh { get; set; } public string TenKh { get; set; } = ""; public List<NguoiDaiDienDTO> NguoiDaiDien { get; set; } = new(); public List<SoDienThoaiDTO> SoDienThoai { get; set; } = new(); public List<DiaChiDTO> DiaChi { get; set; } = new(); }
@@ -222,8 +251,7 @@ namespace WpfApp_QLMAYMAC_1.Views.GiaoHang
                 // Gọi thêm API lấy chi tiết để hiển thị chính xác (GET /GiaoHang/{id})
                 try
                 {
-                    var detail = await ApiClient.Instance.GetAsync<GiaoHangDetailResponse>($"GiaoHang/{_selectedMaPhieuGiao}");
-                    // SỬA: Bọc việc kiểm tra detail trong khối điều kiện để tránh lỗi "does not exist in the current context"
+                    var detail = await ApiClient.Instance.GetAsync<GiaoHangChiTietResponse>($"GiaoHang/{_selectedMaPhieuGiao}");
                     if (detail != null && detail.ThanhCong && detail.Data != null)
                     {
                         CmbNguoiDaiDien.ItemsSource = new List<NguoiDaiDienDTO> { new NguoiDaiDienDTO { TenNguoiDaiDien = detail.Data.TenNguoiDaiDien } };
@@ -233,6 +261,10 @@ namespace WpfApp_QLMAYMAC_1.Views.GiaoHang
                         CmbNguoiDaiDien.SelectedIndex = 0;
                         CmbSoDienThoai.SelectedIndex = 0;
                         CmbDiaChiGiao.SelectedIndex = 0;
+
+                        // Nạp chi tiết SKU của phiếu giao (1 phiếu xuất giao hàng = 1 phiếu giao)
+                        DgChiTietPhieu.ItemsSource = detail.Data.ChiTiets;
+                        TxtTieuDeChiTiet.Text = $"📦 CHI TIẾT SKU PHIẾU GIAO {row.MaPhieuGiao} (Phiếu xuất: {detail.Data.MaPhieuXuat} | Lô: {detail.Data.MaLo}):";
                     }
                 }
                 catch { /* Ignore if API detail return plain DTO */ }
@@ -253,6 +285,8 @@ namespace WpfApp_QLMAYMAC_1.Views.GiaoHang
             CmbPhieuXuat.SelectedIndex = -1;
             CmbPhieuXuat.IsEnabled = true;
             CmbTaiXe.SelectedIndex = -1;
+            DgChiTietPhieu.ItemsSource = null;
+            TxtTieuDeChiTiet.Text = "📦 CHI TIẾT SKU CỦA PHIẾU GIAO (theo Phiếu xuất kho):";
 
             TxtTrangThaiBanner.Text = "💡 Hãy chọn Phiếu xuất kho để tạo chuyến xe mới.";
             BtnLuuPhieuGiao.IsEnabled = true;
