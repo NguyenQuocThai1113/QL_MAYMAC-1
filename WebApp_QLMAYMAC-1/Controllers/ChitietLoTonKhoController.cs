@@ -78,7 +78,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
         // Trả về: Mã lô, Mã đơn hàng, Thời gian tạo lô, Người tạo lô,
         //         Số SPCT trong lô, Tổng SL sản xuất, Tổng SL tồn kho.
         [HttpGet("lo")]
-        public async Task<IActionResult> DanhSachLo([FromQuery] string? tuKhoa)
+        public async Task<IActionResult> DanhSachLo([FromQuery] string? tuKhoa, [FromQuery] byte? trangThaiSanXuat)
         {
             // Chỉ lấy các lô đã phát sinh bản ghi trong Kho
             var query = _db.LoSanXuats
@@ -92,6 +92,12 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 query = query.Where(l => l.MaLo.Contains(tk)
                                       || l.MaDonDatHang.Contains(tk)
                                       || l.NguoiTaoLo.Contains(tk));
+            }
+
+            // Lọc theo trạng thái sản xuất nếu có tham số
+            if (trangThaiSanXuat.HasValue)
+            {
+                query = query.Where(l => l.TrangThaiSanXuat == trangThaiSanXuat.Value);
             }
 
             var result = await query

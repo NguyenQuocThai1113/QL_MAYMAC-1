@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
 using System.Linq;
+using System.Net.Http;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
@@ -13,7 +14,7 @@ namespace WpfApp_QLMAYMAC_1.Views.PhieuNhap
     public partial class PhieuNhapView : UserControl
     {
         public class PhieuNhapDTO { public string MaPhieu { get; set; } = ""; public string LoaiNhanPhieuNhap { get; set; } = ""; public string MaLo { get; set; } = ""; public DateTime ThoiGianLap { get; set; } public string NguoiLap { get; set; } = ""; public string NgayLapText => ThoiGianLap.ToString("dd/MM/yyyy HH:mm"); }
-        public class LoKhaDungDTO { public string MaLo { get; set; } = ""; }
+        public class LoKhaDungDTO { public string MaLo { get; set; } = ""; public byte TrangThaiSanXuat { get; set; } }
         public class ChiTietNhapTam { public string MaSpct { get; set; } = ""; public string TenSpct { get; set; } = ""; public int SoLuong { get; set; } }
         public class SkuTonKhoDTO { public string MaSpct { get; set; } = ""; public string TenSpct { get; set; } = ""; public string TenSanPham { get; set; } = ""; public string TenMau { get; set; } = ""; public string TenSize { get; set; } = ""; }
         public class PhieuGiaoThatBaiDTO { public string MaPhieuGiao { get; set; } = ""; public string MaDonDatHang { get; set; } = ""; public string TenKh { get; set; } = ""; public int TrangThaiGiaoHang { get; set; } }
@@ -32,7 +33,7 @@ namespace WpfApp_QLMAYMAC_1.Views.PhieuNhap
         {
             try
             {
-                var loList = await ApiClient.Instance.GetAsync<Models.ApiResponse<List<LoKhaDungDTO>>>("ChitietLoTonKho/lo");
+                var loList = await ApiClient.Instance.GetAsync<Models.ApiResponse<List<LoKhaDungDTO>>>("ChitietLoTonKho/lo?trangThaiSanXuat=2");
                 if (loList != null && loList.ThanhCong && loList.Data != null) CmbMaLo.ItemsSource = loList.Data;
             }
             catch (Exception ex) { TxtThongBao.Text = "Lỗi tải danh sách lô: " + ex.Message; }
@@ -163,6 +164,7 @@ namespace WpfApp_QLMAYMAC_1.Views.PhieuNhap
             try
             {
                 BtnLuu.IsEnabled = false;
+                TxtThongBao.Text = "⏳ Đang xử lý...";
 
                 var req = new
                 {
@@ -174,11 +176,49 @@ namespace WpfApp_QLMAYMAC_1.Views.PhieuNhap
                 };
 
                 var res = await ApiClient.Instance.PostAsync<object, Models.ApiResponse<object>>("PhieuNhapChitietLo", req);
-                if (res != null && res.ThanhCong) { BtnLamMoi_Click(null!, null!); TxtThongBao.Text = "✔ " + res.ThongBao; }
-                else TxtThongBao.Text = "❌ " + (res?.ThongBao ?? "Lỗi tạo phiếu!");
+                if (res != null && res.ThanhCong) 
+                { 
+                    BtnLamMoi_Click(null!, null!); 
+                    TxtThongBao.Text = "✔ " + res.ThongBao; 
+                }
+                else 
+                {
+                    // Hiện thị thông báo lỗi chi tiết từ server
+                    string errorMsg = res?.ThongBao ?? "Lỗi không xác định từ server!";
+                    TxtThongBao.Text = "❌ " + errorMsg;
+                    
+                    // Log lỗi để debug
+                    System.Diagnostics.Debug.WriteLine($"[API Error] {errorMsg}");
+                }
             }
-            catch (Exception ex) { TxtThongBao.Text = "Lỗi: " + ex.Message; }
-            finally { BtnLuu.IsEnabled = true; }
+            catch (HttpRequestException httpEx)
+            {
+                // Lỗi kết nối HTTP
+                string errorMsg = $"Lỗi kết nối: {httpEx.Message}";
+                if (httpEx.InnerException != null)
+                    errorMsg += $"\n{httpEx.InnerException.Message}";
+                TxtThongBao.Text = "❌ " + errorMsg;
+                System.Diagnostics.Debug.WriteLine($"[HTTP Error] {errorMsg}");
+            }
+            catch (TaskCanceledException timeoutEx)
+            {
+                // Timeout
+                TxtThongBao.Text = "❌ Yêu cầu vượt quá thời gian chờ. Server không phản hồi.";
+                System.Diagnostics.Debug.WriteLine($"[Timeout Error] {timeoutEx.Message}");
+            }
+            catch (Exception ex)
+            {
+                // Lỗi chung
+                string errorMsg = $"Lỗi: {ex.GetType().Name} - {ex.Message}";
+                if (ex.InnerException != null)
+                    errorMsg += $"\nChi tiết: {ex.InnerException.Message}";
+                TxtThongBao.Text = "❌ " + errorMsg;
+                System.Diagnostics.Debug.WriteLine($"[Exception] {errorMsg}");
+            }
+            finally 
+            { 
+                BtnLuu.IsEnabled = true; 
+            }
         }
     }
 }

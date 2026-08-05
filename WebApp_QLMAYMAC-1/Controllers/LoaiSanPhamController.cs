@@ -16,7 +16,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
         public LoaiSanPhamController(AppDbContext db) => _db = db;
 
         [HttpGet]
-        [Authorize(Roles = "Admin - Admin, Sản xuất - Quản lý, Kiểm định Chất lượng - Quản lý, Bán hàng - Quản lý")]
+        [Authorize(Roles = "Admin - Admin, Sản xuất - Quản lý, Kiểm định Chất lượng - Quản lý, Bán hàng - Quản lý, Kho - Quản lý")]
         public async Task<IActionResult> DanhSach()
         {
             var result = await _db.LoaiSanPhams

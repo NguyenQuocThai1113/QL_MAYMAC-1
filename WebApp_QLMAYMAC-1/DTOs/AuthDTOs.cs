@@ -190,6 +190,7 @@ namespace WebApp_QLMAYMAC_1.DTOs
         [Required] public string LoaiPhieuNhap { get; set; } = null!;
         [Required] public string NguoiLapId { get; set; } = null!;
         [Required] public List<ChiTietPhieuRequest> ChiTiets { get; set; } = new();
+        public string? GhiChu { get; set; } // Added optional GhiChu field
     }
 
     public class LapPhieuXuatKhoRequest

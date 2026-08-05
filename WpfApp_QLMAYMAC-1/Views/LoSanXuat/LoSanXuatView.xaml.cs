@@ -283,10 +283,10 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
                     var reqCreate = new
                     {
                         MaDonHang = CmbDonHang.SelectedValue.ToString(),
-                        NguoiTaoLoId = PhienLamViec.MaNhanVien ?? "NV001",
+                        NguoiTaoLoId = PhienLamViec.MaNhanVien, // ĐÃ SỬA: Bỏ fallback "NV001" (gây lỗi FK nếu mã không tồn tại)
                         ChiTietLos = _tempChiTietLos.Select(x => new
                         {
-                            MaSPCT = x.MaSpct, // ĐÃ SỬA: Đổi MapSPCT chữ hoa theo cấu trúc Backend
+                            MaSPCT = x.MaSpct,
                             SoLuongSanXuat = x.SoLuongSanXuat,
                             NgayBatDauMay = x.NgayBatDauMay
                         }).ToList()
