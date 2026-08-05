@@ -49,7 +49,14 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
             public byte TrangThaiSanXuat { get; set; }
             public byte TrangThaiKiemDinh { get; set; }
 
-            public string TTSanXuatText => TrangThaiSanXuat == 1 ? "Đang sản xuất" : (TrangThaiSanXuat == 2 ? "Đã SX xong" : "Chưa SX");
+            public string TTSanXuatText => TrangThaiSanXuat switch
+            {
+                1 => "Đang sản xuất",
+                2 => "Đang sửa hàng lỗi",
+                3 => "Đã sửa xong",
+                4 => "Đã SX xong",
+                _ => "Chưa SX"
+            };
             public string TTKiemDinhText => TrangThaiKiemDinh == 0 ? "Chưa QC" : (TrangThaiKiemDinh == 3 ? "Đạt chuẩn" : "Đang QC");
             public string NguoiTao => NguoiTaoLo;
         }
@@ -305,9 +312,9 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
                     byte ttSX = 1;
                     if (CmbTrangThaiSX.SelectedValue != null && byte.TryParse(CmbTrangThaiSX.SelectedValue.ToString(), out byte t)) ttSX = t;
 
-                    if (_oldTrangThaiSX == 2 && ttSX == 1)
+                    if (_oldTrangThaiSX == 4 && ttSX < 4)
                     {
-                        ShowMessage("Lỗi nghiệp vụ: Không thể lùi trạng thái từ 'Đã SX xong' về 'Đang sản xuất'!", true);
+                        ShowMessage("Lỗi nghiệp vụ: Không thể lùi trạng thái từ 'Đã SX xong' về trạng thái trước đó!", true);
                         return;
                     }
 

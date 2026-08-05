@@ -75,6 +75,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
 
                 // ⚠️ QUAN TRỌNG: Kiểm tra trước điều kiện của trigger TR_PHIEU_NHAP_KHO_VALIDATION.
                 // Nếu để trigger RAISERROR + ROLLBACK bên trong transaction của EF sẽ sinh lỗi 500 khó hiểu.
+                // Bảng mã: 0 Chưa SX, 1 Đang SX, 2 Đang sửa, 3 Đã sửa xong, 4 Đã sản xuất xong.
                 if (req.LoaiPhieuNhap == "Nhập kho thành phẩm" && loSanXuat.TrangThaiSanXuat != 4)
                 {
                     return BadRequest(new ApiResponse

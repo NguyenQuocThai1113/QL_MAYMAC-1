@@ -167,10 +167,13 @@ namespace WebApp_QLMAYMAC_1.DTOs
     }
 
     // Cập nhật riêng TIẾN ĐỘ SẢN XUẤT của Lô (không liên quan tới kiểm định/QC)
+    // Bảng mã theo DB (trigger TR_PHIEU_NHAP_KHO_VALIDATION):
+    // 0: Chưa sản xuất, 1: Đang sản xuất, 2: Đang sửa hàng lỗi,
+    // 3: Đã sửa xong,   4: Đã sản xuất xong
     public class CapNhatTrangThaiSanXuatDTO
     {
         [Required]
-        [Range(0, 2, ErrorMessage = "Trạng thái sản xuất chỉ nhận 0 (Chưa SX), 1 (Đang SX) hoặc 2 (Đã SX xong).")]
+        [Range(0, 4, ErrorMessage = "Trạng thái sản xuất chỉ nhận 0 (Chưa SX), 1 (Đang SX), 2 (Đang sửa), 3 (Đã sửa xong) hoặc 4 (Đã sản xuất xong).")]
         public byte TrangThaiSanXuat { get; set; }
     }
 

@@ -25,8 +25,11 @@
                     <TextBlock Text="Tiến độ SX:" VerticalAlignment="Center" Margin="0,0,5,5" FontWeight="SemiBold"/>
                     <ComboBox x:Name="CmbLocTTSX" Width="120" Height="32" Padding="6,4" SelectedValuePath="Tag" SelectionChanged="BoLoc_SelectionChanged" Margin="0,0,10,5">
                         <ComboBoxItem Content="-- Tất cả --" Tag=""/>
+                        <ComboBoxItem Content="Chưa SX" Tag="0"/>
                         <ComboBoxItem Content="Đang sản xuất" Tag="1"/>
-                        <ComboBoxItem Content="Đã SX xong" Tag="2"/>
+                        <ComboBoxItem Content="Đang sửa hàng lỗi" Tag="2"/>
+                        <ComboBoxItem Content="Đã sửa xong" Tag="3"/>
+                        <ComboBoxItem Content="Đã SX xong" Tag="4"/>
                     </ComboBox>
 
                     <TextBlock Text="Kiểm định:" VerticalAlignment="Center" Margin="0,0,5,5" FontWeight="SemiBold"/>
@@ -96,7 +99,9 @@
                         <TextBlock Text="Tiến độ Sản xuất:" Margin="0,0,0,4"/>
                         <ComboBox x:Name="CmbTrangThaiSX" Height="32" Padding="6,4" SelectedValuePath="Tag">
                             <ComboBoxItem Content="Đang sản xuất" Tag="1"/>
-                            <ComboBoxItem Content="Đã SX xong" Tag="2"/>
+                            <ComboBoxItem Content="Đang sửa hàng lỗi" Tag="2"/>
+                            <ComboBoxItem Content="Đã sửa xong" Tag="3"/>
+                            <ComboBoxItem Content="Đã SX xong" Tag="4"/>
                         </ComboBox>
                     </StackPanel>
                     <StackPanel Grid.Column="2">

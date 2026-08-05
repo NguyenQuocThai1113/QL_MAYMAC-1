@@ -92,6 +92,11 @@ namespace WpfApp_QLMAYMAC_1.Services
                 }
                 else
                 {
+                    // Với lỗi nghiệp vụ (400 Bad Request / 409 Conflict) server vẫn trả về ApiResponse
+                    // -> deserialize để màn hình hiển thị đúng thông báo thay vì "Lỗi không xác định".
+                    var parsed = await TryReadErrorAsync<TResponse>(response);
+                    if (parsed != null) return parsed;
+
                     HandleApiError(response);
                     return default;
                 }
@@ -206,6 +211,37 @@ namespace WpfApp_QLMAYMAC_1.Services
 
             // Hiển thị hộp thoại chẩn đoán
             MessageBox.Show(errorMessage, "Chẩn Đoán Lỗi API", MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+
+        // Cố gắng đọc phần thân lỗi thành TResponse (ApiResponse). Trả về null nếu không đọc được.
+        private static async Task<TResponse?> TryReadErrorAsync<TResponse>(HttpResponseMessage response)
+        {
+            if (response.StatusCode != System.Net.HttpStatusCode.BadRequest
+                && response.StatusCode != System.Net.HttpStatusCode.Conflict
+                && response.StatusCode != System.Net.HttpStatusCode.NotFound
+                && response.StatusCode != System.Net.HttpStatusCode.InternalServerError)
+                return default;
+
+            try
+            {
+                var content = await response.Content.ReadAsStringAsync();
+                if (string.IsNullOrWhiteSpace(content)) return default;
+
+                // Bỏ qua ProblemDetails của ModelState (không map được sang ApiResponse)
+                using (var doc = JsonDocument.Parse(content))
+                {
+                    var root = doc.RootElement;
+                    bool coThongBao = root.TryGetProperty("thongBao", out _) || root.TryGetProperty("ThongBao", out _);
+                    if (!coThongBao) return default;
+                }
+
+                return JsonSerializer.Deserialize<TResponse>(content,
+                    new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+            }
+            catch
+            {
+                return default;
+            }
         }
     }
 }

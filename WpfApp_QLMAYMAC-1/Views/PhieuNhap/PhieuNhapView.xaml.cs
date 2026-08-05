@@ -15,7 +15,24 @@ namespace WpfApp_QLMAYMAC_1.Views.PhieuNhap
     {
         public class PhieuNhapDTO { public string MaPhieu { get; set; } = ""; public string LoaiNhanPhieuNhap { get; set; } = ""; public string MaLo { get; set; } = ""; public DateTime ThoiGianLap { get; set; } public string NguoiLap { get; set; } = ""; public string NgayLapText => ThoiGianLap.ToString("dd/MM/yyyy HH:mm"); public List<PhieuNhapChiTietDTO> ChiTiets { get; set; } = new(); }
         public class PhieuNhapChiTietDTO { public string MaSpct { get; set; } = ""; public int SoLuongNhap { get; set; } }
-        public class LoKhaDungDTO { public string MaLo { get; set; } = ""; public byte TrangThaiSanXuat { get; set; } }
+        public class LoKhaDungDTO
+        {
+            public string MaLo { get; set; } = "";
+            public byte TrangThaiSanXuat { get; set; }
+
+            public string TenTrangThaiSanXuat => TrangThaiSanXuat switch
+            {
+                0 => "Chưa SX",
+                1 => "Đang SX",
+                2 => "Đang sửa hàng lỗi",
+                3 => "Đã sửa xong",
+                4 => "Đã SX xong",
+                _ => $"Trạng thái {TrangThaiSanXuat}"
+            };
+
+            // Hiển thị trong ComboBox: kèm trạng thái để người dùng biết lô nào hợp lệ
+            public string HienThi => $"{MaLo} — {TenTrangThaiSanXuat}";
+        }
         public class ChiTietNhapTam { public string MaSpct { get; set; } = ""; public string TenSpct { get; set; } = ""; public int SoLuong { get; set; } }
         public class SkuTonKhoDTO { public string MaSpct { get; set; } = ""; public string TenSpct { get; set; } = ""; public string TenSanPham { get; set; } = ""; public string TenMau { get; set; } = ""; public string TenSize { get; set; } = ""; }
         public class PhieuGiaoThatBaiDTO { public string MaPhieuGiao { get; set; } = ""; public string MaDonDatHang { get; set; } = ""; public string TenKh { get; set; } = ""; public int TrangThaiGiaoHang { get; set; } }
@@ -43,11 +60,11 @@ namespace WpfApp_QLMAYMAC_1.Views.PhieuNhap
         // 4: Đã sản xuất xong -> Nhập kho thành phẩm
         // 3: Đã sửa xong      -> Nhập kho sau sửa
         // null                -> Nhập kho hàng bị hoàn trả (không ràng buộc)
-        private static byte? TrangThaiSanXuatYeuCau(string? loaiNhan) => loaiNhan switch
+        private static byte[] TrangThaiSanXuatHopLe(string? loaiNhan) => loaiNhan switch
         {
-            "Nhập kho thành phẩm" => (byte)4,
-            "Nhập kho sau sửa" => (byte)3,
-            _ => null
+            "Nhập kho thành phẩm" => new byte[] { 4 },
+            "Nhập kho sau sửa" => new byte[] { 3 },
+            _ => Array.Empty<byte>()
         };
 
         private string? LoaiNhanDangChon =>
@@ -59,17 +76,37 @@ namespace WpfApp_QLMAYMAC_1.Views.PhieuNhap
             try
             {
                 string loaiNhan = LoaiNhanDangChon ?? "";
-                var trangThai = TrangThaiSanXuatYeuCau(loaiNhan);
+                var trangThaiHopLe = TrangThaiSanXuatHopLe(loaiNhan);
 
-                string endpoint = "ChitietLoTonKho/lo";
-                if (trangThai.HasValue) endpoint += $"?trangThaiSanXuat={trangThai.Value}";
-
-                var loList = await ApiClient.Instance.GetAsync<Models.ApiResponse<List<LoKhaDungDTO>>>(endpoint);
-                if (loList != null && loList.ThanhCong && loList.Data != null)
+                var loList = await ApiClient.Instance.GetAsync<Models.ApiResponse<List<LoKhaDungDTO>>>("ChitietLoTonKho/lo");
+                if (loList == null || !loList.ThanhCong || loList.Data == null)
                 {
-                    CmbMaLo.ItemsSource = loList.Data;
-                    if (loList.Data.Count == 0 && !string.IsNullOrEmpty(loaiNhan))
-                        TxtThongBao.Text = $"⚠ Không có lô nào ở trạng thái sản xuất hợp lệ cho '{loaiNhan}'.";
+                    CmbMaLo.ItemsSource = null;
+                    return;
+                }
+
+                // KHÔNG ẩn lô nữa: hiển thị tất cả, nhưng đưa các lô hợp lệ lên đầu danh sách.
+                // Việc chặn sai trạng thái được thực hiện khi bấm Lưu (và bởi trigger DB).
+                var data = loList.Data
+                    .OrderByDescending(l => trangThaiHopLe.Contains(l.TrangThaiSanXuat))
+                    .ThenBy(l => l.MaLo)
+                    .ToList();
+
+                CmbMaLo.ItemsSource = data;
+
+                if (data.Count == 0)
+                {
+                    TxtThongBao.Text = "⚠ Chưa có lô nào phát sinh trong kho.";
+                }
+                else if (trangThaiHopLe.Length > 0
+                         && !data.Any(l => trangThaiHopLe.Contains(l.TrangThaiSanXuat)))
+                {
+                    TxtThongBao.Text = $"⚠ Chưa có lô nào ở trạng thái hợp lệ cho '{loaiNhan}'. " +
+                                       "Hãy cập nhật Tiến độ Sản xuất của lô ở màn hình 'Lô sản xuất' trước.";
+                }
+                else
+                {
+                    TxtThongBao.Text = "";
                 }
             }
             catch (Exception ex) { TxtThongBao.Text = "Lỗi tải danh sách lô: " + ex.Message; }
@@ -174,8 +211,6 @@ namespace WpfApp_QLMAYMAC_1.Views.PhieuNhap
             }
         }
 
- 
-
         private void XoaChiTietKhoiDanhSach(ChiTietNhapTam item)
         {
             if (MessageBox.Show($"Xác nhận xóa SKU '{item.TenSpct}' khỏi danh sách phiếu nhập?", "Xác nhận xóa",
@@ -201,11 +236,19 @@ namespace WpfApp_QLMAYMAC_1.Views.PhieuNhap
             }
 
             // Kiểm tra trước xung đột trạng thái sản xuất để tránh lỗi từ trigger DB
-            var ttYeuCau = TrangThaiSanXuatYeuCau(loaiNhan);
-            if (ttYeuCau.HasValue && CmbMaLo.SelectedItem is LoKhaDungDTO loChon && loChon.TrangThaiSanXuat != ttYeuCau.Value)
+            var ttHopLe = TrangThaiSanXuatHopLe(loaiNhan);
+            if (ttHopLe.Length > 0 && CmbMaLo.SelectedItem is LoKhaDungDTO loChon && !ttHopLe.Contains(loChon.TrangThaiSanXuat))
             {
                 TxtThongBao.Text = $"❌ Xung đột trạng thái: Lô '{loChon.MaLo}' đang ở trạng thái sản xuất {loChon.TrangThaiSanXuat}, " +
-                                   $"yêu cầu phải là {ttYeuCau.Value} để lập phiếu '{loaiNhan}'.";
+                                   $"yêu cầu phải là {string.Join(" hoặc ", ttHopLe)} để lập phiếu '{loaiNhan}'.";
+                return;
+            }
+
+            // Người lập phiếu phải là nhân viên đang đăng nhập (server yêu cầu NguoiLapId hợp lệ)
+            string nguoiLapId = PhienLamViec.MaNhanVien ?? "";
+            if (string.IsNullOrWhiteSpace(nguoiLapId))
+            {
+                TxtThongBao.Text = "❌ Không xác định được mã nhân viên đăng nhập. Vui lòng đăng nhập lại.";
                 return;
             }
 
@@ -218,7 +261,7 @@ namespace WpfApp_QLMAYMAC_1.Views.PhieuNhap
                 {
                     LoaiPhieuNhap = loaiNhan,
                     MaLo = CmbMaLo.SelectedValue.ToString(),
-                    NguoiLapId = PhienLamViec.MaNhanVien ?? "NV001",
+                    NguoiLapId = nguoiLapId,
                     GhiChu = TxtGhiChu.Text,
                     MaPhieuGiaoHoanTra = loaiNhan == "Nhập kho hàng bị hoàn trả" ? CmbPhieuGiao.SelectedValue?.ToString() : null,
                     ChiTiets = _danhSachChiTiet.Select(x => new { MaSpct = x.MaSpct, SoLuong = x.SoLuong }).ToList()

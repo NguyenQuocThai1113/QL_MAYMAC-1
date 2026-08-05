@@ -64,7 +64,7 @@
                     </StackPanel>
                     <StackPanel Grid.Column="2">
                         <TextBlock Text="Lô Sản Xuất *:" Margin="0,0,0,4" FontWeight="SemiBold"/>
-                        <ComboBox x:Name="CmbMaLo" Height="32" Padding="6,4" DisplayMemberPath="MaLo" SelectedValuePath="MaLo" SelectionChanged="CmbMaLo_SelectionChanged"/>
+                        <ComboBox x:Name="CmbMaLo" Height="32" Padding="6,4" DisplayMemberPath="HienThi" SelectedValuePath="MaLo" SelectionChanged="CmbMaLo_SelectionChanged"/>
                     </StackPanel>
                 </Grid>
 
