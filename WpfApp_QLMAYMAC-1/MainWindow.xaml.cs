@@ -56,29 +56,29 @@ namespace WpfApp_QLMAYMAC_1
             SetVisible(MenuKichThuoc, laAdmin);
 
             //// Nhóm 2: Quản lý Sản phẩm (Admin, QL Sản xuất, QL QC, QL Kho, QL Bán hàng)
-            SetVisible(MenuSanPham, laAdmin || laQuanLySanXuat || laQuanLyQC || laQuanLyKho || laQuanLyBanHang);
-            SetVisible(MenuSanPhamChiTiet, laAdmin || laQuanLySanXuat || laQuanLyQC || laQuanLyKho || laQuanLyBanHang);
+            SetVisible(MenuSanPham, laAdmin || laQuanLySanXuat || laQuanLyQC|| laQuanLyBanHang);
+            SetVisible(MenuSanPhamChiTiet, laAdmin || laQuanLySanXuat || laQuanLyQC|| laQuanLyBanHang);
 
             //// Nhóm 3: Quản lý Kho & Lô sản xuất (Admin, QL Kho, QL Sản xuất, QL QC)
-            SetVisible(MenuKho, laQuanLySanXuat || laQuanLyQC || laQuanLyKho);
+            SetVisible(MenuKho, laAdmin || laQuanLyQC || laQuanLyKho || laQuanLyBanHang);
 
             //// Nhóm 4: Quản lý Đơn đặt hàng & Khách hàng (Admin, QL Bán hàng)
-            SetVisible(MenuDonHang, laAdmin ||  laQuanLyBanHang || laQuanLyGiaoHang || laNhanVienGiaoHang);
+            SetVisible(MenuDonHang, laAdmin ||  laQuanLyBanHang || laQuanLyKho || laQuanLyGiaoHang );
 
             //// Nhóm 5: Quản lý Giao hàng (Admin, QL Giao hàng, Nhân viên Giao hàng, QL Kho)
-            SetVisible(MenuGiaoHang, laAdmin || laQuanLyGiaoHang || laNhanVienGiaoHang || laQuanLyKho);
+            SetVisible(MenuGiaoHang, laAdmin || laQuanLyGiaoHang || laQuanLyBanHang);
 
-            SetVisible(MenuLoSanXuat, laAdmin || laQuanLySanXuat || laQuanLyQC || laQuanLyKho);
+            SetVisible(MenuLoSanXuat, laAdmin || laQuanLySanXuat || laQuanLyKho);
 
             SetVisible(MenuKhachHang, laQuanLyBanHang || laAdmin);
-            SetVisible(MenuNguoiDaiDien, laQuanLyBanHang || laAdmin || laQuanLyGiaoHang);
-            SetVisible(MenuSDTcuaDoanhNghiep, laQuanLyBanHang || laAdmin || laQuanLyGiaoHang);
-            SetVisible(MenuDiaChicuaDoanhNghiep, laQuanLyBanHang || laAdmin || laQuanLyGiaoHang);
+            SetVisible(MenuNguoiDaiDien, laQuanLyBanHang || laAdmin);
+            SetVisible(MenuSDTcuaDoanhNghiep, laQuanLyBanHang || laAdmin);
+            SetVisible(MenuDiaChicuaDoanhNghiep, laQuanLyBanHang || laAdmin);
 
 
 
-            SetVisible(MenuPhieuNhap, laAdmin || laQuanLySanXuat || laQuanLyQC || laQuanLyKho || laQuanLyBanHang || laQuanLyGiaoHang || laNhanVienGiaoHang);
-            SetVisible(MenuPhieuXuat, laAdmin || laQuanLySanXuat || laQuanLyQC || laQuanLyKho || laQuanLyBanHang || laQuanLyGiaoHang || laNhanVienGiaoHang);
+            SetVisible(MenuPhieuNhap, laAdmin || laQuanLyKho || laQuanLyGiaoHang);
+            SetVisible(MenuPhieuXuat, laAdmin || laQuanLyKho || laQuanLyGiaoHang);
 
         }
 

@@ -24,7 +24,7 @@ $GIAO_HANG_QL = 'Giao hàng - Quản lý'
 $GIAO_HANG_NV = 'Giao hàng - Nhân viên'
 
 # -----------------------------------------------------------------------------
-# 2. TỔ HỢP QUYỀN
+# 2. TỔ HỢP QUYỀN (XEM_GRID = THẤY MENU)
 # -----------------------------------------------------------------------------
 $ADMIN_ONLY      = "$ADMIN"
 $XEM_SANPHAM     = "$ADMIN, $SAN_XUAT, $KIEM_DINH, $BAN_HANG"
