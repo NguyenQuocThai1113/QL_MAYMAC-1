@@ -3,7 +3,7 @@
 
 Write-Host "=== BẮT ĐẦU CẬP NHẬT PHÂN QUYỀN CHO CÁC CONTROLLERS ===" -ForegroundColor Green
 
-# ??nh ngh?a các role pattern
+# Định nghĩa các role pattern
 $ADMIN = 'Admin - Admin'
 $SAN_XUAT = 'Sản xuất - Quản lý'
 $KIEM_DINH = 'Kiểm định Chất lượng - Quản lý'
@@ -27,7 +27,7 @@ $VIEW_GIAOHANG = "$ADMIN, $BAN_HANG, $GIAO_HANG_QL"
 Write-Host "`n? Đã định nghĩa tất cả role patterns" -ForegroundColor Cyan
 Write-Host "?? Vui lòng áp dụng thủ công các role sau vào từng Controller:" -ForegroundColor Yellow
 
-# H??ng d?n cho t?ng controller
+# Hướng dẫn cho từng controller
 $controllers = @(
     @{Name="MauSacController"; GET=$ADMIN_ONLY; POST=$ADMIN_ONLY; PUT=$ADMIN_ONLY},
     @{Name="KichThuocController"; GET=$ADMIN_ONLY; POST=$ADMIN_ONLY; PUT=$ADMIN_ONLY},
