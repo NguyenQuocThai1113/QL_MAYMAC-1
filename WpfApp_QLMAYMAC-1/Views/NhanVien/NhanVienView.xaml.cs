@@ -196,7 +196,43 @@ namespace WpfApp_QLMAYMAC_1.Views.NhanVien
                 ShowMessage("Họ tên không được để trống!", true);
                 return;
             }
+            // 1. Kiểm tra Số điện thoại (Bắt buộc 10 số, bắt đầu bằng 0, đầu số VN hợp lệ)
+            if (!string.IsNullOrWhiteSpace(TxtSoDienThoai.Text))
+            {
+                string sdt = TxtSoDienThoai.Text.Trim();
+                if (!System.Text.RegularExpressions.Regex.IsMatch(sdt, @"^0[0-9]{9}$"))
+                {
+                    ShowMessage("Số điện thoại không hợp lệ (Phải là 10 số và bắt đầu bằng số 0)!", true);
+                    return;
+                }
+            }
 
+            // 2. Kiểm tra Email (Đúng định dạng abc@xyz.com)
+            if (!string.IsNullOrWhiteSpace(TxtEmail.Text))
+            {
+                string email = TxtEmail.Text.Trim();
+                if (!System.Text.RegularExpressions.Regex.IsMatch(email, @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
+                {
+                    ShowMessage("Email không đúng định dạng!", true);
+                    return;
+                }
+            }
+
+            // 3. Kiểm tra Ngày sinh (Phải đủ 18 tuổi)
+            if (DpNgaySinh.SelectedDate.HasValue)
+            {
+                DateTime ngaySinh = DpNgaySinh.SelectedDate.Value;
+                int tuoi = DateTime.Now.Year - ngaySinh.Year;
+
+                // Trừ đi 1 tuổi nếu chưa tới ngày sinh nhật trong năm nay
+                if (ngaySinh.Date > DateTime.Now.Date.AddYears(-tuoi)) tuoi--;
+
+                if (tuoi < 18)
+                {
+                    ShowMessage("Nhân viên phải từ đủ 18 tuổi trở lên theo quy định!", true);
+                    return;
+                }
+            }
             try
             {
                 BtnLuu.IsEnabled = false;
