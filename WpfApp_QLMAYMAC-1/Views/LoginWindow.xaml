@@ -17,7 +17,7 @@
                  VerticalContentAlignment="Center" Margin="0,0,0,15" KeyDown="Input_KeyDown"/>
 
         <TextBlock Text="Mật khẩu:" FontWeight="SemiBold" Margin="0,0,0,5"/>
-        <PasswordBox x:Name="TxtMatKhau" Height="35" Padding="8,0" FontSize="14" 
+        <PasswordBox x:Name="TxtMatKhau" MaxLength="6" Height="35" Padding="8,0" FontSize="14" 
                      VerticalContentAlignment="Center" Margin="0,0,0,15" KeyDown="Input_KeyDown"/>
 
         <TextBlock x:Name="TxtThongBaoLoi" Foreground="Red" FontSize="13" 

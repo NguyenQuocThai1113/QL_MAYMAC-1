@@ -12,18 +12,18 @@
                    Foreground="#1E3A5F" Margin="0,0,0,20"/>
 
         <TextBlock Text="Mật khẩu hiện tại *:" Margin="0,0,0,5"/>
-        <PasswordBox x:Name="TxtMatKhauCu" Height="32" Padding="6,0" VerticalContentAlignment="Center" Margin="0,0,0,12"/>
+        <PasswordBox x:Name="TxtMatKhauCu" MaxLength="6" Height="32" Padding="6,0" VerticalContentAlignment="Center" Margin="0,0,0,12"/>
 
         <TextBlock Text="Mật khẩu mới *:" Margin="0,0,0,5"/>
-        <PasswordBox x:Name="TxtMatKhauMoi" Height="32" Padding="6,0" VerticalContentAlignment="Center" Margin="0,0,0,12"/>
+        <PasswordBox x:Name="TxtMatKhauMoi" MaxLength="6" Height="32" Padding="6,0" VerticalContentAlignment="Center" Margin="0,0,0,12"/>
 
         <TextBlock Text="Xác nhận mật khẩu mới *:" Margin="0,0,0,5"/>
-        <PasswordBox x:Name="TxtXacNhanMatKhau" Height="32" Padding="6,0" VerticalContentAlignment="Center" Margin="0,0,0,15"/>
+        <PasswordBox x:Name="TxtXacNhanMatKhau" MaxLength="6" Height="32" Padding="6,0" VerticalContentAlignment="Center" Margin="0,0,0,15"/>
 
-        <TextBlock x:Name="TxtThongBao" Foreground="Red" FontSize="13" 
+        <TextBlock x:Name="TxtThongBao"  Foreground="Red" FontSize="13" 
                    TextWrapping="Wrap" Margin="0,0,0,10" Visibility="Collapsed"/>
 
-        <Button x:Name="BtnXacNhan" Content="Xác Nhận Đổi" Width="130" Height="35" HorizontalAlignment="Left"
+        <Button x:Name="BtnXacNhan"  Content="Xác Nhận Đổi" Width="130" Height="35" HorizontalAlignment="Left"
                 Background="#2563EB" Foreground="White" FontWeight="Bold" BorderThickness="0" Margin="0,5,0,0"
                 Click="BtnXacNhan_Click"/>
     </StackPanel>

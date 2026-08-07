@@ -83,6 +83,9 @@ namespace WebApp_QLMAYMAC_1.Controllers
 
             if (req.MatKhauMoi == req.MatKhauCu)
                 return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Mật khẩu mới phải khác mật khẩu hiện tại." });
+            
+            if (req.MatKhauMoi.Length != 6 || req.MatKhauCu.Length !=6)
+                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Mật khẩu chỉ được 6 ký tự." });
 
             taiKhoan.MatKhau = BCrypt.Net.BCrypt.HashPassword(req.MatKhauMoi);
             await _db.SaveChangesAsync();

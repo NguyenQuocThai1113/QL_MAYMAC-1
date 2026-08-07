@@ -48,6 +48,11 @@ namespace WpfApp_QLMAYMAC_1.Views.TaiKhoan
                 ShowError("Mật khẩu mới không được trùng với mật khẩu hiện tại!");
                 return;
             }
+            if (passMoi.Length != 6 || passCu.Length !=6)
+            {
+                ShowError("Mật khẩu chỉ được 6 ký tự!");
+                return;
+            }
 
             try
             {
