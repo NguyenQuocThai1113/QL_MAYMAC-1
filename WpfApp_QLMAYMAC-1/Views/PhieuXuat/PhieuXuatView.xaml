@@ -61,7 +61,7 @@
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0">
                         <TextBlock Text="Mã Phiếu (Tự động):" Margin="0,0,0,4"/>
-                        <TextBox Height="32" Padding="6,0" IsReadOnly="True" Background="#F1F5F9" Text="--- PX-ddmmyy-XXX ---"/>
+                        <TextBox x:Name="TxtMaPhieu" Height="32" Padding="6,0" IsReadOnly="True" Background="#F1F5F9" Text="--- PX-ddmmyy-XXX ---"/>
                     </StackPanel>
                     <StackPanel Grid.Column="2">
                         <TextBlock Text="Lô Sản Xuất *:" Margin="0,0,0,4" FontWeight="SemiBold"/>
@@ -69,8 +69,8 @@
                     </StackPanel>
                 </Grid>
 
-                <TextBlock Text="Ghi chú:" Margin="0,0,0,4"/>
-                <TextBox x:Name="TxtGhiChu" Height="32" Padding="6,0" VerticalContentAlignment="Center" Margin="0,0,0,15"/>
+                <TextBlock Text="Ghi chú:" Visibility="Collapsed" Margin="0,0,0,4"/>
+                <TextBox x:Name="TxtGhiChu" Visibility="Collapsed" Height="32" Padding="6,0" VerticalContentAlignment="Center" Margin="0,0,0,15"/>
 
                 <Border Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="4" Padding="10" Margin="0,0,0,10">
                     <StackPanel>

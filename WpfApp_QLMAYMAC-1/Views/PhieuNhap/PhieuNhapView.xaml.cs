@@ -157,6 +157,7 @@ namespace WpfApp_QLMAYMAC_1.Views.PhieuNhap
             BtnLuu.IsEnabled = true;
 
             _danhSachChiTiet.Clear(); TxtSoLuong.Clear();
+            TxtMaPhieu.Text = "--- PN-ddmmyy-XXX ---";
             TxtThongBao.Text = "";
             LoadDanhSach();
         }
@@ -341,6 +342,7 @@ namespace WpfApp_QLMAYMAC_1.Views.PhieuNhap
 
             if (DgPhieuNhap.SelectedItem is PhieuNhapDTO row)
             {
+                TxtMaPhieu.Text = row.MaPhieu;
                 // Set Loại phiếu
                 bool found = false;
                 for (int i = 0; i < CmbLoaiNhan.Items.Count; i++)
