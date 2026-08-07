@@ -106,6 +106,8 @@ namespace WpfApp_QLMAYMAC_1.Views.PhieuXuat
             PanelThaoTac.IsEnabled = true;
 
             TxtMaPhieu.Text = row.MaPhieu;
+
+
             // 1. Loại nhãn phiếu xuất
             int idx = -1;
             for (int i = 0; i < CmbLoaiNhan.Items.Count; i++)

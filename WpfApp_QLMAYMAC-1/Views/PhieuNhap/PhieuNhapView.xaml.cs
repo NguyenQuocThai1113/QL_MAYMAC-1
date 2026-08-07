@@ -327,7 +327,7 @@ namespace WpfApp_QLMAYMAC_1.Views.PhieuNhap
         }
 
         // --- UPDATED: Use product-detail API to get TenSpct when not available locally ---
-        private void DgPhieuNhap_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        private async void DgPhieuNhap_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             CmbLoaiNhan.IsEnabled = false;
             PanelPhieuGiaoHoanTra.IsEnabled = false;
@@ -343,6 +343,8 @@ namespace WpfApp_QLMAYMAC_1.Views.PhieuNhap
             if (DgPhieuNhap.SelectedItem is PhieuNhapDTO row)
             {
                 TxtMaPhieu.Text = row.MaPhieu;
+
+                CmbLoaiNhan.SelectionChanged -= CmbLoaiNhan_SelectionChanged;
                 // Set Loại phiếu
                 bool found = false;
                 for (int i = 0; i < CmbLoaiNhan.Items.Count; i++)
@@ -356,6 +358,14 @@ namespace WpfApp_QLMAYMAC_1.Views.PhieuNhap
 
                 PanelPhieuGiaoHoanTra.Visibility = row.LoaiNhanPhieuNhap == "Nhập kho hàng bị hoàn trả" ? Visibility.Visible : Visibility.Collapsed;
 
+                // 3. TỰ GỌI HÀM TẢI DANH SÁCH LÔ VÀ BẮT BUỘC CHỜ (AWAIT) NÓ TẢI XONG
+                await LoadDanhSachLo();
+
+                // 4. BẬT LẠI SỰ KIỆN CHO CmbLoaiNhan
+                CmbLoaiNhan.SelectionChanged += CmbLoaiNhan_SelectionChanged;
+
+                // 5. BÂY GIỜ GÁN MÃ LÔ SẼ CHUẨN 100%, KHÔNG BỊ XÓA NỮA
+                CmbMaLo.SelectedValue = row.MaLo;
                 // Select MaLo (this will trigger loading of SKUs)
                 CmbMaLo.SelectedValue = row.MaLo;
 
