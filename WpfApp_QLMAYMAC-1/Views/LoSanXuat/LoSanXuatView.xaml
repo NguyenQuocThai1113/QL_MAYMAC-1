@@ -32,8 +32,8 @@
                         <ComboBoxItem Content="Đã SX xong" Tag="4"/>
                     </ComboBox>
 
-                    <TextBlock Text="Kiểm định:" VerticalAlignment="Center" Margin="0,0,5,5" FontWeight="SemiBold"/>
-                    <ComboBox x:Name="CmbLocTTQC" Width="120" Height="32" Padding="6,4" SelectedValuePath="Tag" SelectionChanged="BoLoc_SelectionChanged" Margin="0,0,10,5">
+                    <TextBlock Text="Kiểm định:" Visibility="Collapsed" VerticalAlignment="Center" Margin="0,0,5,5" FontWeight="SemiBold"/>
+                    <ComboBox Visibility="Collapsed" x:Name="CmbLocTTQC" Width="120" Height="32" Padding="6,4" SelectedValuePath="Tag" SelectionChanged="BoLoc_SelectionChanged" Margin="0,0,10,5">
                         <ComboBoxItem Content="-- Tất cả --" Tag=""/>
                         <ComboBoxItem Content="Chưa kiểm định" Tag="0"/>
                         <ComboBoxItem Content="Đạt chuẩn" Tag="3"/>
@@ -52,7 +52,7 @@
                     <DataGridTextColumn Header="Mã Lô" Binding="{Binding MaLo}" Width="100" FontWeight="Bold"/>
                     <DataGridTextColumn Header="Mã Đơn" Binding="{Binding MaDonHang}" Width="100"/>
                     <DataGridTextColumn Header="Tiến độ SX" Binding="{Binding TTSanXuatText}" Width="110"/>
-                    <DataGridTextColumn Header="QC Kiểm định" Binding="{Binding TTKiemDinhText}" Width="110"/>
+                    <DataGridTextColumn Header="QC Kiểm định" Visibility="Hidden" Binding="{Binding TTKiemDinhText}" Width="110"/>
                     <DataGridTextColumn Header="Người tạo" Binding="{Binding NguoiTao}" Width="*"/>
                 </DataGrid.Columns>
             </DataGrid>
@@ -98,13 +98,14 @@
                     <StackPanel Grid.Column="0">
                         <TextBlock Text="Tiến độ Sản xuất:" Margin="0,0,0,4"/>
                         <ComboBox x:Name="CmbTrangThaiSX" Height="32" Padding="6,4" SelectedValuePath="Tag">
+                            <ComboBoxItem Content="Chưa SX" Tag="0"/>
                             <ComboBoxItem Content="Đang sản xuất" Tag="1"/>
                             <ComboBoxItem Content="Đang sửa hàng lỗi" Tag="2"/>
                             <ComboBoxItem Content="Đã sửa xong" Tag="3"/>
                             <ComboBoxItem Content="Đã SX xong" Tag="4"/>
                         </ComboBox>
                     </StackPanel>
-                    <StackPanel Grid.Column="2">
+                    <StackPanel Grid.Column="2" Visibility="Hidden">
                         <TextBlock Text="Trạng thái QC:" Margin="0,0,0,4"/>
                         <TextBox x:Name="TxtTrangThaiQC" Height="32" Padding="6,0" IsReadOnly="True" Background="#F1F5F9" Foreground="#64748B" Text="Chưa kiểm định"/>
                     </StackPanel>
