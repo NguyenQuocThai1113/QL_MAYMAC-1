@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using WpfApp_QLMAYMAC_1.Services;
 
@@ -37,11 +38,15 @@ namespace WpfApp_QLMAYMAC_1.Views.LoaiSanPham
             this.Loaded += (s, e) => LoadDanhSach();
         }
 
-        private async void LoadDanhSach()
+        private async void LoadDanhSach(String? tuKhoa=null)
         {
             try
             {
-                var list = await ApiClient.Instance.GetAsync<List<LoaiSanPhamDTO>>("loaisanpham");
+                string endpoint = "loaisanpham";
+                if (!string.IsNullOrWhiteSpace(tuKhoa))
+                    endpoint += $"?tuKhoa={Uri.EscapeDataString(tuKhoa)}";
+
+                var list = await ApiClient.Instance.GetAsync<List<LoaiSanPhamDTO>>(endpoint);
                 DgLoaiSanPham.ItemsSource = list;
             }
             catch (Exception ex)
@@ -49,6 +54,8 @@ namespace WpfApp_QLMAYMAC_1.Views.LoaiSanPham
                 ShowMessage("Lỗi tải danh sách: " + ex.Message, isError: true);
             }
         }
+        private void BtnTimKiem_Click(object sender, RoutedEventArgs e) => LoadDanhSach(TxtTimKiem.Text.Trim());
+        private void TxtTimKiem_KeyDown(object sender, KeyEventArgs e) { if (e.Key == Key.Enter) BtnTimKiem_Click(sender, e); }
 
         // --- CHỌN 1 DÒNG TRÊN BẢNG HIỆN LÊN FORM ---
         private void DgLoaiSanPham_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -71,6 +78,7 @@ namespace WpfApp_QLMAYMAC_1.Views.LoaiSanPham
 
         private void BtnLamMoi_Click(object sender, RoutedEventArgs e)
         {
+            TxtTimKiem.Clear();
             LoadDanhSach();
             LamTrongForm();
         }

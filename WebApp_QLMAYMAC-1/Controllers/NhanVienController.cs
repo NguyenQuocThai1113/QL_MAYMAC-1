@@ -34,8 +34,37 @@ namespace WebApp_QLMAYMAC_1.Controllers
 
             if (!string.IsNullOrWhiteSpace(tuKhoa))
             {
-                var keyword = tuKhoa.Trim();
-                query = query.Where(nv => nv.HoTen.Contains(keyword) || nv.MaNv.Contains(keyword));
+                var keyword = tuKhoa.Trim().ToLower();
+
+                // 1. Phân tích trước từ khóa cho các Trạng Thái (viết bằng C# trước để Entity Framework dễ chuyển thành SQL)
+                bool isChuaLam = "chưa làm việc".Contains(keyword);
+                bool isDangLam = "đang làm việc".Contains(keyword);
+                bool isNghiPhep = "nghỉ phép".Contains(keyword);
+                bool isDaNghi = "đã nghỉ việc".Contains(keyword);
+
+                bool isHoatDong = "hoạt động".Contains(keyword);
+                bool isBiKhoa = "bị khoá".Contains(keyword) || "đã khoá".Contains(keyword);
+
+                // 2. Mở rộng điều kiện Where cho tất cả 6 cột trên DataGrid
+                query = query.Where(nv =>
+                    // Tìm theo Mã và Họ tên
+                    nv.MaNv.ToLower().Contains(keyword) ||
+                    nv.HoTen.ToLower().Contains(keyword) ||
+
+                    // Tìm theo Tên Bộ Phận & Chức vụ (thông qua Navigation)
+                    (nv.MaBoPhanNavigation != null && nv.MaBoPhanNavigation.TenBoPhan.ToLower().Contains(keyword)) ||
+                    (nv.MaChucVuNavigation != null && nv.MaChucVuNavigation.TenChucVu.ToLower().Contains(keyword)) ||
+
+                    // Tìm theo Trạng thái làm việc (Làm việc)
+                    (isChuaLam && nv.TrangThaiLamViec == 0) ||
+                    (isDangLam && nv.TrangThaiLamViec == 1) ||
+                    (isNghiPhep && nv.TrangThaiLamViec == 2) ||
+                    (isDaNghi && nv.TrangThaiLamViec == 3) ||
+
+                    // Tìm theo Trạng thái tài khoản (Tài Khoản)
+                    (isHoatDong && nv.TaiKhoan != null && nv.TaiKhoan.TrangThaiTk == 1) ||
+                    (isBiKhoa && (nv.TaiKhoan == null || nv.TaiKhoan.TrangThaiTk == 0))
+                );
             }
             if (maBoPhan.HasValue)
                 query = query.Where(nv => nv.MaBoPhan == maBoPhan);
