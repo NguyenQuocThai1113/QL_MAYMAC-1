@@ -38,7 +38,7 @@
             <Border x:Name="PanelThaoTac" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="0,12,0,0" IsEnabled="False" DockPanel.Dock="Bottom" Margin="0,10,0,0">
                 <StackPanel>
                     <TextBlock Text="--- THAO TÁC QUẢN LÝ ---" FontSize="11" FontWeight="Bold" Foreground="#64748B" Margin="0,0,0,8"/>
-                    <Button x:Name="BtnHuyPhieu" Content="❌ Hủy Phiếu Xuất (Hoàn Tồn Kho)" Height="35" Background="#DC2626" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="BtnHuyPhieu_Click"/>
+                    <Button Visibility="Hidden" x:Name="BtnHuyPhieu" Content="❌ Hủy Phiếu Xuất (Hoàn Tồn Kho)" Height="35" Background="#DC2626" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="BtnHuyPhieu_Click"/>
                 </StackPanel>
             </Border>
         </DockPanel>

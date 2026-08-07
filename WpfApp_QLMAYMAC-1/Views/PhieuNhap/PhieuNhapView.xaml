@@ -36,8 +36,8 @@
             </DataGrid>
         </DockPanel>
 
-        <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
-            <StackPanel Margin="5,0,0,0">
+        <ScrollViewer   Grid.Column="2" VerticalScrollBarVisibility="Auto">
+            <StackPanel  Margin="5,0,0,0">
                 <TextBlock Text="--- LẬP PHIẾU NHẬP KHO MỚI ---" FontSize="14" FontWeight="Bold" Foreground="#2563EB" Margin="0,0,0,12"/>
 
                 <TextBlock Text="Loại nhãn nhập kho *:" Margin="0,0,0,4" FontWeight="SemiBold"/>

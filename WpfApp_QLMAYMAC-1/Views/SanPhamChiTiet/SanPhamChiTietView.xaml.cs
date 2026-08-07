@@ -159,6 +159,8 @@ namespace WpfApp_QLMAYMAC_1.Views.SanPhamChiTiet
             CmbLocSanPham.SelectedIndex = 0;
             CmbLocMauSac.SelectedIndex = 0;
             CmbLocKichThuoc.SelectedIndex = 0;
+            CmbLoaiSPForm.IsEnabled = true;
+            CmbSanPham.IsEnabled = true;
             LoadDanhSach();
             LamTrongForm();
         }
@@ -185,6 +187,7 @@ namespace WpfApp_QLMAYMAC_1.Views.SanPhamChiTiet
                     CmbTrangThai.SelectedValue = chiTiet.TrangThai.ToString();
 
                     // QUAN TRỌNG: API PUT không cho đổi SP gốc, khóa ComboBox này lại
+                    CmbLoaiSPForm.IsEnabled = false;
                     CmbSanPham.IsEnabled = false;
 
                     ShowMessage($"Đang chọn SKU: {chiTiet.TenSpct}", false);
@@ -208,6 +211,8 @@ namespace WpfApp_QLMAYMAC_1.Views.SanPhamChiTiet
             CmbMauSac.SelectedIndex = -1;
             CmbKichThuoc.SelectedIndex = -1;
             CmbTrangThai.SelectedIndex = 0;
+            CmbLoaiSPForm.IsEnabled = true;
+            CmbSanPham.IsEnabled = true;
 
             PanelThaoTac.IsEnabled = false;
             ShowMessage("Hãy nhập dữ liệu và nhấn Lưu Dữ Liệu.", false);
@@ -257,7 +262,9 @@ namespace WpfApp_QLMAYMAC_1.Views.SanPhamChiTiet
                     {
                         MaMau = (int)CmbMauSac.SelectedValue,
                         MaKichThuoc = (int)CmbKichThuoc.SelectedValue,
-                        TenSpct = string.IsNullOrWhiteSpace(TxtTenSpct.Text) ? null : TxtTenSpct.Text.Trim(),
+
+                        //TenSpct = string.IsNullOrWhiteSpace(TxtTenSpct.Text) ? null : TxtTenSpct.Text.Trim(),
+                        TenSpct = (string?)null,
                         TrangThai = trangThaiValue
                     };
 

@@ -82,10 +82,10 @@
                     </StackPanel>
                 </Grid>
 
-                <TextBlock Text="Tên biến thể (SKU):" Margin="0,0,0,4"/>
-                <TextBox x:Name="TxtTenSpct" Height="32" Padding="6,0" VerticalContentAlignment="Center" Margin="0,0,0,4"/>
-                <TextBlock Text="* Bỏ trống ô này để hệ thống tự động ghép tên (VD: Áo - Đen - L)" FontSize="10" Foreground="#94A3B8" FontStyle="Italic" Margin="0,0,0,10"/>
-
+                <TextBlock Text="Tên biến thể (tự động tạo):" Margin="0,0,0,4"/>
+                <TextBox x:Name="TxtTenSpct" IsEnabled="False" Height="32" Padding="6,0" VerticalContentAlignment="Center" Margin="0,0,0,4"/>
+                <!--<TextBlock Text="* Bỏ trống ô này để hệ thống tự động ghép tên (VD: Áo - Đen - L)" FontSize="10" Foreground="#94A3B8" FontStyle="Italic" Margin="0,0,0,10"/>
+-->
                 <TextBlock Text="Trạng thái kinh doanh:" Margin="0,0,0,4"/>
                 <ComboBox x:Name="CmbTrangThai" Height="32" Padding="6,4" Margin="0,0,0,12" SelectedValuePath="Tag">
                     <ComboBoxItem Content="Đang kinh doanh" Tag="1"/>

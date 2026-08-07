@@ -249,7 +249,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
 
             return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Cập nhật thành công." });
         }
-/*
+
         // DELETE api/nhanvien/{id}
         [HttpDelete("{id}")]
         public async Task<IActionResult> Xoa(string id)
@@ -258,9 +258,11 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 .Include(x => x.TaiKhoan)
                 .Include(x => x.DonDatHangs)
                 .Include(x => x.LoSanXuats)
-                .Include(x => x.PhieuGiaoHangs)
                 .Include(x => x.PhieuNhapKhos)
                 .Include(x => x.PhieuXuatKhos)
+                // SỬA LẠI THÀNH 2 DÒNG NÀY:
+                .Include(x => x.PhieuGiaoHangNguoiLapPhieuNavigations)
+                .Include(x => x.PhieuGiaoHangMaNhanVienGiaoHangNavigations)
                 .FirstOrDefaultAsync(x => x.MaNv == id);
 
             if (nv == null)
@@ -282,13 +284,20 @@ namespace WebApp_QLMAYMAC_1.Controllers
                     ThongBao = "Không thể xoá nhân viên chưa có trạng thái 'Đã nghỉ việc'."
                 });
 
-            // Ràng buộc 3: Không có dính ràng buộc khoá ngoại
-            if (nv.DonDatHangs.Any() || nv.LoSanXuats.Any() || nv.PhieuGiaoHangs.Any() || nv.PhieuNhapKhos.Any() || nv.PhieuXuatKhos.Any())
+            // Ràng buộc 3: Không có dính ràng buộc khoá ngoại (CẬP NHẬT LẠI LOGIC KIỂM TRA PHIẾU GIAO)
+            if (nv.DonDatHangs.Any() ||
+                nv.LoSanXuats.Any() ||
+                nv.PhieuNhapKhos.Any() ||
+                nv.PhieuXuatKhos.Any() ||
+                nv.PhieuGiaoHangNguoiLapPhieuNavigations.Any() ||
+                nv.PhieuGiaoHangMaNhanVienGiaoHangNavigations.Any())
+            {
                 return BadRequest(new ApiResponse
                 {
                     ThanhCong = false,
                     ThongBao = "Không thể xoá nhân viên vì đang có liên kết dữ liệu trong hệ thống (Đơn hàng, Lô sản xuất, hoặc các chứng từ xuất/nhập/giao)."
                 });
+            }
 
             if (nv.TaiKhoan != null) _db.TaiKhoans.Remove(nv.TaiKhoan);
             _db.NhanViens.Remove(nv);
@@ -296,6 +305,6 @@ namespace WebApp_QLMAYMAC_1.Controllers
 
             return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Đã xoá nhân viên." });
         }
-*/
+
     }
 }

@@ -144,6 +144,18 @@ namespace WpfApp_QLMAYMAC_1.Views.PhieuNhap
             CmbLoaiNhan.SelectedIndex = -1; CmbMaLo.SelectedIndex = -1;
             CmbPhieuGiao.SelectedIndex = -1; TxtGhiChu.Clear();
             CmbChonSPCT.ItemsSource = null;
+
+            CmbLoaiNhan.IsEnabled = true;
+            PanelPhieuGiaoHoanTra.IsEnabled = true;
+            CmbPhieuGiao.IsEnabled = true;
+            CmbMaLo.IsEnabled = true;
+            TxtGhiChu.IsEnabled = true;
+            CmbChonSPCT.IsEnabled = true;
+            TxtSoLuong.IsEnabled = true;
+            DgChiTietPhieu.IsEnabled = true;
+            TxtThongBao.IsEnabled = true;
+            BtnLuu.IsEnabled = true;
+
             _danhSachChiTiet.Clear(); TxtSoLuong.Clear();
             TxtThongBao.Text = "";
             LoadDanhSach();
@@ -316,6 +328,17 @@ namespace WpfApp_QLMAYMAC_1.Views.PhieuNhap
         // --- UPDATED: Use product-detail API to get TenSpct when not available locally ---
         private void DgPhieuNhap_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            CmbLoaiNhan.IsEnabled = false;
+            PanelPhieuGiaoHoanTra.IsEnabled = false;
+            CmbPhieuGiao.IsEnabled = false;
+            CmbMaLo.IsEnabled = false;
+            TxtGhiChu.IsEnabled = false;
+            CmbChonSPCT.IsEnabled = false;
+            TxtSoLuong.IsEnabled = false;
+            DgChiTietPhieu.IsEnabled = false;
+            TxtThongBao.IsEnabled = false;
+            BtnLuu.IsEnabled = false;
+
             if (DgPhieuNhap.SelectedItem is PhieuNhapDTO row)
             {
                 // Set Loại phiếu

@@ -70,6 +70,15 @@ namespace WpfApp_QLMAYMAC_1.Views.PhieuXuat
 
         private void BtnLamMoi_Click(object sender, RoutedEventArgs e)
         {
+            CmbLoaiNhan.IsEnabled = true;
+            CmbMaLo.IsEnabled = true;
+            TxtGhiChu.IsEnabled = true;
+            CmbChonSPCT.IsEnabled = true;
+            TxtSoLuong.IsEnabled = true;
+            DgChiTietPhieu.IsEnabled = true;
+            TxtThongBao.IsEnabled = true;
+            BtnLuu.IsEnabled = true;
+
             DpTuNgay.SelectedDate = null; DpDenNgay.SelectedDate = null;
             DgPhieuXuat.SelectedItem = null;
             CmbLoaiNhan.SelectedIndex = -1; CmbMaLo.SelectedIndex = -1;
@@ -82,6 +91,15 @@ namespace WpfApp_QLMAYMAC_1.Views.PhieuXuat
 
         private async void DgPhieuXuat_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
+            CmbLoaiNhan.IsEnabled = false;
+            CmbMaLo.IsEnabled = false;
+            TxtGhiChu.IsEnabled = false;
+            CmbChonSPCT.IsEnabled = false;
+            TxtSoLuong.IsEnabled = false;
+            DgChiTietPhieu.IsEnabled = false;
+            TxtThongBao.IsEnabled = false;
+            BtnLuu.IsEnabled = false;
+
             if (DgPhieuXuat.SelectedItem is not PhieuXuatDTO row) return;
 
             _selectedMaPhieu = row.MaPhieu;
