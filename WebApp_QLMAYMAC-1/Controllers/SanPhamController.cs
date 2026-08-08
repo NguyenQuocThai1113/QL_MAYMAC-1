@@ -76,8 +76,23 @@ namespace WebApp_QLMAYMAC_1.Controllers
 
             if (!string.IsNullOrWhiteSpace(tuKhoa))
             {
-                var kw = tuKhoa.Trim();
-                query = query.Where(sp => sp.TenSp.Contains(kw) || sp.MaSp.Contains(kw));
+                var kw = tuKhoa.Trim().ToLower();
+
+                // Map trước từ khóa cho cột Trạng Thái (byte)
+                bool isDangKinhDoanh = "Đang kinh doanh".Contains(kw) || "đang".Contains(kw);
+                bool isNgungKinhDoanh = "ngừng kinh doanh".Contains(kw) || "Đã ngừng kinh doanh".Contains(kw) || "ngừng".Contains(kw) || "ngung".Contains(kw);
+
+                query = query.Where(sp =>
+                    // 1. Tìm theo Mã Sản Phẩm
+                    sp.MaSp.ToLower().Contains(kw) ||
+                    // 2. Tìm theo Tên Sản Phẩm
+                    sp.TenSp.ToLower().Contains(kw) ||
+                    // 3. Tìm theo Đơn Vị
+                    sp.DonVi.ToLower().Contains(kw) ||
+                    // 4. Tìm theo Trạng thái
+                    (isDangKinhDoanh && sp.TrangThai == 1) ||
+                    (isNgungKinhDoanh && sp.TrangThai == 0)
+                );
             }
             if (maLoai.HasValue)
             {

@@ -316,7 +316,7 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
 
         private void BtnThemSPVaoDon_Click(object sender, RoutedEventArgs e)
         {
-            if (CmbChonSPCT.SelectedValue == null) { ShowMessage("Vui lòng chọn Biến thể (SKU - Màu & Size)!", true); return; }
+            if (CmbChonSPCT.SelectedValue == null) { ShowMessage("Vui lòng chọn Biến thể (Màu & Size)!", true); return; }
             string input = TxtSoLuongDat.Text.Trim();
 
             // 1. Chặn chữ cái, ký tự lạ và số thập phân
