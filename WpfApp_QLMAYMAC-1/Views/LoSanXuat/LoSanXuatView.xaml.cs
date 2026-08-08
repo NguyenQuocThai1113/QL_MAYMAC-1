@@ -101,8 +101,8 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
         public class ChiTietDonDTO
         {
             public string MaSpct { get; set; } = "";
-            public string TenSPCT { get; set; } = "";               // ĐÃ SỬA: Khớp JSON "TenSPCT" từ DonDatHangController     
-            public int TongSoLuongDat { get; set; }                 // ĐÃ SỬA: Khớp JSON "TongSoLuongDat"     
+            public string TenSPCT { get; set; } = "";               
+            public int TongSoLuongDat { get; set; }                     
         }
 
         public class DonDatHangComboDTO
@@ -148,8 +148,12 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
                 string tuKhoa = TxtTimKiem.Text.Trim();
 
                 if (!string.IsNullOrWhiteSpace(tuKhoa)) endpoint += $"keyword={Uri.EscapeDataString(tuKhoa)}&"; // Khớp tham số "keyword" Backend
-                if (CmbLocTTSX.SelectedValue != null && CmbLocTTSX.SelectedValue.ToString() != "")
-                    endpoint += $"trangThaiSanXuat={CmbLocTTSX.SelectedValue}&";
+                if (CmbLocTTSX.SelectedItem is ComboBoxItem selectedTTSX && selectedTTSX.Tag != null &&  !string.IsNullOrWhiteSpace(selectedTTSX.Tag.ToString()))
+                {
+                    endpoint += $"trangThaiSanXuat={selectedTTSX.Tag}&";
+                }
+
+
                 if (CmbLocTTQC.SelectedValue != null && CmbLocTTQC.SelectedValue.ToString() != "")
                     endpoint += $"trangThaiKiemDinh={CmbLocTTQC.SelectedValue}&";
 

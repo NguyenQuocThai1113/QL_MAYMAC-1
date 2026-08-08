@@ -317,8 +317,28 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
         private void BtnThemSPVaoDon_Click(object sender, RoutedEventArgs e)
         {
             if (CmbChonSPCT.SelectedValue == null) { ShowMessage("Vui lòng chọn Biến thể (SKU - Màu & Size)!", true); return; }
-            if (!int.TryParse(TxtSoLuongDat.Text, out int sl) || sl <= 0) { ShowMessage("Số lượng đặt phải là số nguyên > 0!", true); return; }
+            string input = TxtSoLuongDat.Text.Trim();
 
+            // 1. Chặn chữ cái, ký tự lạ và số thập phân
+            if (!int.TryParse(input, out int sl))
+            {
+                ShowMessage("Số lượng đặt không hợp lệ! Vui lòng chỉ nhập số nguyên (không chứa chữ hoặc thập phân).", true);
+                return;
+            }
+
+            // 2. Chặn số âm và số 0
+            if (sl <= 0)
+            {
+                ShowMessage("Số lượng đặt phải lớn hơn 0!", true);
+                return;
+            }
+
+            // 3. Chặn số từ 100.000 trở lên (Bạn có thể tự chỉnh con số này phù hợp với nghiệp vụ thực tế)
+            if (sl >= 100000)
+            {
+                ShowMessage("Số lượng đặt vượt quá giới hạn cho phép (phải nhỏ hơn 100 nghìn)!", true);
+                return;
+            }
             string maSpct = CmbChonSPCT.SelectedValue.ToString() ?? "";
             string tenSpct = ((SanPhamChiTietComboDTO)CmbChonSPCT.SelectedItem).TenSpct;
 

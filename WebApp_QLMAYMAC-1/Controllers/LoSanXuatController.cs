@@ -17,8 +17,9 @@ namespace WebApp_QLMAYMAC_1.Controllers
         public LoSanXuatController(AppDbContext db) => _db = db;
 
         [HttpGet]
-        public async Task<IActionResult> GetDanhSach([FromQuery] string? keyword)
+        public async Task<IActionResult> GetDanhSach([FromQuery] string? keyword, [FromQuery] byte? trangThaiSanXuat)
         {
+
             var query = _db.LoSanXuats
                 .Include(l => l.NguoiTaoLoNavigation)
                 .Include(l => l.MaDonDatHangNavigation)
@@ -31,6 +32,13 @@ namespace WebApp_QLMAYMAC_1.Controllers
                                       || l.MaDonDatHang.Contains(kw)
                                       || l.NguoiTaoLo.Contains(kw));
             }
+            // BƯỚC 2: Thêm lệnh Where để lọc theo Tiến độ Sản Xuất
+            if (trangThaiSanXuat.HasValue)
+            {
+                query = query.Where(l => l.TrangThaiSanXuat == trangThaiSanXuat.Value);
+            }
+
+            
 
             var result = await query
                 .OrderByDescending(l => l.ThoiGianTao)

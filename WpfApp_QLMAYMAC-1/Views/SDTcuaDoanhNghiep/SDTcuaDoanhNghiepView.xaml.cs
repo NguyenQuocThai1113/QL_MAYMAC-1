@@ -141,6 +141,16 @@ namespace WpfApp_QLMAYMAC_1.Views.SDTcuaDoanhNghiep
                 MaKh = (int)CmbKhachHang.SelectedValue // Dùng MaKh thay vì IdKhachHang
             };
 
+            // 1. Kiểm tra Số điện thoại (Bắt buộc 10 số, bắt đầu bằng 0, đầu số VN hợp lệ)
+            if (!string.IsNullOrWhiteSpace(txtSoDienThoai.Text))
+            {
+                string sdt = txtSoDienThoai.Text.Trim();
+                if (!System.Text.RegularExpressions.Regex.IsMatch(sdt, @"^0[0-9]{9}$"))
+                {
+                    ShowMessage("Số điện thoại không hợp lệ (Phải là 10 số và bắt đầu bằng số 0)!", true);
+                    return;
+                }
+            }
             try
             {
                 var response = await ApiClient.Instance.PostAsync<object, ApiResponseDTO>("sodienthoai", request);
@@ -164,7 +174,16 @@ namespace WpfApp_QLMAYMAC_1.Views.SDTcuaDoanhNghiep
         private async void BtnSua_Click(object sender, RoutedEventArgs e)
         {
             if (_selectedId == 0 || !ValidateInput()) return;
-
+            // 1. Kiểm tra Số điện thoại (Bắt buộc 10 số, bắt đầu bằng 0, đầu số VN hợp lệ)
+            if (!string.IsNullOrWhiteSpace(txtSoDienThoai.Text))
+            {
+                string sdt = txtSoDienThoai.Text.Trim();
+                if (!System.Text.RegularExpressions.Regex.IsMatch(sdt, @"^0[0-9]{9}$"))
+                {
+                    ShowMessage("Số điện thoại không hợp lệ (Phải là 10 số và bắt đầu bằng số 0)!", true);
+                    return;
+                }
+            }
             // Trong BtnThem_Click và BtnSua_Click
             var request = new
             {
