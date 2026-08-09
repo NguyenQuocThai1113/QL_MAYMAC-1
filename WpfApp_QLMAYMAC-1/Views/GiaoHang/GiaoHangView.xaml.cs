@@ -226,6 +226,50 @@ namespace WpfApp_QLMAYMAC_1.Views.GiaoHang
         private async void BtnLamMoi_Click(object sender, RoutedEventArgs e) { TxtTimKiem.Clear(); CmbLocTrangThai.SelectedIndex = 0; await LoadComboboxChung(); LoadDanhSachGiaoHang(); LamTrongForm(); }
 
         // --- CHỌN 1 PHIẾU GIAO ĐỂ XEM HOẶC CẬP NHẬT TIẾN ĐỘ ---
+        //private async void DgGiaoHang_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        //{
+        //    if (DgGiaoHang.SelectedItem is GiaoHangDTO row)
+        //    {
+        //        _selectedMaPhieuGiao = row.MaPhieuGiao;
+        //        TxtMaPhieuGiao.Text = row.MaPhieuGiao;
+        //        TxtMaDonHang.Text = row.MaDonDatHang;
+        //        CmbTaiXe.SelectedValue = row.MaNv;
+
+        //        // Cập nhật lên Banner & Form
+        //        TxtTrangThaiBanner.Text = $"📦 Phiếu Giao: {row.MaPhieuGiao} | Khách: {row.TenKh} | {row.TrangThaiText}";
+        //        CmbPhieuXuat.IsEnabled = false;
+        //        BtnLuuPhieuGiao.IsEnabled = false;
+        //        BtnLuuPhieuGiao.Background = Brushes.Gray;
+
+        //        // Mở khung Cập nhật tiến độ chuyến xe
+        //        PanelTienDo.Visibility = Visibility.Visible;
+        //        CmbCapNhatTrangThai.SelectedValue = row.TrangThaiGiaoHang.ToString();
+        //        TxtGhiChuTienDo.Text = row.GhiChu ?? "";
+
+        //        ShowMsg($"Đang theo dõi chuyến xe: {row.MaPhieuGiao}", false);
+
+        //        // Gọi thêm API lấy chi tiết để hiển thị chính xác (GET /GiaoHang/{id})
+        //        try
+        //        {
+        //            var detail = await ApiClient.Instance.GetAsync<GiaoHangChiTietResponse>($"GiaoHang/{_selectedMaPhieuGiao}");
+        //            if (detail != null && detail.ThanhCong && detail.Data != null)
+        //            {
+        //                CmbNguoiDaiDien.ItemsSource = new List<NguoiDaiDienDTO> { new NguoiDaiDienDTO { TenNguoiDaiDien = detail.Data.TenNguoiDaiDien } };
+        //                CmbSoDienThoai.ItemsSource = new List<SoDienThoaiDTO> { new SoDienThoaiDTO { SoDienThoai = detail.Data.SoDienThoai } };
+        //                CmbDiaChiGiao.ItemsSource = new List<DiaChiDTO> { new DiaChiDTO { DiaChi = detail.Data.DiaChiGiaoHang } };
+
+        //                CmbNguoiDaiDien.SelectedIndex = 0;
+        //                CmbSoDienThoai.SelectedIndex = 0;
+        //                CmbDiaChiGiao.SelectedIndex = 0;
+
+        //                // Nạp chi tiết SKU của phiếu giao (1 phiếu xuất giao hàng = 1 phiếu giao)
+        //                DgChiTietPhieu.ItemsSource = detail.Data.ChiTiets;
+        //                TxtTieuDeChiTiet.Text = $"📦 CHI TIẾT SKU PHIẾU GIAO {row.MaPhieuGiao} (Phiếu xuất: {detail.Data.MaPhieuXuat} | Lô: {detail.Data.MaLo}):";
+        //            }
+        //        }
+        //        catch { /* Ignore if API detail return plain DTO */ }
+        //    }
+        //}
         private async void DgGiaoHang_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (DgGiaoHang.SelectedItem is GiaoHangDTO row)
@@ -237,14 +281,43 @@ namespace WpfApp_QLMAYMAC_1.Views.GiaoHang
 
                 // Cập nhật lên Banner & Form
                 TxtTrangThaiBanner.Text = $"📦 Phiếu Giao: {row.MaPhieuGiao} | Khách: {row.TenKh} | {row.TrangThaiText}";
-                CmbPhieuXuat.IsEnabled = false;
-                BtnLuuPhieuGiao.IsEnabled = false;
-                BtnLuuPhieuGiao.Background = Brushes.Gray;
 
                 // Mở khung Cập nhật tiến độ chuyến xe
                 PanelTienDo.Visibility = Visibility.Visible;
                 CmbCapNhatTrangThai.SelectedValue = row.TrangThaiGiaoHang.ToString();
                 TxtGhiChuTienDo.Text = row.GhiChu ?? "";
+
+                // =======================================================
+                // LÔGIC KHÓA FORM THEO TRẠNG THÁI GIAO HÀNG
+                // 0: Chưa giao, 1: Đang giao, 2: Thành công, 3: Thất bại
+                // =======================================================
+
+                // Luôn luôn khóa các ô này khi đã chọn phiếu (không cho phép sửa phiếu cũ từ màn hình này)
+                CmbPhieuXuat.IsEnabled = false;
+                CmbTaiXe.IsEnabled = false;
+                CmbNguoiDaiDien.IsEnabled = false;
+                CmbSoDienThoai.IsEnabled = false;
+                CmbDiaChiGiao.IsEnabled = false;
+                BtnLuuPhieuGiao.IsEnabled = false;
+                BtnLuuPhieuGiao.Background = Brushes.Gray;
+
+                // Phân quyền cho phần Cập nhật tiến độ
+                if (row.TrangThaiGiaoHang == 2 || row.TrangThaiGiaoHang == 3)
+                {
+                    // Nếu Giao thành công hoặc Thất bại -> Khóa TOÀN BỘ form tiến độ
+                    CmbCapNhatTrangThai.IsEnabled = false;
+                    TxtGhiChuTienDo.IsReadOnly = true;
+                    BtnCapNhatTienDo.IsEnabled = false;
+                    BtnCapNhatTienDo.Background = Brushes.Gray;
+                }
+                else if (row.TrangThaiGiaoHang == 1 || row.TrangThaiGiaoHang == 0)
+                {
+                    // Nếu Đang giao hoặc Chưa giao -> Mở khóa phần Cập nhật tiến độ
+                    CmbCapNhatTrangThai.IsEnabled = true;
+                    TxtGhiChuTienDo.IsReadOnly = false;
+                    BtnCapNhatTienDo.IsEnabled = true;
+                    BtnCapNhatTienDo.Background = new SolidColorBrush(Color.FromRgb(22, 163, 74)); // Màu xanh #16A34A
+                }
 
                 ShowMsg($"Đang theo dõi chuyến xe: {row.MaPhieuGiao}", false);
 
@@ -270,8 +343,29 @@ namespace WpfApp_QLMAYMAC_1.Views.GiaoHang
                 catch { /* Ignore if API detail return plain DTO */ }
             }
         }
-
         private void BtnMoi_Click(object sender, RoutedEventArgs e) => LamTrongForm();
+
+        //private void LamTrongForm()
+        //{
+        //    DgGiaoHang.SelectedItem = null;
+        //    _selectedMaPhieuGiao = "";
+        //    TxtMaPhieuGiao.Text = "--- Tự động tạo ---";
+        //    TxtMaDonHang.Clear();
+        //    CmbNguoiDaiDien.ItemsSource = null;
+        //    CmbSoDienThoai.ItemsSource = null;
+        //    CmbDiaChiGiao.ItemsSource = null;
+        //    CmbPhieuXuat.SelectedIndex = -1;
+        //    CmbPhieuXuat.IsEnabled = true;
+        //    CmbTaiXe.SelectedIndex = -1;
+        //    DgChiTietPhieu.ItemsSource = null;
+        //    TxtTieuDeChiTiet.Text = "📦 CHI TIẾT SKU CỦA PHIẾU GIAO (theo Phiếu xuất kho):";
+
+        //    TxtTrangThaiBanner.Text = "💡 Hãy chọn Phiếu xuất kho để tạo chuyến xe mới.";
+        //    BtnLuuPhieuGiao.IsEnabled = true;
+        //    BtnLuuPhieuGiao.Background = new SolidColorBrush(Color.FromRgb(37, 99, 235));
+        //    PanelTienDo.Visibility = Visibility.Collapsed;
+        //    ShowMsg("Nhập thông tin và chọn Tài xế để lưu Phiếu Giao Hàng.", false);
+        //}
 
         private void LamTrongForm()
         {
@@ -283,17 +377,29 @@ namespace WpfApp_QLMAYMAC_1.Views.GiaoHang
             CmbSoDienThoai.ItemsSource = null;
             CmbDiaChiGiao.ItemsSource = null;
             CmbPhieuXuat.SelectedIndex = -1;
-            CmbPhieuXuat.IsEnabled = true;
             CmbTaiXe.SelectedIndex = -1;
             DgChiTietPhieu.ItemsSource = null;
             TxtTieuDeChiTiet.Text = "📦 CHI TIẾT SKU CỦA PHIẾU GIAO (theo Phiếu xuất kho):";
-
             TxtTrangThaiBanner.Text = "💡 Hãy chọn Phiếu xuất kho để tạo chuyến xe mới.";
+
+            // ==========================================
+            // MỞ KHÓA LẠI TẤT CẢ CHO VIỆC TẠO MỚI
+            // ==========================================
+            CmbPhieuXuat.IsEnabled = true;
+            CmbTaiXe.IsEnabled = true;
+            CmbNguoiDaiDien.IsEnabled = true;
+            CmbSoDienThoai.IsEnabled = true;
+            CmbDiaChiGiao.IsEnabled = true;
+
             BtnLuuPhieuGiao.IsEnabled = true;
             BtnLuuPhieuGiao.Background = new SolidColorBrush(Color.FromRgb(37, 99, 235));
+
+            // Đóng phần Cập nhật tiến độ vì chưa tạo phiếu
             PanelTienDo.Visibility = Visibility.Collapsed;
+
             ShowMsg("Nhập thông tin và chọn Tài xế để lưu Phiếu Giao Hàng.", false);
         }
+
 
         // --- TỰ ĐỘNG ĐIỀN ĐƠN HÀNG VÀ ĐỊA CHỈ KHI CHỌN PHIẾU XUẤT ---
         private async void CmbPhieuXuat_SelectionChanged(object sender, SelectionChangedEventArgs e)
