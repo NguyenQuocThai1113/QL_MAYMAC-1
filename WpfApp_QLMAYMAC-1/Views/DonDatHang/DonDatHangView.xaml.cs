@@ -130,6 +130,10 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
         {
             InitializeComponent();
             DgChiTietDon.ItemsSource = _tempChiTiets;
+
+            //Ngày hẹn giao không được chọn ngày trong quá khứ
+            DpNgayHenGiao.BlackoutDates.Add(new CalendarDateRange(DateTime.MinValue, DateTime.Today.AddDays(-1)));
+
             this.Loaded += async (s, e) =>
             {
                 await LoadComboboxes();
@@ -271,11 +275,17 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
         private void KiemTraTrangThaiKhoaForm()
         {
             bool laChuaDuyet = (_currentTrangThai == 0);
+
+            // Kiểm tra xem đang tạo mới (mã rỗng) hay đang xem/sửa (có mã)
+            bool laTaoMoi = string.IsNullOrEmpty(_selectedMaDonHang);
+
             BannerKhoaDon.Visibility = laChuaDuyet ? Visibility.Collapsed : Visibility.Visible;
-            CmbKhachHang.IsEnabled = laChuaDuyet;
+
+            // Chỉ kích hoạt ComboBox Khách Hàng khi đang tạo đơn mới
+            CmbKhachHang.IsEnabled = laTaoMoi;
+
             CmbNguoiDaiDien.IsEnabled = laChuaDuyet;
             CmbSoDienThoai.IsEnabled = laChuaDuyet;
-            //CmbDiaChiGiao.IsEnabled = laChuaDuyet;
             DpNgayHenGiao.IsEnabled = laChuaDuyet;
             PanelThemSanPham.Visibility = laChuaDuyet ? Visibility.Visible : Visibility.Collapsed;
             BtnLuu.IsEnabled = laChuaDuyet;
@@ -399,7 +409,11 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
             if (CmbSoDienThoai.SelectedValue == null) { ShowMessage("Vui lòng chọn số điện thoại!", true); return; }
             //if (CmbDiaChiGiao.SelectedValue == null) { ShowMessage("Vui lòng chọn địa chỉ giao hàng!", true); return; }
             if (DpNgayHenGiao.SelectedDate == null) { ShowMessage("Vui lòng chọn ngày hẹn giao!", true); return; }
-
+            if (DpNgayHenGiao.SelectedDate.Value.Date < DateTime.Today)
+            {
+                ShowMessage("Ngày hẹn giao không được nhỏ hơn ngày hiện tại!", true);
+                return;
+            }
             if (_tempChiTiets.Count == 0 && CmbChonSPCT.SelectedValue != null && int.TryParse(TxtSoLuongDat.Text, out int slTam) && slTam > 0)
             {
                 BtnThemSPVaoDon_Click(null!, null!);
