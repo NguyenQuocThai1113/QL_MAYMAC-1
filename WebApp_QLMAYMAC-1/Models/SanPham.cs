@@ -27,5 +27,5 @@ public partial class SanPham
 
     public virtual ICollection<SanPhamFileThietKe> SanPhamFileThietKes { get; set; } = new List<SanPhamFileThietKe>();
 
-    public virtual SanPhamHinhAnh? SanPhamHinhAnh { get; set; }
+    public virtual ICollection<SanPhamHinhAnh> SanPhamHinhAnhs { get; set; } = new List<SanPhamHinhAnh>();
 }

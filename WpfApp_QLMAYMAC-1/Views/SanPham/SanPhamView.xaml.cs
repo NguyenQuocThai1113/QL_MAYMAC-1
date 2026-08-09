@@ -140,7 +140,7 @@ namespace WpfApp_QLMAYMAC_1.Views.SanPham
                     {
                         foreach (var t in chiTiet.ThietKes)
                         {
-                            LstFiles.Items.Add($"[File cũ]: {t.TenTaiLieu}");
+                            LstFiles.Items.Add($"[File cũ]: {t.DuongDan}");
                             _selectedThietKes.Add(t.DuongDan);
                         }
                     }
@@ -234,6 +234,73 @@ namespace WpfApp_QLMAYMAC_1.Views.SanPham
             catch (Exception ex) { ShowMessage("Lỗi kết nối: " + ex.Message, true); }
             finally { BtnLuu.IsEnabled = true; BtnLuu.Content = "💾 Lưu Dữ Liệu"; }
         }
+
+        private void LstFiles_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+        {
+            if (LstFiles.SelectedItem == null) return;
+
+            // Lấy tên item đang chọn (VD: "[Ảnh cũ]: FileSanPham/123/HinhAnh/abc.jpg")
+            string selectedText = LstFiles.SelectedItem.ToString() ?? "";
+
+            // Cắt bỏ cái chữ "[Ảnh cũ]: " để lấy đúng đường dẫn thực tế
+            int colonIndex = selectedText.IndexOf(":");
+            if (colonIndex == -1) return;
+
+            string filePath = selectedText.Substring(colonIndex + 1).Trim();
+            string fullUrl = filePath;
+
+            // NẾU LÀ FILE CŨ TỪ SERVER: Nó sẽ có dạng đường dẫn tương đối (FileSanPham/...)
+            // Ta cần cộng thêm địa chỉ gốc của Server API để thành link web hợp lệ
+            if (!filePath.StartsWith("http") && !System.IO.Path.IsPathRooted(filePath))
+            {
+                // ⚠️ LƯU Ý QUAN TRỌNG: Hãy đổi cổng localhost này thành đúng cổng API Backend của bạn đang chạy!
+                string baseUrl = "https://localhost:7016/";
+                fullUrl = baseUrl + filePath.Replace("\\", "/");
+            }
+
+            string ext = System.IO.Path.GetExtension(filePath).ToLower();
+
+            try
+            {
+                // 1. NẾU LÀ HÌNH ẢNH -> MỞ BẰNG CỬA SỔ TRONG WPF
+                if (ext == ".jpg" || ext == ".jpeg" || ext == ".png" || ext == ".bmp")
+                {
+                    // Tự động tạo 1 Window tạm thời để làm trình xem ảnh
+                    Window viewer = new Window
+                    {
+                        Title = "Xem Hình Ảnh",
+                        Width = 800,
+                        Height = 600,
+                        WindowStartupLocation = WindowStartupLocation.CenterScreen,
+                        Background = Brushes.Black // Nền đen cho giống trình xem ảnh
+                    };
+
+                    Image img = new Image { Margin = new Thickness(10) };
+                    System.Windows.Media.Imaging.BitmapImage bitmap = new System.Windows.Media.Imaging.BitmapImage();
+                    bitmap.BeginInit();
+                    bitmap.UriSource = new Uri(fullUrl, UriKind.Absolute);
+                    bitmap.EndInit();
+
+                    img.Source = bitmap;
+                    viewer.Content = img;
+                    viewer.ShowDialog(); // Mở cửa sổ lên
+                }
+                // 2. NẾU LÀ FILE THIẾT KẾ (PDF, ZIP,...) -> MỞ BẰNG TRÌNH DUYỆT / PHẦN MỀM NGOÀI
+                else
+                {
+                    System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                    {
+                        FileName = fullUrl,
+                        UseShellExecute = true // Cho phép hệ điều hành tự chọn phần mềm phù hợp (vd Edge, Chrome, AutoCad)
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                ShowMessage("Không thể mở file: " + ex.Message, true);
+            }
+        }
+
         private void ShowMessage(string msg, bool isError)
         {
             TxtThongBao.Text = msg;

@@ -89,7 +89,7 @@
                 </StackPanel>
 
                 <TextBlock Text="Danh sách file đã chọn / hiện có:" FontSize="11" Foreground="#64748B" Margin="0,0,0,4"/>
-                <ListBox x:Name="LstFiles" Height="70" Background="#F8FAFC" BorderBrush="#E2E8F0" Margin="0,0,0,12" FontSize="11"/>
+                <ListBox x:Name="LstFiles" Height="70" Background="#F8FAFC" BorderBrush="#E2E8F0" Margin="0,0,0,12" FontSize="11" MouseDoubleClick="LstFiles_MouseDoubleClick"/>
 
                 <TextBlock x:Name="TxtThongBao" FontWeight="Medium" TextWrapping="Wrap" Margin="0,0,0,10"/>
 

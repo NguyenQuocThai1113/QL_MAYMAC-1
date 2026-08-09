@@ -718,8 +718,12 @@ public partial class QuanLySanXuatPhanPhoiContext : DbContext
                 .HasDefaultValueSql("(getdate())")
                 .HasColumnType("datetime");
 
-            entity.HasOne(d => d.MaSpNavigation).WithOne(p => p.SanPhamHinhAnh)
-                .HasForeignKey<SanPhamHinhAnh>(d => d.MaSp)
+            //entity.HasOne(d => d.MaSpNavigation).WithOne(p => p.SanPhamHinhAnh)
+            //    .HasForeignKey<SanPhamHinhAnh>(d => d.MaSp)
+            //    .HasConstraintName("FK_SPHA_SAN_PHAM");
+
+            entity.HasOne(d => d.MaSpNavigation).WithMany(p => p.SanPhamHinhAnhs)
+                .HasForeignKey(d => d.MaSp) // Xóa <SanPhamHinhAnh> đi
                 .HasConstraintName("FK_SPHA_SAN_PHAM");
         });
 
