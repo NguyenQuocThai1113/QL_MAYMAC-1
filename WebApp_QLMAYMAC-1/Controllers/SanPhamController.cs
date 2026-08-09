@@ -13,25 +13,17 @@ using WebApp_QLMAYMAC_1.Models;
 
 namespace WebApp_QLMAYMAC_1.Controllers
 {
-    /// <summary>
-    /// Request DTO for creating a product
-    /// </summary>
     public class ThemSanPhamDto
     {
         public string TenSanPham { get; set; } = null!;
         public int MaLoai { get; set; }
         public string DonVi { get; set; } = "Cái";
         public string? MoTa { get; set; }
-        public byte TrangThai { get; set; } = 1; // 0: Ngừng kinh doanh, 1: Đang kinh doanh
-        
-        // Supports passing the original files absolute/relative paths on disk
+        public byte TrangThai { get; set; } = 1;
         public List<string> UrlHinhAnhs { get; set; } = new();
         public List<string> UrlThietKes { get; set; } = new();
     }
 
-    /// <summary>
-    /// Request DTO for updating a product
-    /// </summary>
     public class CapNhatSanPhamDto
     {
         public string TenSanPham { get; set; } = null!;
@@ -39,15 +31,10 @@ namespace WebApp_QLMAYMAC_1.Controllers
         public string DonVi { get; set; } = "Cái";
         public string? MoTa { get; set; }
         public byte TrangThai { get; set; } = 1;
-        
-        // Lists of original files absolute/relative paths on disk to update/add
         public List<string> UrlHinhAnhs { get; set; } = new();
         public List<string> UrlThietKes { get; set; } = new();
     }
 
-    /// <summary>
-    /// Quản lý Sản phẩm — Admin (Admin - Admin), Nhân viên (xem & tìm kiếm)
-    /// </summary>
     [ApiController]
     [Route("api/[controller]")]
     [Authorize]
@@ -62,12 +49,11 @@ namespace WebApp_QLMAYMAC_1.Controllers
             _env = env;
         }
 
-        // GET api/sanpham  — tất cả các User xem & tìm kiếm sản phẩm được
         [HttpGet]
         public async Task<IActionResult> DanhSach(
-            [FromQuery] string? tuKhoa, 
-            [FromQuery] int? maLoai, 
-            [FromQuery] string? donVi, 
+            [FromQuery] string? tuKhoa,
+            [FromQuery] int? maLoai,
+            [FromQuery] string? donVi,
             [FromQuery] byte? trangThai)
         {
             var query = _db.SanPhams
@@ -78,18 +64,13 @@ namespace WebApp_QLMAYMAC_1.Controllers
             {
                 var kw = tuKhoa.Trim().ToLower();
 
-                // Map trước từ khóa cho cột Trạng Thái (byte)
-                bool isDangKinhDoanh = "Đang kinh doanh".Contains(kw) || "đang".Contains(kw);
-                bool isNgungKinhDoanh = "ngừng kinh doanh".Contains(kw) || "Đã ngừng kinh doanh".Contains(kw) || "ngừng".Contains(kw) || "ngung".Contains(kw);
+                bool isDangKinhDoanh = "đang kinh doanh".Contains(kw) || "đang".Contains(kw);
+                bool isNgungKinhDoanh = "ngừng kinh doanh".Contains(kw) || "đã ngừng kinh doanh".Contains(kw) || "ngừng".Contains(kw) || "ngung".Contains(kw);
 
                 query = query.Where(sp =>
-                    // 1. Tìm theo Mã Sản Phẩm
                     sp.MaSp.ToLower().Contains(kw) ||
-                    // 2. Tìm theo Tên Sản Phẩm
                     sp.TenSp.ToLower().Contains(kw) ||
-                    // 3. Tìm theo Đơn Vị
                     sp.DonVi.ToLower().Contains(kw) ||
-                    // 4. Tìm theo Trạng thái
                     (isDangKinhDoanh && sp.TrangThai == 1) ||
                     (isNgungKinhDoanh && sp.TrangThai == 0)
                 );
@@ -124,7 +105,6 @@ namespace WebApp_QLMAYMAC_1.Controllers
             return Ok(result);
         }
 
-        // GET api/sanpham/{id} — hiện chi tiết mọi thông tin sản phẩm cả mô tả, hình, file thiết kế
         [HttpGet("{id}")]
         public async Task<IActionResult> ChiTiet(string id)
         {
@@ -165,7 +145,6 @@ namespace WebApp_QLMAYMAC_1.Controllers
             });
         }
 
-        // POST api/sanpham — chỉ Admin (Admin - Admin) thực hiện được
         [HttpPost]
         [Authorize(Roles = "Admin - Admin")]
         public async Task<IActionResult> Them([FromBody] ThemSanPhamDto req)
@@ -177,7 +156,6 @@ namespace WebApp_QLMAYMAC_1.Controllers
             if (loai == null)
                 return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Loại sản phẩm không tồn tại." });
 
-            // Sinh hoa mã sản phẩm (char(5) = 2 ký tự đầu là Mã loại + 3 ký tự sau là int tự tạo, tự tăng)
             string prefix = req.MaLoai.ToString("D2");
             var existingIds = await _db.SanPhams
                 .Where(s => s.MaSp.StartsWith(prefix))
@@ -208,7 +186,6 @@ namespace WebApp_QLMAYMAC_1.Controllers
 
             string rootPath = _env.WebRootPath ?? Directory.GetCurrentDirectory();
 
-            // Xử lý nạp danh sách mảng hình ảnh gốc và đưa vào thư mục HinhAnh
             if (req.UrlHinhAnhs != null && req.UrlHinhAnhs.Any())
             {
                 bool daSetAnhChinh = false;
@@ -229,7 +206,6 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 }
             }
 
-            // Xử lý nạp danh sách file thiết kế gốc và đưa vào thư mục ThietKe
             if (req.UrlThietKes != null && req.UrlThietKes.Any())
             {
                 foreach (var path in req.UrlThietKes)
@@ -261,21 +237,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 Data = new { MaSanPham = maSp }
             });
         }
-        /*{
-  "tenSanPham": "Găng tay thể thao Nam",
-  "maLoai": 4,
-  "donVi": "Đôi",
-  "moTa": "bám dính tốt",
-  "trangThai": 1,
-  "urlHinhAnhs": [
-    "E:\\STU\\NAM IV\\HOC KI 2\\LUAN VAN TOT NGHIEP\\KHO FILE SAN PHAM\\Anh\\gang-tay-the-thao-nam.avif"
-  ],
-  "urlThietKes": [
-    "E:\\STU\\NAM IV\\HOC KI 2\\LUAN VAN TOT NGHIEP\\KHO FILE SAN PHAM\\ThietKe\\gang-tay-the-thao-nam.pdf"
-  ]
-}*/
 
-        // PUT api/sanpham/{id} — chỉ Admin sửa mọi thông tin trừ MaSanPham
         [HttpPut("{id}")]
         [Authorize(Roles = "Admin - Admin")]
         public async Task<IActionResult> CapNhat(string id, [FromBody] CapNhatSanPhamDto req)
@@ -300,10 +262,23 @@ namespace WebApp_QLMAYMAC_1.Controllers
 
             string rootPath = _env.WebRootPath ?? Directory.GetCurrentDirectory();
 
-            // Cập nhật mảng hình ảnh mới vào phân mục HinhAnh (giữ lại các file đã có trong thư mục vật lý)
             if (req.UrlHinhAnhs != null)
             {
                 var oldHinhAnhs = await _db.SanPhamHinhAnhs.Where(h => h.MaSp == id).ToListAsync();
+
+                // So sánh và xóa vật lý
+                foreach (var oldImg in oldHinhAnhs)
+                {
+                    if (!req.UrlHinhAnhs.Contains(oldImg.DuongDan))
+                    {
+                        string fullPathToDelete = Path.Combine(rootPath, oldImg.DuongDan.Replace("/", "\\"));
+                        if (System.IO.File.Exists(fullPathToDelete))
+                        {
+                            System.IO.File.Delete(fullPathToDelete);
+                        }
+                    }
+                }
+
                 _db.SanPhamHinhAnhs.RemoveRange(oldHinhAnhs);
 
                 bool daSetAnhChinh = false;
@@ -324,10 +299,23 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 }
             }
 
-            // Cập nhật file thiết kế mới vào phân mục ThietKe (giữ lại các file đã có trong thư mục vật lý)
             if (req.UrlThietKes != null)
             {
                 var oldThietKes = await _db.SanPhamFileThietKes.Where(t => t.MaSp == id).ToListAsync();
+
+                // So sánh và xóa vật lý
+                foreach (var oldTk in oldThietKes)
+                {
+                    if (!req.UrlThietKes.Contains(oldTk.DuongDan))
+                    {
+                        string fullPathToDelete = Path.Combine(rootPath, oldTk.DuongDan.Replace("/", "\\"));
+                        if (System.IO.File.Exists(fullPathToDelete))
+                        {
+                            System.IO.File.Delete(fullPathToDelete);
+                        }
+                    }
+                }
+
                 _db.SanPhamFileThietKes.RemoveRange(oldThietKes);
 
                 foreach (var path in req.UrlThietKes)
@@ -354,8 +342,6 @@ namespace WebApp_QLMAYMAC_1.Controllers
             return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Cập nhật sản phẩm thành công." });
         }
 
-        // DELETE api/sanpham/{id}  — Soft delete
-        // Cascading: tự động ngừng kinh doanh tất cả Sản phẩm Chi tiết thuộc Sản phẩm này
         [HttpDelete("{id}")]
         [Authorize(Roles = "Admin - Admin")]
         public async Task<IActionResult> Xoa(string id)
@@ -367,10 +353,9 @@ namespace WebApp_QLMAYMAC_1.Controllers
             if (sp == null)
                 return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy sản phẩm." });
 
-            sp.TrangThai = 0; // 0: Đã ngừng kinh doanh
+            sp.TrangThai = 0;
             sp.NgayCapNhat = DateTime.Now;
 
-            // Cascading: ngừng kinh doanh tất cả Sản phẩm Chi tiết thuộc Sản phẩm này
             foreach (var spct in sp.SanPhamChiTiets)
             {
                 spct.TrangThai = 0;
@@ -382,19 +367,13 @@ namespace WebApp_QLMAYMAC_1.Controllers
             return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Đã ngừng kinh doanh sản phẩm và toàn bộ Sản phẩm Chi tiết liên quan." });
         }
 
-        /// <summary>
-        /// Helper xử lý copy file từ đường dẫn gốc và trả về relative url tương đối.
-        /// Bảo toàn toàn bộ dữ liệu file đã có trước đó trong thư mục đích.
-        /// </summary>
         private string ProcessLocalFile(string prefixRoot, string maSp, string subFolder, string sourcePath)
         {
             if (!System.IO.File.Exists(sourcePath))
             {
-                // Nếu đường dẫn gốc không hợp lệ hoặc đã là relative path, giữ nguyên.
                 return sourcePath;
             }
 
-            // Tạo cấu trúc thư mục dạng wwwroot/FileSanPham/[MaSP]/[subFolder] (Ví dụ: wwwroot/FileSanPham/01002/HinhAnh)
             string targetFolder = Path.Combine(prefixRoot, "FileSanPham", maSp, subFolder);
             if (!Directory.Exists(targetFolder))
             {
@@ -409,7 +388,6 @@ namespace WebApp_QLMAYMAC_1.Controllers
             string destFilePath = Path.Combine(targetFolder, fileName);
             int counter = 1;
 
-            // Xử lý chống trùng tên file bằng cách tự động đánh số (1), (2)...
             while (System.IO.File.Exists(destFilePath))
             {
                 fileName = $"{fileNameWithoutExt}({counter}){extension}";
@@ -417,31 +395,10 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 counter++;
             }
 
-            // Copy file vào thư mục đích
             System.IO.File.Copy(sourcePath, destFilePath, overwrite: true);
 
-            // Tạo đường dẫn ảo lưu tương đối vào CSDL có kèm thư mục con (ví dụ: FileSanPham/01002/HinhAnh/filename.png)
             string relativePath = Path.Combine("FileSanPham", maSp, subFolder, fileName).Replace("\\", "/");
             return relativePath;
         }
     }
 }
-
-/*
-{
-  "tenSanPham": "Áo Khoác Hoodie Nam",
-  "maLoai": 1,
-  "donVi": "Cái",
-  "moTa": "Áo khoác Hoodie co dãn",
-  "trangThai": 0,
-  "urlHinhAnhs": [
-    "C:\\MayMac\\ao_hoodie_mat_truoc.jpg",
-    "C:\\MayMac\\ao_hoodie_mat_sau.jpg",
-    "C:\\MayMac\\ao_hoodie_chi_tiet.png"
-  ],
-  "urlThietKes": [
-    "D:\\TaiLieu\\rap_ao_hoodie.dxf",
-    "D:\\TaiLieu\\thong_so_ky_thuat.pdf"
-  ]
-}
-*/

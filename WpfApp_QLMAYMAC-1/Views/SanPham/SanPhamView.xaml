@@ -32,9 +32,7 @@
                       GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E2E8F0"
                       Background="White" RowHeight="35" SelectionChanged="DgSanPham_SelectionChanged">
                 <DataGrid.Columns>
-                    <!-- Binding MaSp thay vì MaSanPham -->
                     <DataGridTextColumn Header="Mã SP" Binding="{Binding MaSp}" Width="75" FontWeight="Bold"/>
-                    <!-- Binding TenSp thay vì TenSanPham -->
                     <DataGridTextColumn Header="Tên Sản Phẩm" Binding="{Binding TenSp}" Width="*"/>
                     <DataGridTextColumn Header="Loại SP" Binding="{Binding TenLoaiSanPham}" Width="120"/>
                     <DataGridTextColumn Header="Đơn Vị" Binding="{Binding DonVi}" Width="60"/>
@@ -88,8 +86,25 @@
                     <Button Content="📐 Chọn File Thiết Kế" Width="130" Height="28" Background="#E2E8F0" Click="BtnChonFile_Click"/>
                 </StackPanel>
 
-                <TextBlock Text="Danh sách file đã chọn / hiện có:" FontSize="11" Foreground="#64748B" Margin="0,0,0,4"/>
-                <ListBox x:Name="LstFiles" Height="70" Background="#F8FAFC" BorderBrush="#E2E8F0" Margin="0,0,0,12" FontSize="11" MouseDoubleClick="LstFiles_MouseDoubleClick"/>
+                <TextBlock Text="Danh sách file (Click đúp để mở):" FontSize="11" Foreground="#64748B" Margin="0,0,0,4"/>
+                <DataGrid x:Name="DgFiles" AutoGenerateColumns="False" IsReadOnly="True" 
+                          SelectionMode="Single" SelectionUnit="FullRow" HeadersVisibility="Column"
+                          Background="White" RowHeight="30" Height="120" Margin="0,0,0,12"
+                          GridLinesVisibility="Horizontal" HorizontalGridLinesBrush="#E2E8F0"
+                          MouseDoubleClick="DgFiles_MouseDoubleClick">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Loại" Binding="{Binding LoaiText}" Width="70" FontWeight="Bold"/>
+                        <DataGridTextColumn Header="Đường dẫn File" Binding="{Binding DuongDan}" Width="*"/>
+                        <DataGridTemplateColumn Header="" Width="40">
+                            <DataGridTemplateColumn.CellTemplate>
+                                <DataTemplate>
+                                    <Button Content="🗑️" Width="28" Height="24" Background="Transparent" BorderThickness="0"
+                                            ToolTip="Xóa file này khỏi danh sách" Click="BtnXoaFile_Click" Tag="{Binding}"/>
+                                </DataTemplate>
+                            </DataGridTemplateColumn.CellTemplate>
+                        </DataGridTemplateColumn>
+                    </DataGrid.Columns>
+                </DataGrid>
 
                 <TextBlock x:Name="TxtThongBao" FontWeight="Medium" TextWrapping="Wrap" Margin="0,0,0,10"/>
 
