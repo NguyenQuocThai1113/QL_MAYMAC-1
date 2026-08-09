@@ -15,13 +15,46 @@ namespace WebApp_QLMAYMAC_1.Controllers
         private readonly AppDbContext _db;
         public MauSacController(AppDbContext db) => _db = db;
 
+        //[HttpGet]
+        //public async Task<IActionResult> DanhSach()
+        //{
+        //    var result = await _db.MauSacs
+        //        .OrderBy(m => m.MaMau)
+        //        .Select(m => new { m.MaMau, m.TenMau, m.TrangThai })
+        //        .ToListAsync();
+        //    return Ok(result);
+        //}
+
+
         [HttpGet]
-        public async Task<IActionResult> DanhSach()
+        public async Task<IActionResult> DanhSach([FromQuery] string? tuKhoa) // Thêm tham số
         {
-            var result = await _db.MauSacs
+            var query = _db.MauSacs.AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(tuKhoa))
+            {
+                var kw = tuKhoa.Trim().ToLower();
+
+                // Xử lý từ khóa trạng thái
+                bool isDangSuDung = "đang sử dụng".Contains(kw) || "đang".Contains(kw);
+                bool isNgungSuDung = "ngừng sử dụng".Contains(kw) || "ngừng".Contains(kw) || "ngung".Contains(kw);
+
+                query = query.Where(m =>
+                    // Tìm theo Mã (Ép kiểu int sang string)
+                    m.MaMau.ToString().Contains(kw) ||
+                    // Tìm theo Tên
+                    m.TenMau.ToLower().Contains(kw) ||
+                    // Tìm theo Trạng thái
+                    (isDangSuDung && m.TrangThai == 1) ||
+                    (isNgungSuDung && m.TrangThai == 0)
+                );
+            }
+
+            var result = await query
                 .OrderBy(m => m.MaMau)
                 .Select(m => new { m.MaMau, m.TenMau, m.TrangThai })
                 .ToListAsync();
+
             return Ok(result);
         }
 

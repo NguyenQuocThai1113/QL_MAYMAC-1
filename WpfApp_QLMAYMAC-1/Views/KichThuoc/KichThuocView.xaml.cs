@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using WpfApp_QLMAYMAC_1.Services;
 
@@ -27,15 +28,37 @@ namespace WpfApp_QLMAYMAC_1.Views.KichThuoc
             this.Loaded += (s, e) => LoadDanhSach();
         }
 
-        private async void LoadDanhSach()
+        //private async void LoadDanhSach()
+        //{
+        //    try
+        //    {
+        //        var list = await ApiClient.Instance.GetAsync<List<KichThuocDTO>>("kichthuoc");
+        //        DgKichThuoc.ItemsSource = list;
+        //    }
+        //    catch (Exception ex) { ShowMessage("Lỗi tải danh sách: " + ex.Message, true); }
+        //}
+
+        // 1. SỬA HÀM LoadDanhSach THÊM THAM SỐ
+        private async void LoadDanhSach(string? tuKhoa = null)
         {
             try
             {
-                var list = await ApiClient.Instance.GetAsync<List<KichThuocDTO>>("kichthuoc");
+                string endpoint = "kichthuoc";
+                // Nếu có từ khóa thì nối thêm vào URL
+                if (!string.IsNullOrWhiteSpace(tuKhoa))
+                {
+                    endpoint += $"?tuKhoa={Uri.EscapeDataString(tuKhoa)}";
+                }
+
+                var list = await ApiClient.Instance.GetAsync<List<KichThuocDTO>>(endpoint);
                 DgKichThuoc.ItemsSource = list;
             }
             catch (Exception ex) { ShowMessage("Lỗi tải danh sách: " + ex.Message, true); }
         }
+
+        // 2. THÊM 2 SỰ KIỆN NÀY ĐỂ XỬ LÝ TÌM KIẾM
+        private void BtnTimKiem_Click(object sender, RoutedEventArgs e) => LoadDanhSach(TxtTimKiem.Text.Trim());
+        private void TxtTimKiem_KeyDown(object sender, KeyEventArgs e) { if (e.Key == Key.Enter) BtnTimKiem_Click(sender, e); }
 
         private void DgKichThuoc_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
@@ -51,7 +74,7 @@ namespace WpfApp_QLMAYMAC_1.Views.KichThuoc
         }
 
         private void BtnThemMoi_Click(object sender, RoutedEventArgs e) => LamTrongForm();
-        private void BtnLamMoi_Click(object sender, RoutedEventArgs e) { LoadDanhSach(); LamTrongForm(); }
+        private void BtnLamMoi_Click(object sender, RoutedEventArgs e) { TxtTimKiem.Clear(); LoadDanhSach(); LamTrongForm(); }
 
         private void LamTrongForm()
         {

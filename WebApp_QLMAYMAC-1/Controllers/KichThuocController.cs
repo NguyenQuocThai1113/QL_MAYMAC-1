@@ -15,13 +15,45 @@ namespace WebApp_QLMAYMAC_1.Controllers
         private readonly AppDbContext _db;
         public KichThuocController(AppDbContext db) => _db = db;
 
+        //[HttpGet]
+        //public async Task<IActionResult> DanhSach()
+        //{
+        //    var result = await _db.KichThuocs
+        //        .OrderBy(k => k.MaKichThuoc)
+        //        .Select(k => new { MaSize = k.MaKichThuoc, TenSize = k.TenKichThuoc, k.TrangThai })
+        //        .ToListAsync();
+        //    return Ok(result);
+        //}
+
         [HttpGet]
-        public async Task<IActionResult> DanhSach()
+        public async Task<IActionResult> DanhSach([FromQuery] string? tuKhoa) // Thêm tham số tuKhoa
         {
-            var result = await _db.KichThuocs
+            var query = _db.KichThuocs.AsQueryable();
+
+            if (!string.IsNullOrWhiteSpace(tuKhoa))
+            {
+                var kw = tuKhoa.Trim().ToLower();
+
+                // Xử lý từ khóa trạng thái
+                bool isDangSuDung = "đang sử dụng".Contains(kw) || "đang".Contains(kw);
+                bool isNgungSuDung = "ngừng sử dụng".Contains(kw) || "ngừng".Contains(kw) || "ngung".Contains(kw);
+
+                query = query.Where(k =>
+                    // Tìm theo Mã Kích thước (Ép kiểu int sang string)
+                    k.MaKichThuoc.ToString().Contains(kw) ||
+                    // Tìm theo Tên Kích thước
+                    k.TenKichThuoc.ToLower().Contains(kw) ||
+                    // Tìm theo Trạng thái
+                    (isDangSuDung && k.TrangThai == 1) ||
+                    (isNgungSuDung && k.TrangThai == 0)
+                );
+            }
+
+            var result = await query
                 .OrderBy(k => k.MaKichThuoc)
                 .Select(k => new { MaSize = k.MaKichThuoc, TenSize = k.TenKichThuoc, k.TrangThai })
                 .ToListAsync();
+
             return Ok(result);
         }
 
