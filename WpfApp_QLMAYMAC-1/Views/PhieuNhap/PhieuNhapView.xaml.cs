@@ -6,6 +6,7 @@ using System.Net.Http;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using System.Windows.Media;
 using WpfApp_QLMAYMAC_1.Services;
 
@@ -123,11 +124,31 @@ namespace WpfApp_QLMAYMAC_1.Views.PhieuNhap
             catch (Exception ex) { TxtThongBao.Text = "Lỗi tải danh sách phiếu giao thất bại: " + ex.Message; }
         }
 
+        //private async void LoadDanhSach()
+        //{
+        //    try
+        //    {
+        //        string endpoint = "PhieuNhapChitietLo?";
+        //        if (DpTuNgay.SelectedDate.HasValue) endpoint += $"tuNgay={DpTuNgay.SelectedDate.Value:yyyy-MM-dd}&";
+        //        if (DpDenNgay.SelectedDate.HasValue) endpoint += $"denNgay={DpDenNgay.SelectedDate.Value:yyyy-MM-dd}&";
+
+        //        var res = await ApiClient.Instance.GetAsync<Models.ApiResponse<List<PhieuNhapDTO>>>(endpoint.TrimEnd('?', '&'));
+        //        if (res != null && res.ThanhCong) DgPhieuNhap.ItemsSource = res.Data;
+        //    }
+        //    catch (Exception ex) { TxtThongBao.Text = "Lỗi tải danh sách phiếu nhập: " + ex.Message; }
+        //}
+
         private async void LoadDanhSach()
         {
             try
             {
                 string endpoint = "PhieuNhapChitietLo?";
+                string tuKhoa = TxtTimKiem.Text.Trim();
+
+                // Nối từ khóa vào URL nếu người dùng có nhập
+                if (!string.IsNullOrWhiteSpace(tuKhoa))
+                    endpoint += $"tuKhoa={Uri.EscapeDataString(tuKhoa)}&";
+
                 if (DpTuNgay.SelectedDate.HasValue) endpoint += $"tuNgay={DpTuNgay.SelectedDate.Value:yyyy-MM-dd}&";
                 if (DpDenNgay.SelectedDate.HasValue) endpoint += $"denNgay={DpDenNgay.SelectedDate.Value:yyyy-MM-dd}&";
 
@@ -137,9 +158,15 @@ namespace WpfApp_QLMAYMAC_1.Views.PhieuNhap
             catch (Exception ex) { TxtThongBao.Text = "Lỗi tải danh sách phiếu nhập: " + ex.Message; }
         }
 
+
         private void BtnTimKiem_Click(object sender, RoutedEventArgs e) => LoadDanhSach();
+
+        private void TxtTimKiem_KeyDown(object sender, KeyEventArgs e) { if (e.Key == Key.Enter) LoadDanhSach(); }
+
         private void BtnLamMoi_Click(object sender, RoutedEventArgs e)
         {
+            TxtTimKiem.Clear();
+
             DpTuNgay.SelectedDate = null; DpDenNgay.SelectedDate = null;
             CmbLoaiNhan.SelectedIndex = -1; CmbMaLo.SelectedIndex = -1;
             CmbPhieuGiao.SelectedIndex = -1; TxtGhiChu.Clear();

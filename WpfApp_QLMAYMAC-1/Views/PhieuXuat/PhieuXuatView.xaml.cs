@@ -52,11 +52,30 @@ namespace WpfApp_QLMAYMAC_1.Views.PhieuXuat
             catch (Exception ex) { TxtThongBao.Text = "Lỗi tải danh sách lô: " + ex.Message; }
         }
 
+        //private async void LoadDanhSach()
+        //{
+        //    try
+        //    {
+        //        string endpoint = "PhieuXuatChitietLo?";
+        //        if (DpTuNgay.SelectedDate.HasValue) endpoint += $"tuNgay={DpTuNgay.SelectedDate.Value:yyyy-MM-dd}&";
+        //        if (DpDenNgay.SelectedDate.HasValue) endpoint += $"denNgay={DpDenNgay.SelectedDate.Value:yyyy-MM-dd}&";
+
+        //        var res = await ApiClient.Instance.GetAsync<Models.ApiResponse<List<PhieuXuatDTO>>>(endpoint.TrimEnd('?', '&'));
+        //        if (res != null && res.ThanhCong) DgPhieuXuat.ItemsSource = res.Data;
+        //    }
+        //    catch (Exception ex) { TxtThongBao.Text = "Lỗi tải danh sách phiếu xuất: " + ex.Message; }
+        //}
         private async void LoadDanhSach()
         {
             try
             {
                 string endpoint = "PhieuXuatChitietLo?";
+                string tuKhoa = TxtTimKiem.Text.Trim();
+
+                // Nối từ khóa vào URL nếu người dùng có nhập
+                if (!string.IsNullOrWhiteSpace(tuKhoa))
+                    endpoint += $"tuKhoa={Uri.EscapeDataString(tuKhoa)}&";
+
                 if (DpTuNgay.SelectedDate.HasValue) endpoint += $"tuNgay={DpTuNgay.SelectedDate.Value:yyyy-MM-dd}&";
                 if (DpDenNgay.SelectedDate.HasValue) endpoint += $"denNgay={DpDenNgay.SelectedDate.Value:yyyy-MM-dd}&";
 
@@ -67,9 +86,12 @@ namespace WpfApp_QLMAYMAC_1.Views.PhieuXuat
         }
 
         private void BtnTimKiem_Click(object sender, RoutedEventArgs e) => LoadDanhSach();
+        private void TxtTimKiem_KeyDown(object sender, KeyEventArgs e) { if (e.Key == Key.Enter) LoadDanhSach(); }
 
         private void BtnLamMoi_Click(object sender, RoutedEventArgs e)
         {
+            TxtTimKiem.Clear();
+
             CmbLoaiNhan.IsEnabled = true;
             CmbMaLo.IsEnabled = true;
             TxtGhiChu.IsEnabled = true;

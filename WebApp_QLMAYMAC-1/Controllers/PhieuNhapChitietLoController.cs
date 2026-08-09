@@ -18,15 +18,56 @@ namespace WebApp_QLMAYMAC_1.Controllers
         public PhieuNhapChitietLoController(AppDbContext db) => _db = db;
 
         // GET api/PhieuNhapKho
+        //[HttpGet]
+        //[Authorize]
+        //public async Task<IActionResult> GetDanhSachNhapKho([FromQuery] DateOnly? tuNgay, [FromQuery] DateOnly? denNgay)
+        //{
+        //    var query = _db.PhieuNhapKhos
+        //        .Include(p => p.NguoiLapPhieuNavigation)
+        //        .Include(p => p.ChiTietPhieuNhaps)
+        //            .ThenInclude(ct => ct.MaSpctNavigation).ThenInclude(s => s.MaSpNavigation).ThenInclude(sp => sp.MaLoaiNavigation)
+        //        .AsQueryable();
+
+        //    if (tuNgay.HasValue)
+        //        query = query.Where(p => p.ThoiGianLap >= tuNgay.Value.ToDateTime(TimeOnly.MinValue));
+        //    if (denNgay.HasValue)
+        //        query = query.Where(p => p.ThoiGianLap <= denNgay.Value.ToDateTime(TimeOnly.MaxValue));
+
+        //    var result = await query.Select(p => new
+        //    {
+        //        MaPhieu = p.MaPhieuNhap,
+        //        p.LoaiNhanPhieuNhap,
+        //        p.MaLo,
+        //        p.ThoiGianLap,
+        //        NguoiLap = p.NguoiLapPhieu,
+        //        ChiTiets = p.ChiTietPhieuNhaps.Select(ct => new { ct.MaSpct, ct.SoLuongNhap }).ToList()
+        //    }).OrderByDescending(p => p.ThoiGianLap).ToListAsync();
+
+        //    return Ok(new ApiResponse { ThanhCong = true, Data = result });
+        //}
+
+        // GET api/PhieuNhapKho
         [HttpGet]
         [Authorize]
-        public async Task<IActionResult> GetDanhSachNhapKho([FromQuery] DateOnly? tuNgay, [FromQuery] DateOnly? denNgay)
+        // 1. Thêm tham số [FromQuery] string? tuKhoa
+        public async Task<IActionResult> GetDanhSachNhapKho([FromQuery] string? tuKhoa, [FromQuery] DateOnly? tuNgay, [FromQuery] DateOnly? denNgay)
         {
             var query = _db.PhieuNhapKhos
                 .Include(p => p.NguoiLapPhieuNavigation)
                 .Include(p => p.ChiTietPhieuNhaps)
                     .ThenInclude(ct => ct.MaSpctNavigation).ThenInclude(s => s.MaSpNavigation).ThenInclude(sp => sp.MaLoaiNavigation)
                 .AsQueryable();
+
+            // 2. Lọc theo từ khóa (Mã phiếu, Nhãn, Mã lô, Người lập)
+            if (!string.IsNullOrWhiteSpace(tuKhoa))
+            {
+                var kw = tuKhoa.Trim().ToLower();
+                query = query.Where(p =>
+                    p.MaPhieuNhap.ToLower().Contains(kw) ||
+                    p.LoaiNhanPhieuNhap.ToLower().Contains(kw) ||
+                    p.MaLo.ToLower().Contains(kw) ||
+                    p.NguoiLapPhieu.ToLower().Contains(kw));
+            }
 
             if (tuNgay.HasValue)
                 query = query.Where(p => p.ThoiGianLap >= tuNgay.Value.ToDateTime(TimeOnly.MinValue));
@@ -45,6 +86,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
 
             return Ok(new ApiResponse { ThanhCong = true, Data = result });
         }
+
 
         // POST api/PhieuNhapKho
         [HttpPost]
