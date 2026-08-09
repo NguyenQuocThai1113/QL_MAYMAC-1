@@ -119,7 +119,7 @@ namespace WpfApp_QLMAYMAC_1.Views.SanPham
                     TxtMaSP.Text = chiTiet.MaSp;
                     TxtTenSP.Text = chiTiet.TenSp;
                     CmbLoaiSP.SelectedValue = chiTiet.MaLoai;
-                    TxtDonVi.Text = chiTiet.DonVi;
+                    CmbDonVi.SelectedValue = chiTiet.DonVi;
                     TxtMoTa.Text = chiTiet.MoTa ?? "";
 
                     CmbTrangThai.SelectedIndex = chiTiet.TrangThai == 1 ? 0 : 1;
@@ -185,7 +185,7 @@ namespace WpfApp_QLMAYMAC_1.Views.SanPham
             _selectedHinhAnhs.Clear(); _selectedThietKes.Clear(); LstFiles.Items.Clear();
             TxtMaSP.Text = "--- Thêm mới sẽ tự tạo ---";
             TxtTenSP.Clear(); CmbLoaiSP.SelectedIndex = 0;
-            TxtDonVi.Text = "Cái"; TxtMoTa.Clear();
+            CmbDonVi.SelectedIndex = 0; TxtMoTa.Clear();
             CmbTrangThai.SelectedIndex = 0;
             ShowMessage("Hãy nhập dữ liệu và nhấn Lưu.", false);
         }
@@ -206,7 +206,8 @@ namespace WpfApp_QLMAYMAC_1.Views.SanPham
                 {
                     TenSanPham = TxtTenSP.Text.Trim(),
                     MaLoai = maLoaiValue,
-                    DonVi = string.IsNullOrWhiteSpace(TxtDonVi.Text) ? "Cái" : TxtDonVi.Text.Trim(),
+                    //DonVi = string.IsNullOrWhiteSpace(TxtDonVi.Text) ? "Cái" : TxtDonVi.Text.Trim(),
+                    DonVi = (CmbDonVi.SelectedItem as ComboBoxItem)?.Content?.ToString() ?? "Cái",
                     MoTa = TxtMoTa.Text.Trim(),
                     TrangThai = trangThaiValue,
                     UrlHinhAnhs = _selectedHinhAnhs,

@@ -170,7 +170,7 @@ namespace WpfApp_QLMAYMAC_1.Services
 
             // 3. Khởi tạo câu thông báo gốc
             string errorMessage = $"Mã lỗi: {(int)response.StatusCode} ({response.StatusCode})\n";
-            errorMessage += $"Gọi tới: {requestUrl}\n";
+            //BỎ DÒNG NÀY ĐỂ HIỆN DƯỜNG DẪN API//errorMessage += $"Gọi tới: {requestUrl}\n";
 
             if (!string.IsNullOrEmpty(errorContent))
             {

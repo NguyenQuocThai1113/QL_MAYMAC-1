@@ -134,13 +134,6 @@ namespace WpfApp_QLMAYMAC_1.Views.SDTcuaDoanhNghiep
         {
             if (!ValidateInput()) return;
 
-            // Trong BtnThem_Click và BtnSua_Click
-            var request = new
-            {
-                SoDienThoai = txtSoDienThoai.Text.Trim(),
-                MaKh = (int)CmbKhachHang.SelectedValue // Dùng MaKh thay vì IdKhachHang
-            };
-
             // 1. Kiểm tra Số điện thoại (Bắt buộc 10 số, bắt đầu bằng 0, đầu số VN hợp lệ)
             if (!string.IsNullOrWhiteSpace(txtSoDienThoai.Text))
             {
@@ -151,6 +144,16 @@ namespace WpfApp_QLMAYMAC_1.Views.SDTcuaDoanhNghiep
                     return;
                 }
             }
+
+
+            // Trong BtnThem_Click và BtnSua_Click
+            var request = new
+            {
+                SoDienThoai = txtSoDienThoai.Text.Trim(),
+                MaKh = (int)CmbKhachHang.SelectedValue // Dùng MaKh thay vì IdKhachHang
+            };
+
+            
             try
             {
                 var response = await ApiClient.Instance.PostAsync<object, ApiResponseDTO>("sodienthoai", request);

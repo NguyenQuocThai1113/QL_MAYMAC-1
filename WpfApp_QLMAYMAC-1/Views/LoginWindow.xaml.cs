@@ -68,9 +68,30 @@ namespace WpfApp_QLMAYMAC_1.Views
                     main.Show();
                     this.Close();
                 }
+                //else
+                //{
+                //    ShowError(res?.ThongBao ?? "Tên đăng nhập hoặc mật khẩu không đúng!");
+                //}
                 else
                 {
-                    ShowError(res?.ThongBao ?? "Tên đăng nhập hoặc mật khẩu không đúng!");
+                    // Lấy thông báo từ API (nếu có)
+                    string rawApiMessage = res?.ThongBao ?? "";
+
+                    // Kiểm tra xem nguyên nhân có phải do tài khoản bị khoá hay không
+                    if (rawApiMessage.ToLower().Contains("khoá") || rawApiMessage.ToLower().Contains("khóa"))
+                    {
+                        // Hiển thị MessageBox với nội dung tự định nghĩa (Không dùng rawApiMessage để bảo mật)
+                        MessageBox.Show("Tài khoản của bạn đã bị khóa hoặc vô hiệu hóa.\n\nVui lòng liên hệ Quản trị viên (Admin) hoặc phòng Nhân sự để được hỗ trợ mở khóa.",
+                                        "Tài Khoản Bị Khóa", MessageBoxButton.OK, MessageBoxImage.Warning);
+
+                        // Hiển thị câu lỗi ngắn gọn trên giao diện (giấu API)
+                        ShowError("Tài khoản đã bị khóa.");
+                    }
+                    else
+                    {
+                        // Với các lỗi khác, quy về một lỗi chung để bảo mật, tránh kỹ thuật dò quét (brute-force) API
+                        ShowError("Tên đăng nhập hoặc mật khẩu không đúng!");
+                    }
                 }
             }
             catch (Exception ex)

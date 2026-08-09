@@ -65,7 +65,11 @@
                     </StackPanel>
                     <StackPanel Grid.Column="2">
                         <TextBlock Text="Đơn vị tính:" Margin="0,0,0,4"/>
-                        <TextBox x:Name="TxtDonVi" Height="32" Padding="6,0" VerticalContentAlignment="Center" Text="Cái"/>
+                        <ComboBox x:Name="CmbDonVi" Height="32" Padding="6,4" SelectedValuePath="Content">
+                            <ComboBoxItem Content="Cái"/>
+                            <ComboBoxItem Content="Chiếc"/>
+                            <ComboBoxItem Content="Đôi"/>
+                        </ComboBox>
                     </StackPanel>
                 </Grid>
 
