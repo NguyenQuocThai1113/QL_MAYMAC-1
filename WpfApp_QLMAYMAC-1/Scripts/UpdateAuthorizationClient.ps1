@@ -29,7 +29,7 @@ $GIAO_HANG_NV = 'Giao hàng - Nhân viên'
 $ADMIN_ONLY      = "$ADMIN"
 $XEM_SANPHAM     = "$ADMIN, $SAN_XUAT, $KIEM_DINH, $BAN_HANG"
 $XEM_LO_SANXUAT  = "$ADMIN, $SAN_XUAT, $KHO"
-$XEM_KHO         = "$ADMIN, $KIEM_DINH, $KHO, $BAN_HANG"
+$XEM_KHO         = "$ADMIN, $KIEM_DINH, $KHO"
 $XEM_PHIEU       = "$ADMIN, $KHO, $GIAO_HANG_QL"
 $XEM_KHACHHANG   = "$ADMIN, $BAN_HANG, $GIAO_HANG_QL"
 $SUA_KHACHHANG   = "$ADMIN, $BAN_HANG"
@@ -219,16 +219,16 @@ $phanQuyen = @(
     @{View="GiaoHangView"; Control="DgChiTietPhieu";      Loai="Grid";  Quyen=$XEM_GIAOHANG;           MoTa="Xem chi tiết SKU phiếu giao"},
     @{View="GiaoHangView"; Control="TxtTimKiem";          Loai="Input"; Quyen=$XEM_GIAOHANG;           MoTa="Tìm kiếm phiếu giao"},
     @{View="GiaoHangView"; Control="CmbLocTrangThai";     Loai="Input"; Quyen=$XEM_GIAOHANG;           MoTa="Lọc theo trạng thái giao"},
-    @{View="GiaoHangView"; Control="CmbPhieuXuat";        Loai="Input"; Quyen="$ADMIN, $GIAO_HANG_QL"; MoTa="Chọn phiếu xuất kho khả dụng"},
-    @{View="GiaoHangView"; Control="CmbTaiXe";            Loai="Input"; Quyen="$ADMIN, $GIAO_HANG_QL"; MoTa="Phân công tài xế"},
-    @{View="GiaoHangView"; Control="CmbNguoiDaiDien";     Loai="Input"; Quyen="$ADMIN, $GIAO_HANG_QL"; MoTa="Chọn người nhận hàng"},
-    @{View="GiaoHangView"; Control="CmbSoDienThoai";      Loai="Input"; Quyen="$ADMIN, $GIAO_HANG_QL"; MoTa="Chọn số điện thoại"},
-    @{View="GiaoHangView"; Control="CmbDiaChiGiao";       Loai="Input"; Quyen="$ADMIN, $GIAO_HANG_QL"; MoTa="Chọn địa chỉ giao"},
-    @{View="GiaoHangView"; Control="BtnLuuPhieuGiao";     Loai="Nut";   Quyen="$ADMIN, $GIAO_HANG_QL"; MoTa="Lưu phiếu giao hàng"},
-    @{View="GiaoHangView"; Control="PanelTienDo";         Loai="Panel"; Quyen="$ADMIN, $GIAO_HANG_QL, $GIAO_HANG_NV"; MoTa="Khu cập nhật tiến độ (luôn hiện)"},
-    @{View="GiaoHangView"; Control="CmbCapNhatTrangThai"; Loai="Input"; Quyen="$ADMIN, $GIAO_HANG_QL, $GIAO_HANG_NV"; MoTa="Chọn trạng thái giao mới"},
-    @{View="GiaoHangView"; Control="TxtGhiChuTienDo";     Loai="Input"; Quyen="$ADMIN, $GIAO_HANG_QL, $GIAO_HANG_NV"; MoTa="Ghi chú tiến độ"},
-    @{View="GiaoHangView"; Control="BtnCapNhatTienDo";    Loai="Nut";   Quyen="$ADMIN, $GIAO_HANG_QL, $GIAO_HANG_NV"; MoTa="Xác nhận cập nhật tiến độ"},
+    @{View="GiaoHangView"; Control="CmbPhieuXuat";        Loai="Input"; Quyen="$GIAO_HANG_QL"; MoTa="Chọn phiếu xuất kho khả dụng"},
+    @{View="GiaoHangView"; Control="CmbTaiXe";            Loai="Input"; Quyen="$GIAO_HANG_QL"; MoTa="Phân công tài xế"},
+    @{View="GiaoHangView"; Control="CmbNguoiDaiDien";     Loai="Input"; Quyen="$GIAO_HANG_QL"; MoTa="Chọn người nhận hàng"},
+    @{View="GiaoHangView"; Control="CmbSoDienThoai";      Loai="Input"; Quyen="$GIAO_HANG_QL"; MoTa="Chọn số điện thoại"},
+    @{View="GiaoHangView"; Control="CmbDiaChiGiao";       Loai="Input"; Quyen="$GIAO_HANG_QL"; MoTa="Chọn địa chỉ giao"},
+    @{View="GiaoHangView"; Control="BtnLuuPhieuGiao";     Loai="Nut";   Quyen="$GIAO_HANG_QL"; MoTa="Lưu phiếu giao hàng"},
+    @{View="GiaoHangView"; Control="PanelTienDo";         Loai="Panel"; Quyen="$GIAO_HANG_QL, $GIAO_HANG_NV"; MoTa="Khu cập nhật tiến độ (luôn hiện)"},
+    @{View="GiaoHangView"; Control="CmbCapNhatTrangThai"; Loai="Input"; Quyen="$GIAO_HANG_QL, $GIAO_HANG_NV"; MoTa="Chọn trạng thái giao mới"},
+    @{View="GiaoHangView"; Control="TxtGhiChuTienDo";     Loai="Input"; Quyen="$GIAO_HANG_QL, $GIAO_HANG_NV"; MoTa="Ghi chú tiến độ"},
+    @{View="GiaoHangView"; Control="BtnCapNhatTienDo";    Loai="Nut";   Quyen="$GIAO_HANG_QL, $GIAO_HANG_NV"; MoTa="Xác nhận cập nhật tiến độ"},
 
     # ------------------------- NHÂN VIÊN -------------------------
     @{View="NhanVienView"; Control="RootPanel";  Loai="View";  Quyen=$ADMIN_ONLY; MoTa="Mở màn hình Nhân viên"},
