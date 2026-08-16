@@ -79,6 +79,24 @@ namespace WebApp_QLMAYMAC_1.Controllers
             return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Thêm màu sắc thành công." });
         }
 
+        //[HttpPut("{id}")]
+        //[Authorize(Roles = "Admin - Admin")]
+        //public async Task<IActionResult> CapNhat(int id, [FromBody] CapNhatMauSacRequest req)
+        //{
+        //    var mau = await _db.MauSacs.FindAsync(id);
+        //    if (mau == null)
+        //        return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy màu sắc." });
+
+        //    bool trung = await _db.MauSacs.AnyAsync(m => m.TenMau == req.TenMau.Trim() && m.MaMau != id);
+        //    if (trung)
+        //        return Conflict(new ApiResponse { ThanhCong = false, ThongBao = "Tên màu đã tồn tại." });
+
+        //    mau.TenMau = req.TenMau.Trim();
+        //    mau.TrangThai = req.TrangThai ? (byte)1 : (byte)0;
+        //    await _db.SaveChangesAsync();
+        //    return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Cập nhật màu sắc thành công." });
+        //}
+
         [HttpPut("{id}")]
         [Authorize(Roles = "Admin - Admin")]
         public async Task<IActionResult> CapNhat(int id, [FromBody] CapNhatMauSacRequest req)
@@ -92,10 +110,24 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 return Conflict(new ApiResponse { ThanhCong = false, ThongBao = "Tên màu đã tồn tại." });
 
             mau.TenMau = req.TenMau.Trim();
-            mau.TrangThai = req.TrangThai ? (byte)1 : (byte)0;
+            byte newStatus = req.TrangThai ? (byte)1 : (byte)0;
+
+            // RÀNG BUỘC TẮT DÂY CHUYỀN
+            if (mau.TrangThai == 1 && newStatus == 0)
+            {
+                await _db.SanPhamChiTiets.Where(spct => spct.MaMau == id)
+                    .ExecuteUpdateAsync(s => s
+                        .SetProperty(p => p.TrangThai, (byte)0)
+                        .SetProperty(p => p.NgayCapNhat, DateTime.Now));
+            }
+
+            mau.TrangThai = newStatus;
             await _db.SaveChangesAsync();
             return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Cập nhật màu sắc thành công." });
         }
+
+
+
 
         // Soft delete — ngừng kinh doanh màu sắc (không xóa cứng)
         // Cascading: tự động ngừng kinh doanh tất cả Sản phẩm Chi tiết dùng màu này
@@ -107,15 +139,14 @@ namespace WebApp_QLMAYMAC_1.Controllers
             if (mau == null)
                 return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy màu sắc." });
 
-            mau.TrangThai = 0; // 0: Ngừng kinh doanh
+            mau.TrangThai = 0;
 
-            // Cascading: ngừng kinh doanh tất cả Sản phẩm Chi tiết dùng màu này
-            var spcts = await _db.SanPhamChiTiets.Where(s => s.MaMau == id).ToListAsync();
-            foreach (var spct in spcts)
-            {
-                spct.TrangThai = 0;
-                spct.NgayCapNhat = DateTime.Now;
-            }
+            // Ngừng kinh doanh tất cả Sản phẩm Chi tiết đang dùng màu này
+            await _db.SanPhamChiTiets
+                .Where(spct => spct.MaMau == id)
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(p => p.TrangThai, (byte)0)
+                    .SetProperty(p => p.NgayCapNhat, DateTime.Now));
 
             await _db.SaveChangesAsync();
             return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Đã ngừng kinh doanh màu sắc và toàn bộ Sản phẩm Chi tiết liên quan." });

@@ -103,7 +103,20 @@ namespace WebApp_QLMAYMAC_1.Controllers
 
             loai.TenLoai = req.TenLoai.Trim();
             loai.MoTa = req.MoTa?.Trim();
-            loai.TrangThai = req.TrangThai ? (byte)1 : (byte)0;
+
+            byte newStatus = req.TrangThai ? (byte)1 : (byte)0;
+
+            // RÀNG BUỘC 1: Nếu đang từ "Đang kinh doanh" (1) chuyển sang "Ngừng kinh doanh" (0) -> Tắt dây chuyền
+            if (loai.TrangThai == 1 && newStatus == 0)
+            {
+                await _db.SanPhams.Where(sp => sp.MaLoai == id)
+                    .ExecuteUpdateAsync(s => s.SetProperty(p => p.TrangThai, (byte)0).SetProperty(p => p.NgayCapNhat, DateTime.Now));
+
+                await _db.SanPhamChiTiets.Where(spct => spct.MaSpNavigation.MaLoai == id)
+                    .ExecuteUpdateAsync(s => s.SetProperty(p => p.TrangThai, (byte)0).SetProperty(p => p.NgayCapNhat, DateTime.Now));
+            }
+
+            loai.TrangThai = newStatus;
             await _db.SaveChangesAsync();
             return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Cập nhật loại sản phẩm thành công." });
         }
@@ -114,31 +127,29 @@ namespace WebApp_QLMAYMAC_1.Controllers
         [Authorize(Roles = "Admin - Admin")]
         public async Task<IActionResult> NgungKinhDoanh(int id)
         {
-            var loai = await _db.LoaiSanPhams
-                .Include(l => l.SanPhams)
-                    .ThenInclude(sp => sp.SanPhamChiTiets)
-                .FirstOrDefaultAsync(l => l.MaLoai == id);
-
+            var loai = await _db.LoaiSanPhams.FindAsync(id);
             if (loai == null)
                 return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy loại sản phẩm." });
 
-            loai.TrangThai = 0; // 0: Ngừng kinh doanh
+            // Dùng ExecuteUpdateAsync() để sửa trực tiếp trên Database siêu tốc:
+            // 1. Ngừng kinh doanh Loại
+            loai.TrangThai = 0;
 
-            // Cascading: ngừng kinh doanh tất cả Sản phẩm thuộc loại này
-            foreach (var sp in loai.SanPhams)
-            {
-                sp.TrangThai = 0;
-                sp.NgayCapNhat = DateTime.Now;
+            // 2. Tự động ngừng kinh doanh tất cả Sản Phẩm thuộc Loại này
+            await _db.SanPhams
+                .Where(sp => sp.MaLoai == id)
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(p => p.TrangThai, (byte)0)
+                    .SetProperty(p => p.NgayCapNhat, DateTime.Now));
 
-                // Cascading: ngừng kinh doanh tất cả Sản phẩm Chi tiết thuộc Sản phẩm này
-                foreach (var spct in sp.SanPhamChiTiets)
-                {
-                    spct.TrangThai = 0;
-                    spct.NgayCapNhat = DateTime.Now;
-                }
-            }
+            // 3. Tự động ngừng kinh doanh tất cả Sản phẩm Chi tiết (SPCT) thuộc các Sản Phẩm trên
+            await _db.SanPhamChiTiets
+                .Where(spct => spct.MaSpNavigation.MaLoai == id) // EF tự hiểu Join sang bảng SanPham
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(p => p.TrangThai, (byte)0)
+                    .SetProperty(p => p.NgayCapNhat, DateTime.Now));
 
-            await _db.SaveChangesAsync();
+            await _db.SaveChangesAsync(); // Lưu lại thay đổi của 'loai'
             return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Đã ngừng kinh doanh loại sản phẩm và toàn bộ Sản phẩm, Sản phẩm Chi tiết liên quan." });
         }
     }

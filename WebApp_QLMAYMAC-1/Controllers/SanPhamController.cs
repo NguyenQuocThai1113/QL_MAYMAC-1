@@ -253,6 +253,20 @@ namespace WebApp_QLMAYMAC_1.Controllers
             if (loai == null)
                 return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Loại sản phẩm không tồn tại." });
 
+
+            // RÀNG BUỘC CHẶN BẬT: Bật kinh doanh nhưng Loại cha đang Ngừng
+            if (req.TrangThai == 1 && loai.TrangThai == 0)
+            {
+                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Không thể kích hoạt vì Loại sản phẩm cha đang ngừng kinh doanh." });
+            }
+
+            // RÀNG BUỘC TẮT DÂY CHUYỀN: Nếu tắt SP thì tắt SPCT
+            if (sp.TrangThai == 1 && req.TrangThai == 0)
+            {
+                await _db.SanPhamChiTiets.Where(spct => spct.MaSp == id)
+                    .ExecuteUpdateAsync(s => s.SetProperty(p => p.TrangThai, (byte)0).SetProperty(p => p.NgayCapNhat, DateTime.Now));
+            }
+
             sp.TenSp = req.TenSanPham.Trim();
             sp.MaLoai = req.MaLoai;
             sp.DonVi = req.DonVi.Trim();
@@ -346,21 +360,19 @@ namespace WebApp_QLMAYMAC_1.Controllers
         [Authorize(Roles = "Admin - Admin")]
         public async Task<IActionResult> Xoa(string id)
         {
-            var sp = await _db.SanPhams
-                .Include(s => s.SanPhamChiTiets)
-                .FirstOrDefaultAsync(s => s.MaSp == id);
-
+            var sp = await _db.SanPhams.FindAsync(id);
             if (sp == null)
                 return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy sản phẩm." });
 
             sp.TrangThai = 0;
             sp.NgayCapNhat = DateTime.Now;
 
-            foreach (var spct in sp.SanPhamChiTiets)
-            {
-                spct.TrangThai = 0;
-                spct.NgayCapNhat = DateTime.Now;
-            }
+            // Ngừng kinh doanh tất cả Sản phẩm Chi tiết thuộc Sản phẩm này
+            await _db.SanPhamChiTiets
+                .Where(spct => spct.MaSp == id)
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(p => p.TrangThai, (byte)0)
+                    .SetProperty(p => p.NgayCapNhat, DateTime.Now));
 
             await _db.SaveChangesAsync();
 

@@ -84,15 +84,22 @@ namespace WebApp_QLMAYMAC_1.Controllers
         public async Task<IActionResult> CapNhat(int id, [FromBody] CapNhatKichThuocRequest req)
         {
             var kt = await _db.KichThuocs.FindAsync(id);
-            if (kt == null)
-                return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy kích thước." });
+            if (kt == null) return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy kích thước." });
 
             bool trung = await _db.KichThuocs.AnyAsync(k => k.TenKichThuoc == req.TenSize.Trim() && k.MaKichThuoc != id);
-            if (trung)
-                return Conflict(new ApiResponse { ThanhCong = false, ThongBao = "Tên kích thước đã tồn tại." });
+            if (trung) return Conflict(new ApiResponse { ThanhCong = false, ThongBao = "Tên kích thước đã tồn tại." });
 
             kt.TenKichThuoc = req.TenSize.Trim();
-            kt.TrangThai = req.TrangThai ? (byte)1 : (byte)0;
+            byte newStatus = req.TrangThai ? (byte)1 : (byte)0;
+
+            // RÀNG BUỘC TẮT DÂY CHUYỀN
+            if (kt.TrangThai == 1 && newStatus == 0)
+            {
+                await _db.SanPhamChiTiets.Where(spct => spct.MaKichThuoc == id)
+                    .ExecuteUpdateAsync(s => s.SetProperty(p => p.TrangThai, (byte)0).SetProperty(p => p.NgayCapNhat, DateTime.Now));
+            }
+
+            kt.TrangThai = newStatus;
             await _db.SaveChangesAsync();
             return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Cập nhật kích thước thành công." });
         }
@@ -112,15 +119,14 @@ namespace WebApp_QLMAYMAC_1.Controllers
             if (kt == null)
                 return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy kích thước." });
 
-            kt.TrangThai = 0; // 0: Ngừng kinh doanh
+            kt.TrangThai = 0;
 
-            // Cascading: ngừng kinh doanh tất cả Sản phẩm Chi tiết dùng kích thước này
-            var spcts = await _db.SanPhamChiTiets.Where(s => s.MaKichThuoc == id).ToListAsync();
-            foreach (var spct in spcts)
-            {
-                spct.TrangThai = 0;
-                spct.NgayCapNhat = DateTime.Now;
-            }
+            // Ngừng kinh doanh tất cả Sản phẩm Chi tiết đang dùng kích thước này
+            await _db.SanPhamChiTiets
+                .Where(spct => spct.MaKichThuoc == id)
+                .ExecuteUpdateAsync(s => s
+                    .SetProperty(p => p.TrangThai, (byte)0)
+                    .SetProperty(p => p.NgayCapNhat, DateTime.Now));
 
             await _db.SaveChangesAsync();
             return Ok(new ApiResponse { ThanhCong = true, ThongBao = "Đã ngừng kinh doanh kích thước và toàn bộ Sản phẩm Chi tiết liên quan." });

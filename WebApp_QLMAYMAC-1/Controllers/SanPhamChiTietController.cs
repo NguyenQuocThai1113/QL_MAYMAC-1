@@ -234,6 +234,26 @@ namespace WebApp_QLMAYMAC_1.Controllers
             if (kichThuoc == null || kichThuoc.TrangThai != 1)
                 return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Kích thước không hợp lệ hoặc đã ngừng hoạt động." });
 
+            // RÀNG BUỘC CHẶN BẬT (Khi người dùng đổi trạng thái thành 1)
+            if (req.TrangThai == 1)
+            {
+                // Lấy Sản phẩm và kèm theo cả Loại sản phẩm để kiểm tra 1 thể
+                var sanPhamCha = await _db.SanPhams.Include(s => s.MaLoaiNavigation).FirstOrDefaultAsync(s => s.MaSp == spct.MaSp);
+
+                if (sanPhamCha != null && sanPhamCha.TrangThai == 0)
+                    return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Sản phẩm gốc đang ngừng kinh doanh." });
+
+                if (sanPhamCha != null && sanPhamCha.MaLoaiNavigation.TrangThai == 0)
+                    return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Loại sản phẩm này đang ngừng kinh doanh." });
+
+                if (mau.TrangThai == 0)
+                    return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Màu sắc này đang ngừng kinh doanh." });
+
+                if (kichThuoc.TrangThai == 0)
+                    return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Kích thước này đang ngừng kinh doanh." });
+            }
+
+
             // Kiểm tra trùng lặp với bản ghi khác của cùng sản phẩm gốc
             var isDuplicate = await _db.SanPhamChiTiets
                 .AnyAsync(s => s.MaSpct != id && s.MaSp == spct.MaSp && s.MaMau == req.MaMau && s.MaKichThuoc == req.MaKichThuoc);
