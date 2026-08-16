@@ -82,7 +82,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
             {
                 TenLoai = req.TenLoai.Trim(),
                 MoTa = req.MoTa?.Trim(),
-                TrangThai = 1, // 1: Đang hoạt động/kinh doanh
+                TrangThai = req.TrangThai ? (byte)1 : (byte)0,
                 NgayTao = DateTime.Now
             };
             _db.LoaiSanPhams.Add(loai);

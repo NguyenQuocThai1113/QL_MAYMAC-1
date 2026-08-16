@@ -109,13 +109,16 @@ namespace WpfApp_QLMAYMAC_1.Views.LoaiSanPham
                 BtnLuu.IsEnabled = false;
                 BtnLuu.Content = "⏳ Đang xử lý...";
 
+                bool isWorking = CmbTrangThai.SelectedIndex == 0;
+
                 if (_selectedMaLoai == 0)
                 {
                     // THÊM MỚI (POST /api/loaisanpham)
                     var req = new
                     {
                         TenLoai = TxtTenLoai.Text.Trim(),
-                        MoTa = TxtMoTa.Text.Trim()
+                        MoTa = TxtMoTa.Text.Trim(),
+                        TrangThai = isWorking
                     };
 
                     var res = await ApiClient.Instance.PostAsync<object, ApiResponseDTO>("loaisanpham", req);
@@ -130,7 +133,6 @@ namespace WpfApp_QLMAYMAC_1.Views.LoaiSanPham
                 else
                 {
                     // CẬP NHẬT (PUT /api/loaisanpham/{id})
-                    bool isWorking = CmbTrangThai.SelectedIndex == 0;
                     var req = new
                     {
                         TenLoai = TxtTenLoai.Text.Trim(),

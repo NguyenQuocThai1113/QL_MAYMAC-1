@@ -104,6 +104,7 @@ namespace WebApp_QLMAYMAC_1.DTOs
     {
         public string TenLoai { get; set; } = string.Empty;
         public string? MoTa { get; set; }
+        public bool TrangThai { get; set; } = true;
     }
 
     public class CapNhatLoaiSanPhamRequest
