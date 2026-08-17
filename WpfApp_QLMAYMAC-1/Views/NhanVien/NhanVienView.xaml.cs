@@ -78,7 +78,7 @@ namespace WpfApp_QLMAYMAC_1.Views.NhanVien
             // Danh sách Bộ phận khớp 100% với bảng BoPhan trong SQL
             CmbBoPhan.ItemsSource = new List<ItemCombo>
             {
-                new ItemCombo { Ma = 1, Ten = "Ban Giám đốc" },
+                new ItemCombo { Ma = 1, Ten = "Admin" },
                 new ItemCombo { Ma = 2, Ten = "Bán hàng" },
                 new ItemCombo { Ma = 3, Ten = "Sản xuất" },
                 new ItemCombo { Ma = 4, Ten = "Kiểm định Chất lượng" },
@@ -90,7 +90,7 @@ namespace WpfApp_QLMAYMAC_1.Views.NhanVien
             // Danh sách Chức vụ khớp 100% với bảng ChucVu trong SQL
             CmbChucVu.ItemsSource = new List<ItemCombo>
             {
-                new ItemCombo { Ma = 1, Ten = "Giám đốc" },
+                new ItemCombo { Ma = 1, Ten = "Admin" },
                 new ItemCombo { Ma = 2, Ten = "Quản lý" },
                 new ItemCombo { Ma = 3, Ten = "Nhân viên" },
                 new ItemCombo { Ma = 4, Ten = "Chưa phân công" }
