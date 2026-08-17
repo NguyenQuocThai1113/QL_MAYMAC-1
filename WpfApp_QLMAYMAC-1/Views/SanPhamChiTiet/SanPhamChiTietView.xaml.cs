@@ -47,14 +47,57 @@ namespace WpfApp_QLMAYMAC_1.Views.SanPhamChiTiet
         // Lưu toàn bộ danh sách sản phẩm để lọc Local (rất mượt, không cần call API nhiều lần)
         private List<ComboSanPhamDTO> _allSanPhams = new List<ComboSanPhamDTO>();
 
+        //public SanPhamChiTietView()
+        //{
+        //    InitializeComponent();
+        //    this.Loaded += async (s, e) =>
+        //    {
+        //        await LoadAllComboBoxes();
+        //        LoadDanhSach();
+        //    };
+        //}
         public SanPhamChiTietView()
         {
             InitializeComponent();
             this.Loaded += async (s, e) =>
             {
+                PhanQuyenGiaoDien(); // <--- Áp dụng phân quyền khi vừa mở màn hình
                 await LoadAllComboBoxes();
                 LoadDanhSach();
             };
+        }
+
+        private void PhanQuyenGiaoDien()
+        {
+            // 1. Quyền xem màn hình ($XEM_SANPHAM = $ADMIN, $SAN_XUAT, $KIEM_DINH, $BAN_HANG)
+            bool coQuyenXem = PhienLamViec.VaiTro == "Admin - Admin" ||
+                              PhienLamViec.VaiTro == "Sản xuất - Quản lý" ||
+                              PhienLamViec.VaiTro == "Kiểm định Chất lượng - Quản lý" ||
+                              PhienLamViec.VaiTro == "Bán hàng - Quản lý";
+
+            RootPanel.IsEnabled = coQuyenXem;
+
+            // 2. Quyền thao tác form SKU ($ADMIN_ONLY)
+            bool laAdmin = PhienLamViec.VaiTro == "Admin - Admin";
+
+            // Khóa/Mở toàn bộ các ô nhập liệu của form (PanelForm tương ứng)
+            CmbLoaiSPForm.IsEnabled = laAdmin;
+            CmbSanPham.IsEnabled = laAdmin;
+            CmbMauSac.IsEnabled = laAdmin;
+            CmbKichThuoc.IsEnabled = laAdmin;
+            CmbTrangThai.IsEnabled = laAdmin;
+
+            // Khóa/Mở các nút thao tác tạo mới, lưu và panel quản trị bên dưới
+            BtnThemMoi.IsEnabled = laAdmin;
+            BtnLuu.IsEnabled = laAdmin;
+            PanelThaoTac.IsEnabled = laAdmin; // Khóa panel chứa nút Ngừng kinh doanh/Xóa SKU
+
+            if (!laAdmin)
+            {
+                BtnLuu.ToolTip = "Chỉ Giám đốc/Admin mới có quyền thêm/sửa SKU.";
+                BtnThemMoi.ToolTip = "Chỉ Giám đốc/Admin mới có quyền tạo form mới.";
+                BtnNgungKinhDoanh.ToolTip = "Chỉ Giám đốc/Admin mới có quyền thay đổi trạng thái SKU.";
+            }
         }
 
         // Nạp song song các ComboBox để giao diện load siêu mượt
@@ -153,16 +196,30 @@ namespace WpfApp_QLMAYMAC_1.Views.SanPhamChiTiet
         private void TxtTimKiem_KeyDown(object sender, KeyEventArgs e) { if (e.Key == Key.Enter) LoadDanhSach(); }
         private void BoLoc_SelectionChanged(object sender, SelectionChangedEventArgs e) => LoadDanhSach();
 
+        //private void BtnLamMoi_Click(object sender, RoutedEventArgs e)
+        //{
+        //    TxtTimKiem.Clear();
+        //    CmbLocSanPham.SelectedIndex = 0;
+        //    CmbLocMauSac.SelectedIndex = 0;
+        //    CmbLocKichThuoc.SelectedIndex = 0;
+        //    CmbLoaiSPForm.IsEnabled = true;
+        //    CmbSanPham.IsEnabled = true;
+        //    LoadDanhSach();
+        //    LamTrongForm();
+        //}
+
         private void BtnLamMoi_Click(object sender, RoutedEventArgs e)
         {
             TxtTimKiem.Clear();
             CmbLocSanPham.SelectedIndex = 0;
             CmbLocMauSac.SelectedIndex = 0;
             CmbLocKichThuoc.SelectedIndex = 0;
-            CmbLoaiSPForm.IsEnabled = true;
-            CmbSanPham.IsEnabled = true;
+
             LoadDanhSach();
             LamTrongForm();
+
+            // Đảm bảo sau khi làm mới, trạng thái quyền được áp dụng lại thay vì mở khóa cứng
+            PhanQuyenGiaoDien();
         }
 
         // --- CHỌN 1 DÒNG ĐỂ SỬA ---
@@ -171,7 +228,11 @@ namespace WpfApp_QLMAYMAC_1.Views.SanPhamChiTiet
             if (DgSanPhamChiTiet.SelectedItem is SanPhamChiTietDTO row)
             {
                 _selectedMaSpct = row.MaSpct;
-                PanelThaoTac.IsEnabled = true;
+
+                // Chỉ bật PanelThaoTac (Ngừng kinh doanh) nếu là Admin
+                bool laAdmin = PhienLamViec.VaiTro == "Admin - Admin";
+                PanelThaoTac.IsEnabled = laAdmin;
+                BtnNgungKinhDoanh.IsEnabled = laAdmin;
 
                 var chiTiet = await ApiClient.Instance.GetAsync<SanPhamChiTietDTO>($"sanphamchitiet/{_selectedMaSpct}");
                 if (chiTiet != null)
@@ -182,13 +243,14 @@ namespace WpfApp_QLMAYMAC_1.Views.SanPhamChiTiet
                     CmbSanPham.SelectedValue = chiTiet.MaSp;
                     CmbMauSac.SelectedValue = chiTiet.MaMau;
                     CmbKichThuoc.SelectedValue = chiTiet.MaKichThuoc;
-
-                    // Gán trạng thái theo Tag
                     CmbTrangThai.SelectedValue = chiTiet.TrangThai.ToString();
 
-                    // QUAN TRỌNG: API PUT không cho đổi SP gốc, khóa ComboBox này lại
-                    CmbLoaiSPForm.IsEnabled = false;
-                    CmbSanPham.IsEnabled = false;
+                    // Nếu là Admin thì khi sửa sẽ khóa chống đổi SP gốc, còn nhân sự khác thì toàn bộ form đã bị disable từ đầu
+                    if (laAdmin)
+                    {
+                        CmbLoaiSPForm.IsEnabled = false;
+                        CmbSanPham.IsEnabled = false;
+                    }
 
                     ShowMessage($"Đang chọn SKU: {chiTiet.TenSpct}", false);
                 }
