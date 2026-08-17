@@ -192,6 +192,21 @@ namespace WpfApp_QLMAYMAC_1.Views.Kho
         }
 
         // --- BƯỚC 1: TẢI DANH SÁCH LÔ TRONG KHO (GET /ChitietLoTonKho/lo) ---
+        //private async void LoadDanhSachLoTrongKho()
+        //{
+        //    try
+        //    {
+        //        string tuKhoa = TxtTimKiem.Text.Trim();
+        //        string endpoint = "ChitietLoTonKho/lo" + (!string.IsNullOrEmpty(tuKhoa) ? $"?tuKhoa={Uri.EscapeDataString(tuKhoa)}" : "");
+
+        //        var res = await ApiClient.Instance.GetAsync<LoListResponse>(endpoint);
+        //        if (res != null && res.ThanhCong)
+        //        {
+        //            DgDanhSachLo.ItemsSource = res.Data;
+        //        }
+        //    }
+        //    catch (Exception ex) { ShowMessage("Lỗi tải danh sách Lô trong kho: " + ex.Message, true); }
+        //}
         private async void LoadDanhSachLoTrongKho()
         {
             try
@@ -200,14 +215,47 @@ namespace WpfApp_QLMAYMAC_1.Views.Kho
                 string endpoint = "ChitietLoTonKho/lo" + (!string.IsNullOrEmpty(tuKhoa) ? $"?tuKhoa={Uri.EscapeDataString(tuKhoa)}" : "");
 
                 var res = await ApiClient.Instance.GetAsync<LoListResponse>(endpoint);
-                if (res != null && res.ThanhCong)
+                if (res != null && res.ThanhCong && res.Data != null)
                 {
-                    DgDanhSachLo.ItemsSource = res.Data;
+                    var danhSachLo = res.Data;
+
+                    // --- BỔ SUNG: DUYỆT QUA TỪNG LÔ ĐỂ GÁN TRẠNG THÁI CHUẨN NGAY KHI LOAD ---
+                    foreach (var lo in danhSachLo)
+                    {
+                        // 1. Mặc định gán theo trạng thái kiểm định
+                        if (lo.TrangThaiKiemDinh == 3)
+                        {
+                            lo.TrangThaiChotLoText = "🔒 Đã chốt lô";
+                        }
+                        else
+                        {
+                            lo.TrangThaiChotLoText = "⏳ Chưa chốt lô";
+                        }
+
+                        // 2. Gọi API để check xem đơn hàng đã hoàn thành (Trạng thái == 5) chưa
+                        if (!string.IsNullOrEmpty(lo.MaDonHang))
+                        {
+                            try
+                            {
+                                // Sử dụng DonHangTrangThaiResponse đã khai báo sẵn trong KhoView.xaml.cs
+                                var resDonHang = await ApiClient.Instance.GetAsync<DonHangTrangThaiResponse>($"DonDatHang/{lo.MaDonHang}");
+                                if (resDonHang != null && resDonHang.ThanhCong && resDonHang.Data != null)
+                                {
+                                    if (resDonHang.Data.TrangThai == 5)
+                                    {
+                                        lo.TrangThaiChotLoText = "🏁 Đơn đã hoàn thành";
+                                    }
+                                }
+                            }
+                            catch { /* Bỏ qua lỗi kết nối nhỏ ở từng dòng để không làm đứt gãy luồng load danh sách */ }
+                        }
+                    }
+
+                    DgDanhSachLo.ItemsSource = danhSachLo;
                 }
             }
             catch (Exception ex) { ShowMessage("Lỗi tải danh sách Lô trong kho: " + ex.Message, true); }
         }
-
         private void BtnTimKiem_Click(object sender, RoutedEventArgs e) => LoadDanhSachLoTrongKho();
         private void TxtTimKiem_KeyDown(object sender, KeyEventArgs e) { if (e.Key == Key.Enter) LoadDanhSachLoTrongKho(); }
 

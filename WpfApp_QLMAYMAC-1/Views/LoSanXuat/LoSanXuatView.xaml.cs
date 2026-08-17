@@ -45,7 +45,7 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
         {
             public string MaLo { get; set; } = "";
             public string MaDonHang { get; set; } = "";
-            public string NguoiTaoLo { get; set; } = ""; // Đã sửa từ NguoiTao -> NguoiTaoLo theo JSON Backend
+            public string NguoiTaoLo { get; set; } = "";
             public byte TrangThaiSanXuat { get; set; }
             public byte TrangThaiKiemDinh { get; set; }
 
@@ -64,10 +64,18 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
                 2 => "Có lỗi cần sửa",
                 3 => "Đạt chuẩn",
                 _ => "Không xác định"
-            }; 
+            };
             public string NguoiTao => NguoiTaoLo;
 
-            public string TrangThaiChotLoText => TrangThaiKiemDinh == 3 ? "🔒 Đã chốt" : "⏳ Chưa chốt";
+            // Biến lưu trạng thái hiển thị động 3 mức theo yêu cầu
+            private string _hienThiTrangThai = "⏳ Chưa chốt lô";
+
+            [System.Text.Json.Serialization.JsonIgnore]
+            public string TrangThaiChotLoText
+            {
+                get => _hienThiTrangThai;
+                set => _hienThiTrangThai = value;
+            }
         }
 
         public class LoSanXuatDetailData
@@ -76,21 +84,17 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
             public string MaDonHang { get; set; } = "";
             public byte TrangThaiSanXuat { get; set; }
             public byte TrangThaiKiemDinh { get; set; }
-            public List<ChiTietLoDTO> ChiTiets { get; set; } = new List<ChiTietLoDTO>(); // Khớp "ChiTiets" từ Backend
+            public List<ChiTietLoDTO> ChiTiets { get; set; } = new List<ChiTietLoDTO>();
         }
 
         public class ChiTietLoDTO
         {
             public string MaSpct { get; set; } = "";
-
-            // Giữ lại đúng 1 biến TenSPCT (Khớp với JSON API và Binding ở XAML)
             public string TenSPCT { get; set; } = "";
-
             public int SoLuongSanXuat { get; set; }
             public int SoLuongCanSua { get; set; }
             public string NgayBatDauMay { get; set; } = "";
         }
-        public class ComboSanPhamChiTietDTO { public string MaSpct { get; set; } = ""; public string TenSpct { get; set; } = ""; }
 
         public class DonHangDetailResponse
         {
@@ -104,14 +108,15 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
             public string MaDonHang { get; set; } = "";
             public int MaKh { get; set; }
             public string TenKh { get; set; } = "";
+            public byte TrangThai { get; set; } // Hứng trạng thái đơn hàng (5 là hoàn tất)
             public List<ChiTietDonDTO>? ChiTiets { get; set; }
         }
 
         public class ChiTietDonDTO
         {
             public string MaSpct { get; set; } = "";
-            public string TenSPCT { get; set; } = "";               
-            public int TongSoLuongDat { get; set; }                     
+            public string TenSPCT { get; set; } = "";
+            public int TongSoLuongDat { get; set; }
         }
 
         public class DonDatHangComboDTO
@@ -131,7 +136,7 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
             DgChiTietLo.ItemsSource = _tempChiTietLos;
             this.Loaded += async (s, e) =>
             {
-                PhanQuyenGiaoDien(); // Gọi phân quyền
+                PhanQuyenGiaoDien();
                 await LoadComboboxes();
                 LoadDanhSachLo();
             };
@@ -139,41 +144,19 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
 
         private void PhanQuyenGiaoDien()
         {
-            // 1. Quyền Xem màn hình ($XEM_LO_SANXUAT = $ADMIN, $SAN_XUAT, $KHO)
             bool coQuyenXem = PhienLamViec.VaiTro == "Admin - Admin" ||
                               PhienLamViec.VaiTro == "Sản xuất - Quản lý" ||
                               PhienLamViec.VaiTro == "Kho - Quản lý";
             RootPanel.IsEnabled = coQuyenXem;
 
-            // 2. Quyền Tạo lô mới ($ADMIN_ONLY)
             bool laAdmin = PhienLamViec.VaiTro == "Admin - Admin";
-
-            // ComboBox chọn Đơn hàng và Nút Tạo Lô Mới chỉ dành cho Admin
             CmbDonHang.IsEnabled = laAdmin;
             BtnThemMoi.IsEnabled = laAdmin;
             BtnXoaLo.IsEnabled = laAdmin;
 
-            // 3. Quyền Cập nhật Tiến độ SX ($ADMIN, $SAN_XUAT)
             bool coQuyenSuaTienDo = PhienLamViec.VaiTro == "Admin - Admin" ||
                                     PhienLamViec.VaiTro == "Sản xuất - Quản lý";
-
-            // Nút Lưu dùng chung cho cả việc Lưu Lô Mới (Admin) và Lưu Tiến Độ (Admin + Sản xuất)
-            // Khóa/mở nút Lưu sẽ được xử lý động dựa theo chế độ form (Tạo mới hay Cập nhật),
-            // nhưng CmbTrangThaiSX thì chỉ Admin/Sản xuất mới đụng vào được.
             CmbTrangThaiSX.IsEnabled = coQuyenSuaTienDo;
-
-            // Tooltips
-            if (!laAdmin)
-            {
-                CmbDonHang.ToolTip = "Chỉ Admin mới có quyền chọn Đơn hàng để tạo Lô mới.";
-                BtnThemMoi.ToolTip = "Chỉ Admin mới có quyền tạo Lô mới.";
-                BtnXoaLo.ToolTip = "Chỉ Admin mới có quyền xóa Lô.";
-            }
-            if (!coQuyenSuaTienDo)
-            {
-                CmbTrangThaiSX.ToolTip = "Bạn không có quyền cập nhật tiến độ sản xuất.";
-                BtnLuu.ToolTip = "Bạn không có quyền lưu thao tác này.";
-            }
         }
 
         private async Task LoadComboboxes()
@@ -189,6 +172,30 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
             }
         }
 
+        //private async void LoadDanhSachLo()
+        //{
+        //    try
+        //    {
+        //        string endpoint = "LoSanXuat?";
+        //        string tuKhoa = TxtTimKiem.Text.Trim();
+
+        //        if (!string.IsNullOrWhiteSpace(tuKhoa)) endpoint += $"keyword={Uri.EscapeDataString(tuKhoa)}&";
+        //        if (CmbLocTTSX.SelectedItem is ComboBoxItem selectedTTSX && selectedTTSX.Tag != null && !string.IsNullOrWhiteSpace(selectedTTSX.Tag.ToString()))
+        //        {
+        //            endpoint += $"trangThaiSanXuat={selectedTTSX.Tag}&";
+        //        }
+
+        //        if (CmbLocTTQC.SelectedValue != null && CmbLocTTQC.SelectedValue.ToString() != "")
+        //            endpoint += $"trangThaiKiemDinh={CmbLocTTQC.SelectedValue}&";
+
+        //        var res = await ApiClient.Instance.GetAsync<LoSanXuatListResponse>(endpoint.TrimEnd('?', '&'));
+        //        if (res != null && res.ThanhCong)
+        //        {
+        //            DgLoSanXuat.ItemsSource = res.Data;
+        //        }
+        //    }
+        //    catch (Exception ex) { ShowMessage("Lỗi tải danh sách Lô: " + ex.Message, true); }
+        //}
         private async void LoadDanhSachLo()
         {
             try
@@ -196,25 +203,56 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
                 string endpoint = "LoSanXuat?";
                 string tuKhoa = TxtTimKiem.Text.Trim();
 
-                if (!string.IsNullOrWhiteSpace(tuKhoa)) endpoint += $"keyword={Uri.EscapeDataString(tuKhoa)}&"; // Khớp tham số "keyword" Backend
-                if (CmbLocTTSX.SelectedItem is ComboBoxItem selectedTTSX && selectedTTSX.Tag != null &&  !string.IsNullOrWhiteSpace(selectedTTSX.Tag.ToString()))
+                if (!string.IsNullOrWhiteSpace(tuKhoa)) endpoint += $"keyword={Uri.EscapeDataString(tuKhoa)}&";
+                if (CmbLocTTSX.SelectedItem is ComboBoxItem selectedTTSX && selectedTTSX.Tag != null && !string.IsNullOrWhiteSpace(selectedTTSX.Tag.ToString()))
                 {
                     endpoint += $"trangThaiSanXuat={selectedTTSX.Tag}&";
                 }
-
 
                 if (CmbLocTTQC.SelectedValue != null && CmbLocTTQC.SelectedValue.ToString() != "")
                     endpoint += $"trangThaiKiemDinh={CmbLocTTQC.SelectedValue}&";
 
                 var res = await ApiClient.Instance.GetAsync<LoSanXuatListResponse>(endpoint.TrimEnd('?', '&'));
-                if (res != null && res.ThanhCong)
+                if (res != null && res.ThanhCong && res.Data != null)
                 {
-                    DgLoSanXuat.ItemsSource = res.Data;
+                    var danhSachLo = res.Data;
+
+                    // --- BỔ SUNG: DUYỆT QUA TỪNG LÔ ĐỂ GÁN TRẠNG THÁI CHUẨN NGAY KHI LOAD ---
+                    foreach (var lo in danhSachLo)
+                    {
+                        // 1. Mặc định theo kiểm định trước
+                        if (lo.TrangThaiKiemDinh == 3)
+                        {
+                            lo.TrangThaiChotLoText = "🔒 Đã chốt lô";
+                        }
+                        else
+                        {
+                            lo.TrangThaiChotLoText = "⏳ Chưa chốt lô";
+                        }
+
+                        // 2. Kiểm tra nếu có mã đơn hàng thì gọi ngầm để check xem đơn đã hoàn thành chưa (Trạng thái == 5)
+                        if (!string.IsNullOrEmpty(lo.MaDonHang))
+                        {
+                            try
+                            {
+                                var resDonHang = await ApiClient.Instance.GetAsync<DonHangDetailResponse>($"DonDatHang/{lo.MaDonHang}");
+                                if (resDonHang != null && resDonHang.ThanhCong && resDonHang.Data != null)
+                                {
+                                    if (resDonHang.Data.TrangThai == 5)
+                                    {
+                                        lo.TrangThaiChotLoText = "🏁 Đơn đã hoàn thành";
+                                    }
+                                }
+                            }
+                            catch { /* Bỏ qua lỗi nhỏ từng dòng để không làm gián đoạn việc hiển thị */ }
+                        }
+                    }
+
+                    DgLoSanXuat.ItemsSource = danhSachLo;
                 }
             }
             catch (Exception ex) { ShowMessage("Lỗi tải danh sách Lô: " + ex.Message, true); }
         }
-
         private void BtnTimKiem_Click(object sender, RoutedEventArgs e) => LoadDanhSachLo();
         private void TxtTimKiem_KeyDown(object sender, KeyEventArgs e) { if (e.Key == Key.Enter) LoadDanhSachLo(); }
         private void BoLoc_SelectionChanged(object sender, SelectionChangedEventArgs e) => LoadDanhSachLo();
@@ -231,7 +269,32 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
             {
                 _selectedMaLo = row.MaLo;
 
-                // Nút Xóa (Trong PanelThaoTac) -> Chỉ Admin được dùng
+                // Kiểm tra trạng thái đơn hàng để gán chuẩn 3 trạng thái lên dòng lô
+                try
+                {
+                    if (!string.IsNullOrEmpty(row.MaDonHang))
+                    {
+                        var resDonHang = await ApiClient.Instance.GetAsync<DonHangDetailResponse>($"DonDatHang/{row.MaDonHang}");
+                        if (resDonHang != null && resDonHang.ThanhCong && resDonHang.Data != null)
+                        {
+                            if (resDonHang.Data.TrangThai == 5)
+                            {
+                                row.TrangThaiChotLoText = "🏁 Đơn đã hoàn thành";
+                            }
+                            else if (row.TrangThaiKiemDinh == 3)
+                            {
+                                row.TrangThaiChotLoText = "🔒 Đã chốt lô";
+                            }
+                            else
+                            {
+                                row.TrangThaiChotLoText = "⏳ Chưa chốt lô";
+                            }
+                            DgLoSanXuat.Items.Refresh();
+                        }
+                    }
+                }
+                catch { /* Bỏ qua nếu lỗi mạng nhỏ */ }
+
                 bool laAdmin = PhienLamViec.VaiTro == "Admin - Admin";
                 PanelThaoTac.IsEnabled = laAdmin;
 
@@ -248,7 +311,6 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
                     _oldTrangThaiSX = data.TrangThaiSanXuat;
                     CmbTrangThaiSX.SelectedValue = data.TrangThaiSanXuat.ToString();
 
-                    // Xác định quyền cập nhật tiến độ
                     bool coQuyenSuaTienDo = PhienLamViec.VaiTro == "Admin - Admin" || PhienLamViec.VaiTro == "Sản xuất - Quản lý";
 
                     if (data.TrangThaiKiemDinh == 3)
@@ -261,7 +323,6 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
                     else
                     {
                         BannerKhoaLo.Visibility = Visibility.Collapsed;
-                        // CHỈ MỞ KHÓA NẾU CÓ QUYỀN
                         CmbTrangThaiSX.IsEnabled = coQuyenSuaTienDo;
                         BtnLuu.IsEnabled = coQuyenSuaTienDo;
                         BtnLuu.Background = coQuyenSuaTienDo ? new SolidColorBrush(Color.FromRgb(37, 99, 235)) : Brushes.Gray;
@@ -291,9 +352,7 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
             BannerKhoaLo.Visibility = Visibility.Collapsed;
             CmbTrangThaiSX.IsEnabled = false;
 
-            // QUYỀN LƯU LÚC TẠO MỚI -> CHỈ ADMIN
             bool laAdmin = PhienLamViec.VaiTro == "Admin - Admin";
-
             BtnLuu.IsEnabled = laAdmin;
             BtnLuu.Background = laAdmin ? new SolidColorBrush(Color.FromRgb(37, 99, 235)) : Brushes.Gray;
 
@@ -306,31 +365,6 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
             if (resDh != null && resDh.ThanhCong) CmbDonHang.ItemsSource = resDh.Data;
         }
 
-        //private void BtnThemSKUVaoList_Click(object sender, RoutedEventArgs e)
-        //{
-        //    if (CmbChonSPCT.SelectedValue == null) { ShowMessage("Vui lòng chọn SKU!", true); return; }
-        //    if (!int.TryParse(TxtSoLuong.Text, out int sl) || sl <= 0) { ShowMessage("Số lượng phải là số nguyên > 0!", true); return; }
-
-        //    string maSpct = CmbChonSPCT.SelectedValue.ToString() ?? "";
-        //    string tenSpct = ((ComboSanPhamChiTietDTO)CmbChonSPCT.SelectedItem).TenSpct;
-
-        //    if (_tempChiTietLos.Any(x => x.MaSpct == maSpct))
-        //    {
-        //        ShowMessage("SKU này đã được thêm vào danh sách bên dưới!", true); return;
-        //    }
-
-        //    _tempChiTietLos.Add(new ChiTietLoDTO
-        //    {
-        //        MaSpct = maSpct,
-        //        TenSPCT = tenSpct,
-        //        SoLuongSanXuat = sl,
-        //        NgayBatDauMay = DpNgayMay.SelectedDate?.ToString("yyyy-MM-dd") ?? DateTime.Now.ToString("yyyy-MM-dd")
-        //    });
-
-        //    TxtSoLuong.Clear();
-        //    ShowMessage($"Đã thêm {tenSpct} vào danh sách chờ.", false);
-        //}
-
         private async void BtnLuu_Click(object sender, RoutedEventArgs e)
         {
             try
@@ -340,12 +374,12 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
                 if (string.IsNullOrEmpty(_selectedMaLo))
                 {
                     if (CmbDonHang.SelectedValue == null) { ShowMessage("Vui lòng chọn một Đơn hàng!", true); return; }
-                    if (_tempChiTietLos.Count == 0) { ShowMessage("Lô sản xuất phải có ít nhất 1 SKU! Đơn hàng chưa có sản phẩm chi tiết nào.", true); return; }
+                    if (_tempChiTietLos.Count == 0) { ShowMessage("Lô sản xuất phải có ít nhất 1 SKU!", true); return; }
 
                     var reqCreate = new
                     {
                         MaDonHang = CmbDonHang.SelectedValue.ToString(),
-                        NguoiTaoLoId = PhienLamViec.MaNhanVien, // ĐÃ SỬA: Bỏ fallback "NV001" (gây lỗi FK nếu mã không tồn tại)
+                        NguoiTaoLoId = PhienLamViec.MaNhanVien,
                         ChiTietLos = _tempChiTietLos.Select(x => new
                         {
                             MaSPCT = x.MaSpct,
@@ -408,7 +442,6 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
             try
             {
                 ShowMessage($"⏳ Đang tải danh sách sản phẩm của đơn hàng '{maDonChon}'...", false);
-
                 var res = await ApiClient.Instance.GetAsync<DonHangDetailResponse>($"DonDatHang/{maDonChon}");
 
                 if (res != null && res.ThanhCong && res.Data != null && res.Data.ChiTiets != null)
@@ -420,8 +453,8 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
                         _tempChiTietLos.Add(new ChiTietLoDTO
                         {
                             MaSpct = item.MaSpct,
-                            TenSPCT = item.TenSPCT, // Khớp TenSPCT từ JSON Đơn Đặt Hàng
-                            SoLuongSanXuat = item.TongSoLuongDat, // Khớp TongSoLuongDat
+                            TenSPCT = item.TenSPCT,
+                            SoLuongSanXuat = item.TongSoLuongDat,
                             NgayBatDauMay = DateTime.Now.ToString("yyyy-MM-dd")
                         });
                     }
