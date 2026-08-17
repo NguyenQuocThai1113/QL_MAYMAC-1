@@ -19,22 +19,27 @@ namespace WpfApp_QLMAYMAC_1.Views.Kho
         {
             public string MaLo { get; set; } = "";
 
-            // API trả về "maDonDatHang"
             [System.Text.Json.Serialization.JsonPropertyName("maDonDatHang")]
             public string MaDonHang { get; set; } = "";
 
-            // API trả về "thoiGianTao"
             [System.Text.Json.Serialization.JsonPropertyName("thoiGianTao")]
             public DateTime NgayTaoLo { get; set; }
 
             public string NguoiTaoLoId { get; set; } = "";
             public string NguoiTaoLo { get; set; } = "";
 
+            // ĐÃ THÊM: Biến này để hứng dữ liệu số (0, 1, 2, 3) từ API gửi về
+            public byte TrangThaiKiemDinh { get; set; }
+
             [System.Text.Json.Serialization.JsonIgnore]
             public string NgayTaoLoText => NgayTaoLo.ToString("dd/MM/yyyy HH:mm");
 
             [System.Text.Json.Serialization.JsonIgnore]
             public string NguoiTao => NguoiTaoLo;
+
+            // ĐÃ THÊM: Biến hiển thị text ra giao diện (3 là Đã chốt, còn lại là Chưa chốt)
+            [System.Text.Json.Serialization.JsonIgnore]
+            public string TrangThaiChotLoText => TrangThaiKiemDinh == 3 ? "🔒 Đã chốt" : "⏳ Chưa chốt";
         }
 
         // =========================================================================
@@ -117,12 +122,57 @@ namespace WpfApp_QLMAYMAC_1.Views.Kho
         }
 
         // CHỈ ADMIN (GIÁM ĐỐC) MỚI ĐƯỢC THẤY VÀ BẤM NÚT CHỐT LÔ
+        //private void PhanQuyenGiaoDien()
+        //{
+        //    bool laAdmin = PhienLamViec.VaiTro == "Ban Giám đốc - Giám đốc" ||
+        //                   PhienLamViec.MaNhanVien == "NV001";
+
+        //    PanelChotLo.Visibility = laAdmin ? Visibility.Visible : Visibility.Collapsed;
+        //}
+
+        // --- HÀM PHÂN QUYỀN MỚI ---
         private void PhanQuyenGiaoDien()
         {
-            bool laAdmin = PhienLamViec.VaiTro == "Ban Giám đốc - Giám đốc" ||
-                           PhienLamViec.MaNhanVien == "NV001";
+            // 1. Quyền Xem màn hình ($XEM_KHO = $ADMIN, $KIEM_DINH, $KHO)
+            bool coQuyenXem = PhienLamViec.VaiTro == "Admin - Admin" ||
+                              PhienLamViec.VaiTro == "Kiểm định Chất lượng - Quản lý" ||
+                              PhienLamViec.VaiTro == "Kho - Quản lý"||
+                                PhienLamViec.VaiTro == "Bán hàng - Quản lý";
 
-            PanelChotLo.Visibility = laAdmin ? Visibility.Visible : Visibility.Collapsed;
+            RootPanel.IsEnabled = coQuyenXem;
+
+            // 2. Quyền Kiểm định ($ADMIN, $KIEM_DINH)
+            bool coQuyenKiemDinh = PhienLamViec.VaiTro == "Admin - Admin" ||
+                                   PhienLamViec.VaiTro == "Kiểm định Chất lượng - Quản lý";
+
+            // Khóa/Mở ô nhập liệu và nút lưu QC
+            TxtNhapQcDat.IsEnabled = coQuyenKiemDinh;
+            TxtNhapQcLoi.IsEnabled = coQuyenKiemDinh;
+            CmbTrangThaiQC.IsEnabled = false; // Trạng thái này hệ thống tự tính, luôn khóa
+            BtnLuuQC.IsEnabled = coQuyenKiemDinh;
+
+            // 3. Quyền Chốt Lô ($ADMIN_ONLY)
+            bool laAdmin = PhienLamViec.VaiTro == "Admin - Admin";
+
+            // LUÔN MỞ PANEL CHỐT LÔ ĐỂ USER NHÌN THẤY, CHỈ KHÓA NÚT CHỐT BÊN TRONG
+            //PanelChotLo.Visibility = Visibility.Visible;
+            //PanelChotLo.IsEnabled = true;
+            //BtnChotLo.IsEnabled = laAdmin;
+
+            // TẠM THỜI ẨN CHỨC NĂNG CHỐT LÔ THỦ CÔNG (Đã có Trigger SQL lo)
+            PanelChotLo.Visibility = Visibility.Collapsed;
+            BtnChotLo.IsEnabled = false;
+
+
+            // 4. Tooltip giải thích
+            if (!coQuyenKiemDinh)
+            {
+                BtnLuuQC.ToolTip = "Chỉ bộ phận Kiểm định chất lượng mới được đánh giá QC.";
+            }
+            if (!laAdmin)
+            {
+                BtnChotLo.ToolTip = "Chỉ Giám đốc/Admin mới có quyền chốt Lô sản xuất.";
+            }
         }
 
         // --- BƯỚC 1: TẢI DANH SÁCH LÔ TRONG KHO (GET /ChitietLoTonKho/lo) ---
@@ -197,13 +247,20 @@ namespace WpfApp_QLMAYMAC_1.Views.Kho
                 CmbTrangThaiQC.SelectedValue = sku.TrangThaiKiemDinh.ToString();
 
                 bool isDaChot = (sku.TrangThaiKiemDinh == 3);
-                BtnLuuQC.IsEnabled = !isDaChot;
 
-                // Khóa input nếu đã chốt QC
-                TxtNhapQcDat.IsReadOnly = isDaChot;
-                TxtNhapQcLoi.IsReadOnly = isDaChot;
+                // Lấy quyền kiểm định
+                bool coQuyenKiemDinh = PhienLamViec.VaiTro == "Admin - Admin" ||
+                                       PhienLamViec.VaiTro == "Kiểm định Chất lượng - Quản lý";
+
+                // Nút chỉ sáng khi: SKU chưa chốt AND User có quyền kiểm định
+                BtnLuuQC.IsEnabled = !isDaChot && coQuyenKiemDinh;
+
+                // Khóa input nếu đã chốt QC HOẶC không có quyền
+                TxtNhapQcDat.IsReadOnly = isDaChot || !coQuyenKiemDinh;
+                TxtNhapQcLoi.IsReadOnly = isDaChot || !coQuyenKiemDinh;
 
                 if (isDaChot) ShowMessage("🔒 SKU này đã Đạt chuẩn QC (Đã chốt). Khóa thao tác đánh giá!", true);
+                else if (!coQuyenKiemDinh) ShowMessage($"Đang xem SKU: {sku.MaSpct}. Bạn không có quyền đánh giá QC.", false);
                 else ShowMessage($"Đang đánh giá chất lượng cho SKU: {sku.MaSpct}", false);
             }
         }
@@ -217,6 +274,8 @@ namespace WpfApp_QLMAYMAC_1.Views.Kho
             TxtNhapQcDat.Clear();
             TxtNhapQcLoi.Clear();
             CmbTrangThaiQC.SelectedIndex = 0;
+
+            // Khóa nút mặc định, hàm SelectionChanged sẽ lo việc bật
             BtnLuuQC.IsEnabled = false;
         }
 

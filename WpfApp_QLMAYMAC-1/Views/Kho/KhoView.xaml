@@ -7,7 +7,7 @@
              d:DesignHeight="750" d:DesignWidth="1150"
              Background="White">
 
-    <Grid Margin="20">
+    <Grid x:Name="RootPanel" Margin="20">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="6.5*"/>
             <ColumnDefinition Width="20"/>
@@ -35,6 +35,7 @@
                         <DataGridTextColumn Header="Mã Đơn Hàng" Binding="{Binding MaDonHang}" Width="100"/>
                         <DataGridTextColumn Header="Thời Gian Tạo" Binding="{Binding NgayTaoLoText}" Width="110"/>
                         <DataGridTextColumn Header="Người Tạo" Binding="{Binding NguoiTao}" Width="*"/>
+                        <DataGridTextColumn Header="Trạng Thái Chốt" Binding="{Binding TrangThaiChotLoText}" Width="105" FontWeight="SemiBold"/>
                     </DataGrid.Columns>
                 </DataGrid>
             </StackPanel>
