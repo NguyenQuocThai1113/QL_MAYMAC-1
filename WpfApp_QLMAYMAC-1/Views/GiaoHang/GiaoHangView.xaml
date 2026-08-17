@@ -7,7 +7,7 @@
              d:DesignHeight="750" d:DesignWidth="1180"
              Background="White">
 
-    <Grid Margin="20">
+    <Grid x:Name="RootPanel" Margin="20">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="6.5*"/>
             <ColumnDefinition Width="15"/>
@@ -126,7 +126,7 @@
                     <Button x:Name="BtnLuuPhieuGiao" Content="💾 LƯU PHIẾU GIAO HÀNG" Width="170" Height="38" Background="#2563EB" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="BtnLuuPhieuGiao_Click"/>
                 </StackPanel>
 
-                <Border x:Name="PanelTienDo" Background="#F0FDF4" BorderBrush="#BBF7D0" BorderThickness="1" CornerRadius="6" Padding="12" Visibility="Collapsed">
+                <Border x:Name="PanelTienDo" Background="#F0FDF4" BorderBrush="#BBF7D0" BorderThickness="1" CornerRadius="6" Padding="12" >
                     <StackPanel>
                         <TextBlock Text="🔄 CẬP NHẬT TIẾN ĐỘ CHUYẾN XE" FontSize="13" FontWeight="Bold" Foreground="#16A34A" Margin="0,0,0,8"/>
                         <TextBlock Text="Tài xế hoặc Quản lý chuyển trạng thái đơn hàng khi xe rời kho hoặc đến nơi:" FontSize="11" Foreground="#15803D" TextWrapping="Wrap" Margin="0,0,0,10"/>

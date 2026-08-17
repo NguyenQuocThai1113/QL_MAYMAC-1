@@ -146,11 +146,52 @@ namespace WpfApp_QLMAYMAC_1.Views.GiaoHang
             InitializeComponent();
             this.Loaded += async (s, e) =>
             {
+
+                PhanQuyenGiaoDien();
+
                 await LoadComboboxChung();
                 LoadDanhSachGiaoHang();
+
+                LamTrongForm();
             };
         }
+        private void PhanQuyenGiaoDien()
+        {
+            // 1. Quyền Xem màn hình: Admin, Bán hàng, Giao hàng (QL & NV)
+            bool coQuyenXem = PhienLamViec.VaiTro == "Admin - Admin" ||
+                              PhienLamViec.VaiTro == "Bán hàng - Quản lý" ||
+                              PhienLamViec.VaiTro == "Giao hàng - Quản lý" ||
+                              PhienLamViec.VaiTro == "Giao hàng - Nhân viên";
 
+            RootPanel.IsEnabled = coQuyenXem;
+
+            // 2. Quyền Lập Phiếu Giao: CHỈ Giao hàng - Quản lý
+            bool coQuyenLapPhieu = PhienLamViec.VaiTro == "Giao hàng - Quản lý";
+
+            // Khóa/Mở các control lập phiếu
+            CmbPhieuXuat.IsEnabled = coQuyenLapPhieu;
+            CmbTaiXe.IsEnabled = coQuyenLapPhieu;
+            CmbNguoiDaiDien.IsEnabled = coQuyenLapPhieu;
+            CmbSoDienThoai.IsEnabled = coQuyenLapPhieu;
+            CmbDiaChiGiao.IsEnabled = coQuyenLapPhieu;
+            BtnLuuPhieuGiao.IsEnabled = coQuyenLapPhieu;
+
+            // 3. Quyền Cập nhật Tiến độ: CHỈ Quản lý Giao hàng và Nhân viên Giao hàng (Tài xế)
+            bool coQuyenCapNhatTienDo = PhienLamViec.VaiTro == "Giao hàng - Quản lý" ||
+                                        PhienLamViec.VaiTro == "Giao hàng - Nhân viên";
+
+            PanelTienDo.IsEnabled = coQuyenCapNhatTienDo;
+
+            // Cập nhật Tooltip nếu không có quyền
+            if (!coQuyenLapPhieu)
+            {
+                BtnLuuPhieuGiao.ToolTip = "Chỉ Quản lý giao hàng mới được Lập phiếu giao.";
+            }
+            if (!coQuyenCapNhatTienDo)
+            {
+                BtnCapNhatTienDo.ToolTip = "Chỉ nhân sự bộ phận Giao hàng mới được cập nhật tiến độ.";
+            }
+        }
         // --- TẢI DANH SÁCH TÀI XẾ, PHIẾU XUẤT KHẢ DỤNG VÀ KHÁCH HÀNG ---
         private async Task LoadComboboxChung()
         {
@@ -292,7 +333,7 @@ namespace WpfApp_QLMAYMAC_1.Views.GiaoHang
                 // 0: Chưa giao, 1: Đang giao, 2: Thành công, 3: Thất bại
                 // =======================================================
 
-                // Luôn luôn khóa các ô này khi đã chọn phiếu (không cho phép sửa phiếu cũ từ màn hình này)
+                // Luôn khóa form lập phiếu khi chọn xem phiếu cũ
                 CmbPhieuXuat.IsEnabled = false;
                 CmbTaiXe.IsEnabled = false;
                 CmbNguoiDaiDien.IsEnabled = false;
@@ -301,22 +342,26 @@ namespace WpfApp_QLMAYMAC_1.Views.GiaoHang
                 BtnLuuPhieuGiao.IsEnabled = false;
                 BtnLuuPhieuGiao.Background = Brushes.Gray;
 
-                // Phân quyền cho phần Cập nhật tiến độ
-                if (row.TrangThaiGiaoHang == 2 || row.TrangThaiGiaoHang == 3)
+                // Kiểm tra quyền Cập nhật tiến độ
+                bool coQuyenCapNhatTienDo = PhienLamViec.VaiTro == "Giao hàng - Quản lý" ||
+                                            PhienLamViec.VaiTro == "Giao hàng - Nhân viên" ||
+                                            PhienLamViec.VaiTro == "Admin - Admin";
+
+                if (row.TrangThaiGiaoHang == 2 || row.TrangThaiGiaoHang == 3 || !coQuyenCapNhatTienDo)
                 {
-                    // Nếu Giao thành công hoặc Thất bại -> Khóa TOÀN BỘ form tiến độ
+                    // Nếu giao xong, thất bại, hoặc KHÔNG CÓ QUYỀN -> Khóa phần cập nhật
                     CmbCapNhatTrangThai.IsEnabled = false;
                     TxtGhiChuTienDo.IsReadOnly = true;
                     BtnCapNhatTienDo.IsEnabled = false;
                     BtnCapNhatTienDo.Background = Brushes.Gray;
                 }
-                else if (row.TrangThaiGiaoHang == 1 || row.TrangThaiGiaoHang == 0)
+                else
                 {
-                    // Nếu Đang giao hoặc Chưa giao -> Mở khóa phần Cập nhật tiến độ
+                    // Đang giao/Chưa giao VÀ CÓ QUYỀN -> Mở cập nhật
                     CmbCapNhatTrangThai.IsEnabled = true;
                     TxtGhiChuTienDo.IsReadOnly = false;
                     BtnCapNhatTienDo.IsEnabled = true;
-                    BtnCapNhatTienDo.Background = new SolidColorBrush(Color.FromRgb(22, 163, 74)); // Màu xanh #16A34A
+                    BtnCapNhatTienDo.Background = new SolidColorBrush(Color.FromRgb(22, 163, 74));
                 }
 
                 ShowMsg($"Đang theo dõi chuyến xe: {row.MaPhieuGiao}", false);
@@ -382,19 +427,18 @@ namespace WpfApp_QLMAYMAC_1.Views.GiaoHang
             TxtTieuDeChiTiet.Text = "📦 CHI TIẾT SKU CỦA PHIẾU GIAO (theo Phiếu xuất kho):";
             TxtTrangThaiBanner.Text = "💡 Hãy chọn Phiếu xuất kho để tạo chuyến xe mới.";
 
-            // ==========================================
-            // MỞ KHÓA LẠI TẤT CẢ CHO VIỆC TẠO MỚI
-            // ==========================================
-            CmbPhieuXuat.IsEnabled = true;
-            CmbTaiXe.IsEnabled = true;
-            CmbNguoiDaiDien.IsEnabled = true;
-            CmbSoDienThoai.IsEnabled = true;
-            CmbDiaChiGiao.IsEnabled = true;
+            // CHỈ QUẢN LÝ GIAO HÀNG MỚI ĐƯỢC TẠO
+            bool coQuyenLapPhieu = PhienLamViec.VaiTro == "Giao hàng - Quản lý";
 
-            BtnLuuPhieuGiao.IsEnabled = true;
-            BtnLuuPhieuGiao.Background = new SolidColorBrush(Color.FromRgb(37, 99, 235));
+            CmbPhieuXuat.IsEnabled = coQuyenLapPhieu;
+            CmbTaiXe.IsEnabled = coQuyenLapPhieu;
+            CmbNguoiDaiDien.IsEnabled = coQuyenLapPhieu;
+            CmbSoDienThoai.IsEnabled = coQuyenLapPhieu;
+            CmbDiaChiGiao.IsEnabled = coQuyenLapPhieu;
 
-            // Đóng phần Cập nhật tiến độ vì chưa tạo phiếu
+            BtnLuuPhieuGiao.IsEnabled = coQuyenLapPhieu;
+            BtnLuuPhieuGiao.Background = coQuyenLapPhieu ? new SolidColorBrush(Color.FromRgb(37, 99, 235)) : Brushes.Gray;
+
             PanelTienDo.Visibility = Visibility.Collapsed;
 
             ShowMsg("Nhập thông tin và chọn Tài xế để lưu Phiếu Giao Hàng.", false);
