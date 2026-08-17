@@ -28,7 +28,6 @@ namespace WpfApp_QLMAYMAC_1.Views.Kho
             public string NguoiTaoLoId { get; set; } = "";
             public string NguoiTaoLo { get; set; } = "";
 
-            // ĐÃ THÊM: Biến này để hứng dữ liệu số (0, 1, 2, 3) từ API gửi về
             public byte TrangThaiKiemDinh { get; set; }
 
             [System.Text.Json.Serialization.JsonIgnore]
@@ -37,9 +36,15 @@ namespace WpfApp_QLMAYMAC_1.Views.Kho
             [System.Text.Json.Serialization.JsonIgnore]
             public string NguoiTao => NguoiTaoLo;
 
-            // ĐÃ THÊM: Biến hiển thị text ra giao diện (3 là Đã chốt, còn lại là Chưa chốt)
+            // Biến lưu trạng thái hiển thị động được gán từ bên ngoài vào
+            private string _hienThiTrangThai = "⏳ Chưa chốt lô";
+
             [System.Text.Json.Serialization.JsonIgnore]
-            public string TrangThaiChotLoText => TrangThaiKiemDinh == 3 ? "🔒 Đã chốt" : "⏳ Chưa chốt";
+            public string TrangThaiChotLoText
+            {
+                get => _hienThiTrangThai;
+                set => _hienThiTrangThai = value;
+            }
         }
 
         // =========================================================================
@@ -99,6 +104,17 @@ namespace WpfApp_QLMAYMAC_1.Views.Kho
                     return "1: Đang QC";
                 }
             }
+        }
+
+        public class DonHangTrangThaiResponse
+        {
+            public bool ThanhCong { get; set; }
+            public DonHangTrangThaiData Data { get; set; } = new();
+        }
+
+        public class DonHangTrangThaiData
+        {
+            public byte TrangThai { get; set; } // Trạng thái đơn hàng (5 là hoàn tất)
         }
 
         // =========================================================================
@@ -204,16 +220,53 @@ namespace WpfApp_QLMAYMAC_1.Views.Kho
             LoadDanhSachLoTrongKho();
         }
 
-        // --- BƯỚC 2: CHỌN LÔ -> GỌI API GET /ChitietLoTonKho/tonkho ĐỂ LẤY CHI TIẾT SKU TRONG KHO ---
+        //private async void DgDanhSachLo_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        //{
+        //    if (DgDanhSachLo.SelectedItem is LoTrongKhoDTO lo)
+        //    {
+        //        _selectedMaLo = lo.MaLo;
+        //        LamTrongFormQC();
+        //        await LoadChiTietSKUCuaLo(_selectedMaLo);
+        //    }
+        //}
         private async void DgDanhSachLo_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (DgDanhSachLo.SelectedItem is LoTrongKhoDTO lo)
             {
                 _selectedMaLo = lo.MaLo;
                 LamTrongFormQC();
+
+                // KIỂM TRA TRẠNG THÁI ĐƠN HÀNG VÀ CẬP NHẬT TRỰC TIẾP LÊN DÒNG LÔ
+                try
+                {
+                    if (!string.IsNullOrEmpty(lo.MaDonHang))
+                    {
+                        var resDonHang = await ApiClient.Instance.GetAsync<DonHangTrangThaiResponse>($"DonDatHang/{lo.MaDonHang}");
+                        if (resDonHang != null && resDonHang.ThanhCong)
+                        {
+                            if (resDonHang.Data.TrangThai == 5)
+                            {
+                                lo.TrangThaiChotLoText = "🏁 Đơn đã hoàn thành";
+                            }
+                            else if (lo.TrangThaiKiemDinh == 3)
+                            {
+                                lo.TrangThaiChotLoText = "🔒 Đã chốt lô";
+                            }
+                            else
+                            {
+                                lo.TrangThaiChotLoText = "⏳ Chưa chốt lô";
+                            }
+                            // Refresh lại giao diện DataGrid để cập nhật chữ ngay lập tức
+                            DgDanhSachLo.Items.Refresh();
+                        }
+                    }
+                }
+                catch { /* Bỏ qua nếu lỗi mạng nhỏ, giữ nguyên logic gốc */ }
+
                 await LoadChiTietSKUCuaLo(_selectedMaLo);
             }
         }
+
 
         private async Task LoadChiTietSKUCuaLo(string maLo)
         {

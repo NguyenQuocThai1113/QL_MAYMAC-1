@@ -35,7 +35,7 @@
                         <DataGridTextColumn Header="Mã Đơn Hàng" Binding="{Binding MaDonHang}" Width="100"/>
                         <DataGridTextColumn Header="Thời Gian Tạo" Binding="{Binding NgayTaoLoText}" Width="110"/>
                         <DataGridTextColumn Header="Người Tạo" Binding="{Binding NguoiTao}" Width="*"/>
-                        <DataGridTextColumn Header="Trạng Thái Chốt" Binding="{Binding TrangThaiChotLoText}" Width="105" FontWeight="SemiBold"/>
+                        <DataGridTextColumn Header="Trạng Thái" Binding="{Binding TrangThaiChotLoText}" Width="140" FontWeight="SemiBold"/>
                     </DataGrid.Columns>
                 </DataGrid>
             </StackPanel>
