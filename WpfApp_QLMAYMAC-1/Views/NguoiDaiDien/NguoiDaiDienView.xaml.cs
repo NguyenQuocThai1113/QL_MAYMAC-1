@@ -15,10 +15,9 @@ namespace WpfApp_QLMAYMAC_1.Views.NguoiDaiDien
         public class NguoiDaiDienDTO
         {
             public int MaNguoiDaiDien { get; set; }
-            public int MaKh { get; set; } // Khớp với API
-            public string TenKhachHang { get; set; } // Khớp với API
+            public int MaKh { get; set; }
+            public string TenKhachHang { get; set; }
             public string TenNguoiDaiDien { get; set; }
-
         }
 
         public class KhachHangDTO
@@ -36,10 +35,10 @@ namespace WpfApp_QLMAYMAC_1.Views.NguoiDaiDien
         {
             public bool ThanhCong { get; set; }
             public string ThongBao { get; set; }
-            public T Data { get; set; } // Thuộc tính này sẽ hứng cái ruột danh sách từ API
+            public T Data { get; set; }
         }
 
-        private int _selectedId = 0; // ID của người đại diện đang được chọn
+        private int _selectedId = 0;
 
         public NguoiDaiDienView()
         {
@@ -49,8 +48,43 @@ namespace WpfApp_QLMAYMAC_1.Views.NguoiDaiDien
 
         private async void View_Loaded(object sender, RoutedEventArgs e)
         {
+            PhanQuyenGiaoDien(); // Áp dụng phân quyền ngay khi load
             await LoadKhachHangComboBox();
             await LoadDanhSach();
+            LamMoiForm();
+        }
+
+        // =========================================================================
+        // PHÂN QUYỀN GIAO DIỆN (CHỈ DISABLE, KHÔNG ẨN)
+        // =========================================================================
+        private void PhanQuyenGiaoDien()
+        {
+            // 1. Quyền Xem màn hình ($XEM_KHACHHANG = $ADMIN, $BAN_HANG, $GIAO_HANG_QL)
+            bool coQuyenXem = PhienLamViec.VaiTro == "Admin - Admin" ||
+                              PhienLamViec.VaiTro == "Bán hàng - Quản lý" ||
+                              PhienLamViec.VaiTro == "Giao hàng - Quản lý";
+
+            RootPanel.IsEnabled = coQuyenXem;
+
+            // 2. Quyền Sửa/Thêm/Xóa ($SUA_KHACHHANG = $ADMIN, $BAN_HANG)
+            bool coQuyenSua = PhienLamViec.VaiTro == "Admin - Admin" ||
+                              PhienLamViec.VaiTro == "Bán hàng - Quản lý";
+
+            // Khóa các ô nhập liệu form bên phải nếu không có quyền sửa
+            CmbKhachHang.IsEnabled = coQuyenSua;
+            txtTen.IsEnabled = coQuyenSua;
+
+            // Thiết lập trạng thái ban đầu cho các nút thao tác
+            btnThem.IsEnabled = coQuyenSua;
+            btnSua.IsEnabled = false; // Đợi chọn dòng mới xét tiếp
+            btnXoa.IsEnabled = false; // Đợi chọn dòng mới xét tiếp
+
+            if (!coQuyenSua)
+            {
+                btnThem.ToolTip = "Bạn không có quyền thêm Người đại diện.";
+                btnSua.ToolTip = "Bạn không có quyền sửa Người đại diện.";
+                btnXoa.ToolTip = "Bạn không có quyền xóa Người đại diện.";
+            }
         }
 
         private async Task LoadKhachHangComboBox()
@@ -61,7 +95,7 @@ namespace WpfApp_QLMAYMAC_1.Views.NguoiDaiDien
 
                 if (response != null && response.ThanhCong && response.Data != null)
                 {
-                    CmbKhachHang.ItemsSource = response.Data; // Lấy ruột Data gán vào
+                    CmbKhachHang.ItemsSource = response.Data;
                     CmbKhachHang.DisplayMemberPath = "TenKh";
                     CmbKhachHang.SelectedValuePath = "MaKh";
                 }
@@ -86,7 +120,7 @@ namespace WpfApp_QLMAYMAC_1.Views.NguoiDaiDien
 
                 if (response != null && response.ThanhCong && response.Data != null)
                 {
-                    dgNguoiDaiDien.ItemsSource = response.Data; // Lấy ruột Data gán vào lưới
+                    dgNguoiDaiDien.ItemsSource = response.Data;
                 }
             }
             catch (Exception ex)
@@ -103,8 +137,14 @@ namespace WpfApp_QLMAYMAC_1.Views.NguoiDaiDien
                 txtTen.Text = item.TenNguoiDaiDien;
                 CmbKhachHang.SelectedValue = item.MaKh;
 
-                btnSua.IsEnabled = true;
-                btnXoa.IsEnabled = true;
+                // Kiểm tra quyền sửa để quyết định bật nút Sửa/Xóa hay giữ nguyên disable
+                bool coQuyenSua = PhienLamViec.VaiTro == "Admin - Admin" ||
+                                  PhienLamViec.VaiTro == "Bán hàng - Quản lý";
+
+                btnSua.IsEnabled = coQuyenSua;
+                btnXoa.IsEnabled = coQuyenSua;
+                btnThem.IsEnabled = false;
+
                 ShowMessage($"Đang chọn: {item.TenNguoiDaiDien}", false);
             }
         }
@@ -123,9 +163,13 @@ namespace WpfApp_QLMAYMAC_1.Views.NguoiDaiDien
             CmbKhachHang.SelectedIndex = -1;
             dgNguoiDaiDien.SelectedItem = null;
 
+            bool coQuyenSua = PhienLamViec.VaiTro == "Admin - Admin" ||
+                              PhienLamViec.VaiTro == "Bán hàng - Quản lý";
+
             btnSua.IsEnabled = false;
             btnXoa.IsEnabled = false;
-            btnThem.IsEnabled = true;
+            btnThem.IsEnabled = coQuyenSua; // Chỉ mở nút Thêm nếu có quyền sửa
+
             ShowMessage("Sẵn sàng để thêm mới.", false);
         }
 
@@ -136,7 +180,7 @@ namespace WpfApp_QLMAYMAC_1.Views.NguoiDaiDien
             var request = new
             {
                 TenNguoiDaiDien = txtTen.Text.Trim(),
-                MaKh = (int)CmbKhachHang.SelectedValue // Phải dùng MaKh
+                MaKh = (int)CmbKhachHang.SelectedValue
             };
             try
             {
@@ -165,7 +209,7 @@ namespace WpfApp_QLMAYMAC_1.Views.NguoiDaiDien
             var request = new
             {
                 TenNguoiDaiDien = txtTen.Text.Trim(),
-                MaKh = (int)CmbKhachHang.SelectedValue // Phải dùng MaKh
+                MaKh = (int)CmbKhachHang.SelectedValue
             };
 
             try
@@ -203,7 +247,6 @@ namespace WpfApp_QLMAYMAC_1.Views.NguoiDaiDien
                         LamMoiForm();
                         await LoadDanhSach();
                     }
-                    // ApiClient.DeleteAsync đã tự xử lý trường hợp thất bại và hiển thị MessageBox
                 }
                 catch (Exception ex)
                 {
@@ -246,7 +289,5 @@ namespace WpfApp_QLMAYMAC_1.Views.NguoiDaiDien
                 BtnTimKiem_Click(sender, e);
             }
         }
-
     }
-
 }
