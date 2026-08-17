@@ -64,7 +64,10 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
                 2 => "Có lỗi cần sửa",
                 3 => "Đạt chuẩn",
                 _ => "Không xác định"
-            }; public string NguoiTao => NguoiTaoLo;
+            }; 
+            public string NguoiTao => NguoiTaoLo;
+
+            public string TrangThaiChotLoText => TrangThaiKiemDinh == 3 ? "🔒 Đã chốt" : "⏳ Chưa chốt";
         }
 
         public class LoSanXuatDetailData
@@ -128,9 +131,49 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
             DgChiTietLo.ItemsSource = _tempChiTietLos;
             this.Loaded += async (s, e) =>
             {
+                PhanQuyenGiaoDien(); // Gọi phân quyền
                 await LoadComboboxes();
                 LoadDanhSachLo();
             };
+        }
+
+        private void PhanQuyenGiaoDien()
+        {
+            // 1. Quyền Xem màn hình ($XEM_LO_SANXUAT = $ADMIN, $SAN_XUAT, $KHO)
+            bool coQuyenXem = PhienLamViec.VaiTro == "Admin - Admin" ||
+                              PhienLamViec.VaiTro == "Sản xuất - Quản lý" ||
+                              PhienLamViec.VaiTro == "Kho - Quản lý";
+            RootPanel.IsEnabled = coQuyenXem;
+
+            // 2. Quyền Tạo lô mới ($ADMIN_ONLY)
+            bool laAdmin = PhienLamViec.VaiTro == "Admin - Admin";
+
+            // ComboBox chọn Đơn hàng và Nút Tạo Lô Mới chỉ dành cho Admin
+            CmbDonHang.IsEnabled = laAdmin;
+            BtnThemMoi.IsEnabled = laAdmin;
+            BtnXoaLo.IsEnabled = laAdmin;
+
+            // 3. Quyền Cập nhật Tiến độ SX ($ADMIN, $SAN_XUAT)
+            bool coQuyenSuaTienDo = PhienLamViec.VaiTro == "Admin - Admin" ||
+                                    PhienLamViec.VaiTro == "Sản xuất - Quản lý";
+
+            // Nút Lưu dùng chung cho cả việc Lưu Lô Mới (Admin) và Lưu Tiến Độ (Admin + Sản xuất)
+            // Khóa/mở nút Lưu sẽ được xử lý động dựa theo chế độ form (Tạo mới hay Cập nhật),
+            // nhưng CmbTrangThaiSX thì chỉ Admin/Sản xuất mới đụng vào được.
+            CmbTrangThaiSX.IsEnabled = coQuyenSuaTienDo;
+
+            // Tooltips
+            if (!laAdmin)
+            {
+                CmbDonHang.ToolTip = "Chỉ Admin mới có quyền chọn Đơn hàng để tạo Lô mới.";
+                BtnThemMoi.ToolTip = "Chỉ Admin mới có quyền tạo Lô mới.";
+                BtnXoaLo.ToolTip = "Chỉ Admin mới có quyền xóa Lô.";
+            }
+            if (!coQuyenSuaTienDo)
+            {
+                CmbTrangThaiSX.ToolTip = "Bạn không có quyền cập nhật tiến độ sản xuất.";
+                BtnLuu.ToolTip = "Bạn không có quyền lưu thao tác này.";
+            }
         }
 
         private async Task LoadComboboxes()
@@ -187,9 +230,11 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
             if (DgLoSanXuat.SelectedItem is LoSanXuatDTO row)
             {
                 _selectedMaLo = row.MaLo;
-                PanelThaoTac.IsEnabled = true;
 
-                //PanelThemSKU.Visibility = Visibility.Collapsed;
+                // Nút Xóa (Trong PanelThaoTac) -> Chỉ Admin được dùng
+                bool laAdmin = PhienLamViec.VaiTro == "Admin - Admin";
+                PanelThaoTac.IsEnabled = laAdmin;
+
                 CmbDonHang.Visibility = Visibility.Collapsed;
                 TxtMaDonHangReadOnly.Visibility = Visibility.Visible;
 
@@ -199,19 +244,12 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
                     var data = resDetail.Data;
                     TxtMaLo.Text = data.MaLo;
                     TxtMaDonHangReadOnly.Text = data.MaDonHang;
-                    //TxtTrangThaiQC.Text = data.TrangThaiKiemDinh == 0 ? "Chưa QC" : (data.TrangThaiKiemDinh == 3 ? "Đạt chuẩn" : "Đang QC");
-
-                    TxtTrangThaiQC.Text = data.TrangThaiKiemDinh switch
-                    {
-                        0 => "Chưa QC",
-                        1 => "Đang QC",
-                        2 => "Có lỗi cần sửa",
-                        3 => "Đạt chuẩn",
-                        _ => "Không xác định"
-                    };
-
+                    TxtTrangThaiQC.Text = data.TrangThaiKiemDinh switch { 0 => "Chưa QC", 1 => "Đang QC", 2 => "Có lỗi cần sửa", 3 => "Đạt chuẩn", _ => "Không xác định" };
                     _oldTrangThaiSX = data.TrangThaiSanXuat;
                     CmbTrangThaiSX.SelectedValue = data.TrangThaiSanXuat.ToString();
+
+                    // Xác định quyền cập nhật tiến độ
+                    bool coQuyenSuaTienDo = PhienLamViec.VaiTro == "Admin - Admin" || PhienLamViec.VaiTro == "Sản xuất - Quản lý";
 
                     if (data.TrangThaiKiemDinh == 3)
                     {
@@ -223,14 +261,14 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
                     else
                     {
                         BannerKhoaLo.Visibility = Visibility.Collapsed;
-                        CmbTrangThaiSX.IsEnabled = true;
-                        BtnLuu.IsEnabled = true;
-                        BtnLuu.Background = new SolidColorBrush(Color.FromRgb(37, 99, 235));
+                        // CHỈ MỞ KHÓA NẾU CÓ QUYỀN
+                        CmbTrangThaiSX.IsEnabled = coQuyenSuaTienDo;
+                        BtnLuu.IsEnabled = coQuyenSuaTienDo;
+                        BtnLuu.Background = coQuyenSuaTienDo ? new SolidColorBrush(Color.FromRgb(37, 99, 235)) : Brushes.Gray;
                     }
 
                     _tempChiTietLos.Clear();
                     if (data.ChiTiets != null) foreach (var item in data.ChiTiets) _tempChiTietLos.Add(item);
-
                     ShowMessage($"Đang xem chi tiết Lô: {_selectedMaLo}", false);
                 }
             }
@@ -248,17 +286,16 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
             TxtMaDonHangReadOnly.Visibility = Visibility.Collapsed;
             CmbDonHang.SelectedIndex = -1;
 
-            // 1. LUÔN MẶC ĐỊNH LÀ CHƯA SẢN XUẤT (0) LÚC TẠO MỚI
             CmbTrangThaiSX.SelectedIndex = 0;
             TxtTrangThaiQC.Text = "Chưa kiểm định";
-
             BannerKhoaLo.Visibility = Visibility.Collapsed;
-
-            // 2. SỬA DÒNG NÀY THÀNH FALSE ĐỂ KHÓA COMBOBOX
             CmbTrangThaiSX.IsEnabled = false;
 
-            BtnLuu.IsEnabled = true;
-            BtnLuu.Background = new SolidColorBrush(Color.FromRgb(37, 99, 235));
+            // QUYỀN LƯU LÚC TẠO MỚI -> CHỈ ADMIN
+            bool laAdmin = PhienLamViec.VaiTro == "Admin - Admin";
+
+            BtnLuu.IsEnabled = laAdmin;
+            BtnLuu.Background = laAdmin ? new SolidColorBrush(Color.FromRgb(37, 99, 235)) : Brushes.Gray;
 
             _tempChiTietLos.Clear();
             PanelThaoTac.IsEnabled = false;
