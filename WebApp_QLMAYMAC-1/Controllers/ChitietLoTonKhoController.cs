@@ -129,8 +129,6 @@ namespace WebApp_QLMAYMAC_1.Controllers
         }
 
         // PUT api/kho/kiem-dinh
-        // API thực hiện kiểm định chất lượng (QC) cho từng sản phẩm chi tiết trong lô
-        // Actor: Quản lý Kiểm định Chất lượng (và Admin) - theo Bước F đặc tả
         [HttpPut("kiem-dinh")]
         [Authorize(Roles = "Admin - Admin, Kiểm định Chất lượng - Quản lý")]
         public async Task<IActionResult> KiemDinhSanPham([FromBody] KiemDinhKhoDTO dto)
@@ -144,80 +142,76 @@ namespace WebApp_QLMAYMAC_1.Controllers
 
             if (khoRecord == null)
             {
-                return NotFound(new ApiResponse
-                {
-                    ThanhCong = false,
-                    ThongBao = "Không tìm thấy thông tin sản phẩm trong lô này tại kho."
-                });
+                return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy thông tin sản phẩm trong lô này tại kho." });
             }
 
-            // Lô đã đạt chuẩn (đã Chốt lô) thì không cho kiểm định lại
             if (khoRecord.MaLoNavigation.TrangThaiKiemDinh == 3)
             {
-                return BadRequest(new ApiResponse
-                {
-                    ThanhCong = false,
-                    ThongBao = "Lô đã được Chốt (đạt chuẩn QC), không thể kiểm định lại."
-                });
+                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Lô đã được Chốt (đạt chuẩn QC), không thể kiểm định lại." });
             }
 
-            // Tính tổng số lượng ban đầu dựa trên những gì đang có để kiểm tra hợp lệ
             var tongSoLuongKiemDinh = dto.SoLuongQcDat + dto.SoLuongQcLoi;
             var tongSoLuongThucTe = khoRecord.SoLuongChuaKiemDinh + khoRecord.SoLuongQcdat + khoRecord.SoLuongQcLoi;
 
             if (tongSoLuongKiemDinh > tongSoLuongThucTe)
             {
-                return BadRequest(new ApiResponse
-                {
-                    ThanhCong = false,
-                    ThongBao = $"Tổng số lượng Đạt và Lỗi ({tongSoLuongKiemDinh}) không được vượt quá tổng sản lượng sản xuất ({tongSoLuongThucTe})."
-                });
+                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = $"Tổng số lượng Đạt và Lỗi ({tongSoLuongKiemDinh}) không được vượt quá tổng sản lượng sản xuất ({tongSoLuongThucTe})." });
             }
 
-            // Cập nhật số lượng
+            // --- CẬP NHẬT SỐ LƯỢNG ---
             khoRecord.SoLuongQcdat = dto.SoLuongQcDat;
             khoRecord.SoLuongQcLoi = dto.SoLuongQcLoi;
-            // Số lượng chưa kiểm định = Tổng SX - (Đã ráp đạt + ráp lỗi)
             khoRecord.SoLuongChuaKiemDinh = tongSoLuongThucTe - tongSoLuongKiemDinh;
 
-            // Trạng thái kiểm định theo tiến độ QC.
-            // LƯU Ý: KHÔNG set 3 (Đã đạt) ở đây - trạng thái đó chỉ được cấp khi Admin Chốt lô,
-            // nếu không trigger TR_Kho_AutoChotLo sẽ tự đẩy Đơn hàng sang "Đã chốt lô" bỏ qua quyền Admin.
-            if (khoRecord.SoLuongChuaKiemDinh > 0)
-                khoRecord.MaLoNavigation.TrangThaiKiemDinh = 1; // Đang kiểm định (vẫn còn hàng chưa kiểm)
-            else if (khoRecord.SoLuongQcLoi > 0)
-                khoRecord.MaLoNavigation.TrangThaiKiemDinh = 2; // Chưa đạt - Cần sửa (đã kiểm hết nhưng còn lỗi)
-            else
-                khoRecord.MaLoNavigation.TrangThaiKiemDinh = 1; // Đã kiểm hết & 100% đạt -> chờ Admin Chốt lô
+            // Lưu thay đổi số lượng của SKU này trước để dùng hàm Sum bên dưới
+            await _db.SaveChangesAsync();
 
-            try
+            // --- ĐÁNH GIÁ LẠI TRẠNG THÁI KIỂM ĐỊNH (RULES 4.2 & 6) ---
+            var danhSachKho = await _db.ChiTietLoTonKhos.Where(k => k.MaLo == dto.MaLo).ToListAsync();
+            int tongChuaKiemDinh = danhSachKho.Sum(k => k.SoLuongChuaKiemDinh);
+            int tongLoi = danhSachKho.Sum(k => k.SoLuongQcLoi);
+
+            bool coPhieuXuatSuaLoi = await _db.PhieuXuatKhos.AnyAsync(px => px.MaLo == dto.MaLo && px.LoaiNhanPhieuXuat == "Xuất kho sửa lỗi");
+            var lo = await _db.LoSanXuats.FirstOrDefaultAsync(l => l.MaLo == dto.MaLo);
+
+            if (lo != null)
             {
+                if (tongLoi > 0 && coPhieuXuatSuaLoi)
+                {
+                    lo.TrangThaiKiemDinh = 2;
+                }
+                else if (tongChuaKiemDinh == 0 && tongLoi == 0)
+                {
+                    bool khopSanLuong = !danhSachKho.Any(k => k.SoLuongNhapKho < k.SoLuongSanXuat);
+                    if (khopSanLuong)
+                        lo.TrangThaiKiemDinh = 3;
+                    else
+                        lo.TrangThaiKiemDinh = 1;
+                }
+                else
+                {
+                    lo.TrangThaiKiemDinh = 1;
+                }
                 await _db.SaveChangesAsync();
+            }
 
-                return Ok(new ApiResponse
-                {
-                    ThanhCong = true,
-                    ThongBao = "Kiểm định sản phẩm thành công.",
-                    Data = new
-                    {
-                        dto.MaLo,
-                        dto.MaSpct,
-                        khoRecord.SoLuongChuaKiemDinh,
-                        khoRecord.SoLuongQcdat,
-                        khoRecord.SoLuongQcLoi,
-                        TrangThaiKiemDinh = khoRecord.MaLoNavigation.TrangThaiKiemDinh
-                    }
-                });
-            }
-            catch (Exception ex)
+            return Ok(new ApiResponse
             {
-                return StatusCode(500, new ApiResponse
+                ThanhCong = true,
+                ThongBao = "Kiểm định sản phẩm thành công.",
+                Data = new
                 {
-                    ThanhCong = false,
-                    ThongBao = "Lỗi hệ thống khi cập nhật kiểm định: " + ex.Message
-                });
-            }
+                    dto.MaLo,
+                    dto.MaSpct,
+                    khoRecord.SoLuongChuaKiemDinh,
+                    khoRecord.SoLuongQcdat,
+                    khoRecord.SoLuongQcLoi,
+                    TrangThaiKiemDinh = khoRecord.MaLoNavigation.TrangThaiKiemDinh
+                }
+            });
         }
+
+
 
         // PUT api/kho/chot-lo/{maLo}
         // Chốt lô: CHỈ Admin. Điều kiện: mọi SPCT trong lô phải đủ số lượng (TrangThaiKho = 2)

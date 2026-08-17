@@ -57,8 +57,14 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
                 4 => "Đã SX xong",
                 _ => "Chưa SX"
             };
-            public string TTKiemDinhText => TrangThaiKiemDinh == 0 ? "Chưa QC" : (TrangThaiKiemDinh == 3 ? "Đạt chuẩn" : "Đang QC");
-            public string NguoiTao => NguoiTaoLo;
+            public string TTKiemDinhText => TrangThaiKiemDinh switch
+            {
+                0 => "Chưa QC",
+                1 => "Đang QC",
+                2 => "Có lỗi cần sửa",
+                3 => "Đạt chuẩn",
+                _ => "Không xác định"
+            }; public string NguoiTao => NguoiTaoLo;
         }
 
         public class LoSanXuatDetailData
@@ -193,7 +199,16 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
                     var data = resDetail.Data;
                     TxtMaLo.Text = data.MaLo;
                     TxtMaDonHangReadOnly.Text = data.MaDonHang;
-                    TxtTrangThaiQC.Text = data.TrangThaiKiemDinh == 0 ? "Chưa QC" : (data.TrangThaiKiemDinh == 3 ? "Đạt chuẩn" : "Đang QC");
+                    //TxtTrangThaiQC.Text = data.TrangThaiKiemDinh == 0 ? "Chưa QC" : (data.TrangThaiKiemDinh == 3 ? "Đạt chuẩn" : "Đang QC");
+
+                    TxtTrangThaiQC.Text = data.TrangThaiKiemDinh switch
+                    {
+                        0 => "Chưa QC",
+                        1 => "Đang QC",
+                        2 => "Có lỗi cần sửa",
+                        3 => "Đạt chuẩn",
+                        _ => "Không xác định"
+                    };
 
                     _oldTrangThaiSX = data.TrangThaiSanXuat;
                     CmbTrangThaiSX.SelectedValue = data.TrangThaiSanXuat.ToString();

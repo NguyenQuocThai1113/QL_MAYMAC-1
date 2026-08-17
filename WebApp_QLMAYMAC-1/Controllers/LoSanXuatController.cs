@@ -413,6 +413,12 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy lô sản xuất." });
 
             lo.TrangThaiSanXuat = dto.TrangThaiSanXuat;
+
+            if (dto.TrangThaiSanXuat == 4 || dto.TrangThaiSanXuat == 3)
+            {
+                lo.TrangThaiKiemDinh = 0;
+            }
+
             await _db.SaveChangesAsync();
 
             return Ok(new ApiResponse { ThanhCong = true, ThongBao = "✅ Cập nhật trạng thái sản xuất thành công." });

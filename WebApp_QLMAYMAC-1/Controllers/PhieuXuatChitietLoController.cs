@@ -87,10 +87,12 @@ namespace WebApp_QLMAYMAC_1.Controllers
         [HttpPost]
         public async Task<IActionResult> TaoPhieuXuat([FromBody] LapPhieuXuatKhoRequest req)
         {
-            if (!req.ChiTiets.Any()) return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Chi tiết rỗng!" });
+            if (!req.ChiTiets.Any())
+                return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Chi tiết rỗng!" });
 
             var loSanXuat = await _db.LoSanXuats.FirstOrDefaultAsync(l => l.MaLo == req.MaLo);
-            if (loSanXuat == null) return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy lô." });
+            if (loSanXuat == null)
+                return NotFound(new ApiResponse { ThanhCong = false, ThongBao = "Không tìm thấy lô." });
 
             if (!await _db.NhanViens.AnyAsync(nv => nv.MaNv == req.NguoiLapId && nv.TrangThaiLamViec == 1))
                 return BadRequest(new ApiResponse { ThanhCong = false, ThongBao = "Nhân viên không hợp lệ." });
@@ -103,7 +105,7 @@ namespace WebApp_QLMAYMAC_1.Controllers
             using var transaction = await _db.Database.BeginTransactionAsync();
             try
             {
-                // SINH MÃ TỰ ĐỘNG: PX-ddMMyy-XXX
+                // SINH MÃ TỰ ĐỘNG
                 var prefix = $"PX-{DateTime.Today:ddMMyy}-";
                 var maxPhieu = await _db.PhieuXuatKhos
                     .Where(p => p.MaPhieuXuat.StartsWith(prefix))
@@ -148,12 +150,21 @@ namespace WebApp_QLMAYMAC_1.Controllers
                     });
                 }
 
-                // Phiếu xuất nhãn "Xuất kho sửa lỗi" -> Lô quay lại xưởng may sửa
-                // => tự động đổi Tiến độ sản xuất của Lô sang 2: Đang sửa hàng lỗi
-                if (string.Equals(req.LoaiPhieuXuat?.Trim(), "Xuất kho sửa lỗi", StringComparison.OrdinalIgnoreCase)
-                    && loSanXuat.TrangThaiSanXuat != 2)
+                // 3. Đánh giá trạng thái khi có Phiếu xuất sửa lỗi
+                if (string.Equals(req.LoaiPhieuXuat?.Trim(), "Xuất kho sửa lỗi", StringComparison.OrdinalIgnoreCase))
                 {
-                    loSanXuat.TrangThaiSanXuat = 2;
+                    // Lô quay lại xưởng -> Đổi Tiến độ sản xuất: "Đang sửa hàng lỗi" (2)
+                    if (loSanXuat.TrangThaiSanXuat != 2)
+                    {
+                        loSanXuat.TrangThaiSanXuat = 2;
+                    }
+
+                    // Đổi trạng thái QC -> "Có lỗi cần sửa" (2)
+                    int tongLoi = await _db.ChiTietLoTonKhos.Where(k => k.MaLo == req.MaLo).SumAsync(k => k.SoLuongQcLoi);
+                    if (tongLoi > 0)
+                    {
+                        loSanXuat.TrangThaiKiemDinh = 2;
+                    }
                 }
 
                 await _db.SaveChangesAsync();
@@ -167,6 +178,8 @@ namespace WebApp_QLMAYMAC_1.Controllers
                 return StatusCode(500, new ApiResponse { ThanhCong = false, ThongBao = "Lỗi hệ thống: " + ex.Message });
             }
         }
+
+
 
         // DELETE api/PhieuXuatKho/{id} - HỦY PHIẾU XUẤT KHO (Nhiệm vụ 2)
         [HttpDelete("{id}")]

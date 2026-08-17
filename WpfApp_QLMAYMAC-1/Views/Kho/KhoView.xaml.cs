@@ -74,14 +74,26 @@ namespace WpfApp_QLMAYMAC_1.Views.Kho
             public int TonKhoThat => SoLuongTonKhoThat;
 
             [System.Text.Json.Serialization.JsonIgnore]
-            public string TTKiemDinhText => TrangThaiKiemDinh switch
+            public string TTKiemDinhText
             {
-                0 => "0: Chưa QC",
-                1 => "1: Đang QC",
-                2 => "2: ⚠️ Lỗi - Sửa",
-                3 => "3: ✔ Đạt chuẩn",
-                _ => "---"
-            };
+                get
+                {
+                    // 1. Nếu chưa đụng gì tới (Chưa nhập số lượng Đạt/Lỗi) -> Chưa QC
+                    if (SoLuongQcDat == 0 && SoLuongQcLoi == 0)
+                        return "0: Chưa QC";
+
+                    // 2. Nếu có hàng Lỗi -> Lỗi - Sửa
+                    if (SoLuongQcLoi > 0)
+                        return "2: ⚠️ Lỗi - Sửa";
+
+                    // 3. Nếu không có lỗi, và đã QC hết (Số lượng chưa QC = 0) -> Đạt chuẩn
+                    if (SoLuongQcLoi == 0 && SoLuongChuaKiemDinh == 0)
+                        return "3: ✔ Đạt chuẩn";
+
+                    // 4. Đang QC dở dang (Có nhập hàng đạt nhưng vẫn còn hàng chưa kiểm)
+                    return "1: Đang QC";
+                }
+            }
         }
 
         // =========================================================================

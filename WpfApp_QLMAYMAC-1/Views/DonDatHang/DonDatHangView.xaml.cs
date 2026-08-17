@@ -513,6 +513,21 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
             }
         }
 
+        //private async Task ThayDoiTrangThaiDon(string hanhDong)
+        //{
+        //    try
+        //    {
+        //        var res = await ApiClient.Instance.PutAsync<object, ApiResponseDTO>($"DonDatHang/{_selectedMaDonHang}/{hanhDong}", new { });
+        //        if (res != null && res.ThanhCong)
+        //        {
+        //            ShowMessage("✔ " + res.ThongBao, false);
+        //            LoadDanhSachDonHang(); LamTrongForm();
+        //        }
+        //        else ShowMessage(res?.ThongBao ?? "Thao tác thất bại!", true);
+        //    }
+        //    catch (Exception ex) { ShowMessage("Lỗi kết nối: " + GetDeepErrorMessage(ex), true); }
+        //}
+
         private async Task ThayDoiTrangThaiDon(string hanhDong)
         {
             try
@@ -521,9 +536,27 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
                 if (res != null && res.ThanhCong)
                 {
                     ShowMessage("✔ " + res.ThongBao, false);
-                    LoadDanhSachDonHang(); LamTrongForm();
+                    LoadDanhSachDonHang();
+
+                    // --- BẮT ĐẦU ĐOẠN SỬA ---
+                    // Không gọi LamTrongForm() nữa. 
+                    // Thay vào đó, cập nhật ngay biến trạng thái trên màn hình
+                    if (hanhDong == "huy")
+                    {
+                        _currentTrangThai = 6;
+                        TxtTrangThai.Text = "Đã hủy";
+                    }
+                    else if (hanhDong == "duyet")
+                    {
+                        _currentTrangThai = 1;
+                        TxtTrangThai.Text = "Đã duyệt - Chờ SX";
+                    }
+
+                    // Gọi lại hàm kiểm tra để hệ thống tự động tàng hình nút và khóa form
+                    KiemTraTrangThaiKhoaForm();
+                    // --- KẾT THÚC ĐOẠN SỬA ---
                 }
-                else ShowMessage(res?.ThongBao ?? "Thao tác thất bại!", true);
+                else ShowMessage(res?.ThongBao ?? "Thao tác thất bại (Có thể do bạn không có quyền)!", true);
             }
             catch (Exception ex) { ShowMessage("Lỗi kết nối: " + GetDeepErrorMessage(ex), true); }
         }
