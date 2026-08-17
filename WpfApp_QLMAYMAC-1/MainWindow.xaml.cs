@@ -70,7 +70,7 @@ namespace WpfApp_QLMAYMAC_1
 
             SetVisible(MenuLoSanXuat, laAdmin || laQuanLySanXuat || laQuanLyKho);
 
-            SetVisible(MenuKhachHang, laQuanLyBanHang || laAdmin);
+            SetVisible(MenuKhachHang, laQuanLyBanHang || laAdmin || laQuanLyGiaoHang);
             SetVisible(MenuNguoiDaiDien, laQuanLyBanHang || laAdmin);
             SetVisible(MenuSDTcuaDoanhNghiep, laQuanLyBanHang || laAdmin);
             SetVisible(MenuDiaChicuaDoanhNghiep, laQuanLyBanHang || laAdmin);

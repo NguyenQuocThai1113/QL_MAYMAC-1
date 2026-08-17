@@ -40,7 +40,12 @@ namespace WpfApp_QLMAYMAC_1.Views.KhachHang
         public KhachHangView()
         {
             InitializeComponent();
-            this.Loaded += (s, e) => LoadDanhSach();
+            //this.Loaded += (s, e) => LoadDanhSach();
+            this.Loaded += (s, e) =>
+            {
+                PhanQuyenGiaoDien(); // Áp dụng quyền trước
+                LoadDanhSach();      // Rồi mới nạp dữ liệu
+            };
         }
 
         private async void LoadDanhSach(string? tuKhoa = null)
@@ -66,6 +71,38 @@ namespace WpfApp_QLMAYMAC_1.Views.KhachHang
             }
         }
 
+        private void PhanQuyenGiaoDien()
+        {
+            // 1. Quyền Xem màn hình ($XEM_KHACHHANG = $ADMIN, $BAN_HANG, $GIAO_HANG_QL)
+            bool coQuyenXem = PhienLamViec.VaiTro == "Admin - Admin" ||
+                              PhienLamViec.VaiTro == "Bán hàng - Quản lý" ||
+                              PhienLamViec.VaiTro == "Giao hàng - Quản lý";
+
+            RootPanel.IsEnabled = coQuyenXem;
+
+            // 2. Quyền Sửa form ($SUA_KHACHHANG = $ADMIN, $BAN_HANG)
+            bool coQuyenSua = PhienLamViec.VaiTro == "Admin - Admin" ||
+                              PhienLamViec.VaiTro == "Bán hàng - Quản lý";
+
+            // Khóa Input
+            TxtTenKH.IsEnabled = coQuyenSua;
+
+            // TxtMaSoThue không có trong file XAML hiện tại của cậu, nên tớ tạm bỏ qua.
+            // Nếu sau này thêm vào XAML, hãy nhớ gán TxtMaSoThue.IsEnabled = coQuyenSua;
+
+            // Khóa Nút Thao tác
+            BtnThemMoi.IsEnabled = coQuyenSua;
+            BtnLuu.IsEnabled = coQuyenSua;
+            BtnXoaKhachHang.IsEnabled = coQuyenSua; // Tên nút trong XAML là BtnXoaKhachHang
+
+            // Tooltip
+            if (!coQuyenSua)
+            {
+                BtnLuu.ToolTip = "Bạn không có quyền Thêm/Sửa Khách hàng.";
+                BtnXoaKhachHang.ToolTip = "Bạn không có quyền Xóa Khách hàng.";
+            }
+        }
+
         // --- TÌM KIẾM & LÀM MỚI ---
         private void BtnTimKiem_Click(object sender, RoutedEventArgs e) => LoadDanhSach(TxtTimKiem.Text.Trim());
         private void TxtTimKiem_KeyDown(object sender, KeyEventArgs e) { if (e.Key == Key.Enter) LoadDanhSach(TxtTimKiem.Text.Trim()); }
@@ -86,7 +123,14 @@ namespace WpfApp_QLMAYMAC_1.Views.KhachHang
                 TxtTenKH.Text = row.TenKH;
                 TxtTongSoDon.Text = row.TongSoDonDaDat.ToString();
 
-                PanelThaoTac.IsEnabled = true;
+                //PanelThaoTac.IsEnabled = true;
+                bool coQuyenSua = PhienLamViec.VaiTro == "Admin - Admin" ||
+                                  PhienLamViec.VaiTro == "Bán hàng - Quản lý";
+
+                // Chỉ bật nút Xóa (trong PanelThaoTac) khi có quyền VÀ đã chọn KH
+                PanelThaoTac.IsEnabled = coQuyenSua;
+                BtnXoaKhachHang.IsEnabled = coQuyenSua;
+
                 ShowMessage($"Đang chọn khách hàng: {row.TenKH}", false);
             }
         }
@@ -102,7 +146,10 @@ namespace WpfApp_QLMAYMAC_1.Views.KhachHang
             TxtTenKH.Clear();
             TxtTongSoDon.Text = "0";
 
+            //PanelThaoTac.IsEnabled = false;
             PanelThaoTac.IsEnabled = false;
+            BtnXoaKhachHang.IsEnabled = false;
+
             ShowMessage("Hãy nhập tên Khách hàng/Doanh nghiệp và nhấn Lưu Dữ Liệu.", false);
         }
 
