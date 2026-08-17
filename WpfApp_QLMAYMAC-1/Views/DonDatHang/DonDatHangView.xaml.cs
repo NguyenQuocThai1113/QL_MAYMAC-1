@@ -13,48 +13,40 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
 {
     public partial class DonDatHangView : UserControl
     {
-        // =========================================================================
-        // 1. CÁC CLASS WRAPPER ĐỂ ĐỌC DỮ LIỆU TỪ BACKEND
-        // =========================================================================
+        // 1. WRAPPERS
         public class DonDatHangListResponse { public bool ThanhCong { get; set; } public string ThongBao { get; set; } = ""; public List<DonDatHangDTO> Data { get; set; } = new List<DonDatHangDTO>(); }
         public class DonDatHangDetailResponse { public bool ThanhCong { get; set; } public string ThongBao { get; set; } = ""; public DonDatHangDetailData Data { get; set; } = new DonDatHangDetailData(); }
         public class KhachHangComboResponse { public bool ThanhCong { get; set; } public List<KhachHangComboDTO> Data { get; set; } = new List<KhachHangComboDTO>(); }
         public class ApiResponseDTO { public bool ThanhCong { get; set; } public string ThongBao { get; set; } = ""; }
 
-        // =========================================================================
-        // 2. DTO GỬI LÊN SERVER (KHỚP 100% CẤU TRÚC BACKEND[cite: 48])
-        // =========================================================================
-        public class DonDatHangCreateRequest // Tương đương TaoDonHangRequest
+        // 2. REQUEST DTOs
+        public class DonDatHangCreateRequest
         {
             public int MaKh { get; set; }
             public string NguoiLapDonId { get; set; } = "";
             public string TenNguoiDaiDien { get; set; } = "";
             public string SoDienThoai { get; set; } = "";
-            //public string DiaChiGiao { get; set; } = "";
             public DateTime NgayHenGiao { get; set; }
             public List<ChiTietDonDatHangRequest> ChiTiets { get; set; } = new List<ChiTietDonDatHangRequest>();
         }
 
-        public class DonDatHangUpdateRequest // Form update Backend cũng dùng chung TaoDonHangRequest[cite: 48]
+        public class DonDatHangUpdateRequest
         {
             public int MaKh { get; set; }
             public string NguoiLapDonId { get; set; } = "";
             public string TenNguoiDaiDien { get; set; } = "";
             public string SoDienThoai { get; set; } = "";
-            //public string DiaChiGiao { get; set; } = "";
             public DateTime NgayHenGiao { get; set; }
             public List<ChiTietDonDatHangRequest> ChiTiets { get; set; } = new List<ChiTietDonDatHangRequest>();
         }
 
-        public class ChiTietDonDatHangRequest // Tương đương ChiTietDonHangRequest[cite: 48]
+        public class ChiTietDonDatHangRequest
         {
             public string MaSpct { get; set; } = "";
             public int SoLuong { get; set; }
         }
 
-        // =========================================================================
-        // 3. DATA MODELS HIỂN THỊ GIAO DIỆN (KHỚP VỚI KẾT QUẢ GET[cite: 48])
-        // =========================================================================
+        // 3. DATA MODELS
         public class DonDatHangDTO
         {
             public string MaDonHang { get; set; } = "";
@@ -85,7 +77,6 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
             public string TenKh { get; set; } = "";
             public string TenNguoiDaiDien { get; set; } = "";
             public string SoDienThoai { get; set; } = "";
-            //public string DiaChiGiaoHang { get; set; } = "";
             public DateTime NgayHenGiao { get; set; }
             public byte TrangThai { get; set; }
             public List<ChiTietDonDTO>? ChiTiets { get; set; }
@@ -99,8 +90,6 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
             public int SoLuongDaGiao { get; set; }
         }
 
-        // COMBOBOX DTO (Sửa lại tên biến để match với API SanPham/SanPhamChiTiet)
-        // COMBOBOX DTO (Cập nhật để hứng dữ liệu danh sách con từ API)
         public class KhachHangComboDTO
         {
             public int MaKh { get; set; }
@@ -116,13 +105,11 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
         public class LoaiSanPhamComboDTO { public int MaLoai { get; set; } public string TenLoai { get; set; } = ""; }
         public class SanPhamComboDTO { public string MaSp { get; set; } = ""; public string TenSp { get; set; } = ""; public int MaLoai { get; set; } }
         public class SanPhamChiTietComboDTO { public string MaSpct { get; set; } = ""; public string TenSpct { get; set; } = ""; public string MaSp { get; set; } = ""; }
-        // =========================================================================
-        // 4. KHAI BÁO BIẾN & KHỞI TẠO
-        // =========================================================================
+
+        // 4. BIẾN
         private string _selectedMaDonHang = "";
         private byte _currentTrangThai = 0;
         private ObservableCollection<ChiTietDonDTO> _tempChiTiets = new ObservableCollection<ChiTietDonDTO>();
-
         private List<SanPhamComboDTO> _allSanPhams = new List<SanPhamComboDTO>();
         private List<SanPhamChiTietComboDTO> _allSpcts = new List<SanPhamChiTietComboDTO>();
 
@@ -130,22 +117,74 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
         {
             InitializeComponent();
             DgChiTietDon.ItemsSource = _tempChiTiets;
-
-            //Ngày hẹn giao không được chọn ngày trong quá khứ
             DpNgayHenGiao.BlackoutDates.Add(new CalendarDateRange(DateTime.MinValue, DateTime.Today.AddDays(-1)));
 
             this.Loaded += async (s, e) =>
             {
+                // Gọi ngay khi load để chặn từ đầu
+                DanhGiaQuyenVaTrangThai();
+
                 await LoadComboboxes();
                 LoadDanhSachDonHang();
             };
         }
 
+        // =========================================================================
+        // HÀM XỬ LÝ PHÂN QUYỀN VÀ TRẠNG THÁI (GỘP CHUNG)
+        // =========================================================================
+        private void DanhGiaQuyenVaTrangThai()
+        {
+            // 1. Đánh giá Quyền người dùng (từ Script)
+            bool coQuyenXem = PhienLamViec.VaiTro == "Admin - Admin" ||
+                              PhienLamViec.VaiTro == "Bán hàng - Quản lý" ||
+                              PhienLamViec.VaiTro == "Kho - Quản lý" ||
+                              PhienLamViec.VaiTro == "Giao hàng - Quản lý";
+
+            bool coQuyenSua = PhienLamViec.VaiTro == "Admin - Admin" ||
+                              PhienLamViec.VaiTro == "Bán hàng - Quản lý";
+
+            bool laAdmin = PhienLamViec.VaiTro == "Admin - Admin";
+
+            // Khóa RootPanel nếu không có quyền Xem
+            RootPanel.IsEnabled = coQuyenXem;
+
+            // 2. Đánh giá Trạng thái Đơn hàng
+            bool laChuaDuyet = (_currentTrangThai == 0);
+            bool laTaoMoi = string.IsNullOrEmpty(_selectedMaDonHang);
+
+            // LOGIC KẾT HỢP: Để được sửa form (Input + Nút Lưu), phải: Có quyền sửa AND (Đang tạo mới OR Đơn chưa duyệt)
+            bool choPhepSua = coQuyenSua && laChuaDuyet;
+
+            // 3. Khóa Form Nhập Liệu
+            CmbKhachHang.IsEnabled = coQuyenSua && laTaoMoi; // Khách hàng chỉ chọn lúc tạo mới
+            CmbNguoiDaiDien.IsEnabled = choPhepSua;
+            CmbSoDienThoai.IsEnabled = choPhepSua;
+            DpNgayHenGiao.IsEnabled = choPhepSua;
+
+            // 4. Khóa khu vực thêm sản phẩm
+            PanelThemSanPham.IsEnabled = choPhepSua;
+            BtnThemSPVaoDon.IsEnabled = choPhepSua;
+
+            // Vô hiệu hóa cái DataGrid để cấm nhấn nút xóa thùng rác bên trong nếu không cho phép sửa
+            DgChiTietDon.IsEnabled = choPhepSua;
+
+            // 5. Nút Thao Tác Cơ Bản
+            BtnThemMoi.IsEnabled = coQuyenSua;
+            BtnLuu.IsEnabled = choPhepSua;
+
+            // 6. Nút Thao Tác Quản Lý (Duyệt / Hủy)
+            // Không được duyệt/hủy khi đang ở chế độ Tạo Mới form rỗng
+            BtnDuyetDon.IsEnabled = laAdmin && laChuaDuyet && !laTaoMoi;
+            BtnHuyDon.IsEnabled = coQuyenSua && laChuaDuyet && !laTaoMoi;
+        }
+
+        // =========================================================================
+        // LOAD DỮ LIỆU
+        // =========================================================================
         private async Task LoadComboboxes()
         {
             try
             {
-                // Thêm tiền tố 
                 var tKH = ApiClient.Instance.GetAsync<KhachHangComboResponse>("DonDatHang/khach-hang");
                 var tLoai = ApiClient.Instance.GetAsync<List<LoaiSanPhamComboDTO>>("loaisanpham");
                 var tSP = ApiClient.Instance.GetAsync<List<SanPhamComboDTO>>("sanpham");
@@ -160,26 +199,43 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
             }
             catch (Exception ex) { ShowMessage("Lỗi tải dữ liệu mẫu: " + GetDeepErrorMessage(ex), true); }
         }
+
+        private async void LoadDanhSachDonHang()
+        {
+            try
+            {
+                string endpoint = "DonDatHang?";
+                string tuKhoa = TxtTimKiem.Text.Trim();
+
+                if (!string.IsNullOrWhiteSpace(tuKhoa)) endpoint += $"tuKhoa={Uri.EscapeDataString(tuKhoa)}&";
+                if (CmbLocTrangThai.SelectedValue != null && CmbLocTrangThai.SelectedValue.ToString() != "")
+                    endpoint += $"trangThai={CmbLocTrangThai.SelectedValue}&";
+
+                var res = await ApiClient.Instance.GetAsync<DonDatHangListResponse>(endpoint.TrimEnd('?', '&'));
+                if (res != null && res.ThanhCong) DgDonHang.ItemsSource = res.Data;
+            }
+            catch (Exception ex) { ShowMessage("Lỗi tải danh sách Đơn: " + GetDeepErrorMessage(ex), true); }
+        }
+
+        // =========================================================================
+        // SỰ KIỆN GIAO DIỆN
+        // =========================================================================
         private void CmbKhachHang_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (CmbKhachHang.SelectedItem is KhachHangComboDTO kh)
             {
                 CmbNguoiDaiDien.ItemsSource = kh.NguoiDaiDien;
                 CmbSoDienThoai.ItemsSource = kh.SoDienThoai;
-                //CmbDiaChiGiao.ItemsSource = kh.DiaChi;
-
-                // Tự động chọn giá trị đầu tiên nếu có để người dùng không phải click tay
                 if (kh.NguoiDaiDien.Count > 0) CmbNguoiDaiDien.SelectedIndex = 0;
                 if (kh.SoDienThoai.Count > 0) CmbSoDienThoai.SelectedIndex = 0;
-                //if (kh.DiaChi.Count > 0) CmbDiaChiGiao.SelectedIndex = 0;
             }
             else
             {
                 CmbNguoiDaiDien.ItemsSource = null;
                 CmbSoDienThoai.ItemsSource = null;
-                //CmbDiaChiGiao.ItemsSource = null;
             }
         }
+
         private void CmbChonLoaiSP_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (CmbChonLoaiSP.SelectedValue is int maLoai)
@@ -209,23 +265,6 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
             }
         }
 
-        private async void LoadDanhSachDonHang()
-        {
-            try
-            {
-                string endpoint = "DonDatHang?";
-                string tuKhoa = TxtTimKiem.Text.Trim();
-
-                if (!string.IsNullOrWhiteSpace(tuKhoa)) endpoint += $"tuKhoa={Uri.EscapeDataString(tuKhoa)}&";
-                if (CmbLocTrangThai.SelectedValue != null && CmbLocTrangThai.SelectedValue.ToString() != "")
-                    endpoint += $"trangThai={CmbLocTrangThai.SelectedValue}&";
-
-                var res = await ApiClient.Instance.GetAsync<DonDatHangListResponse>(endpoint.TrimEnd('?', '&'));
-                if (res != null && res.ThanhCong) DgDonHang.ItemsSource = res.Data;
-            }
-            catch (Exception ex) { ShowMessage("Lỗi tải danh sách Đơn: " + GetDeepErrorMessage(ex), true); }
-        }
-
         private void BtnTimKiem_Click(object sender, RoutedEventArgs e) => LoadDanhSachDonHang();
         private void TxtTimKiem_KeyDown(object sender, KeyEventArgs e) { if (e.Key == Key.Enter) LoadDanhSachDonHang(); }
         private void BoLoc_SelectionChanged(object sender, SelectionChangedEventArgs e) => LoadDanhSachDonHang();
@@ -233,7 +272,8 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
         private void BtnLamMoi_Click(object sender, RoutedEventArgs e)
         {
             TxtTimKiem.Clear(); CmbLocTrangThai.SelectedIndex = 0;
-            LoadDanhSachDonHang(); LamTrongForm();
+            LoadDanhSachDonHang();
+            LamTrongForm();
         }
 
         private async void DgDonHang_SelectionChanged(object sender, SelectionChangedEventArgs e)
@@ -255,7 +295,6 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
 
                         CmbNguoiDaiDien.SelectedValue = data.TenNguoiDaiDien;
                         CmbSoDienThoai.SelectedValue = data.SoDienThoai;
-                        //CmbDiaChiGiao.SelectedValue = data.DiaChiGiaoHang;
                         DpNgayHenGiao.SelectedDate = data.NgayHenGiao;
 
                         _tempChiTiets.Clear();
@@ -264,35 +303,13 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
                             foreach (var item in data.ChiTiets) _tempChiTiets.Add(item);
                         }
 
-                        KiemTraTrangThaiKhoaForm();
+                        // Đánh giá lại form sau khi click
+                        DanhGiaQuyenVaTrangThai();
                         ShowMessage($"Đang xem chi tiết Đơn: {_selectedMaDonHang}", false);
                     }
                 }
                 catch (Exception ex) { ShowMessage("Lỗi xem chi tiết: " + GetDeepErrorMessage(ex), true); }
             }
-        }
-
-        private void KiemTraTrangThaiKhoaForm()
-        {
-            bool laChuaDuyet = (_currentTrangThai == 0);
-
-            // Kiểm tra xem đang tạo mới (mã rỗng) hay đang xem/sửa (có mã)
-            bool laTaoMoi = string.IsNullOrEmpty(_selectedMaDonHang);
-
-            BannerKhoaDon.Visibility = laChuaDuyet ? Visibility.Collapsed : Visibility.Visible;
-
-            // Chỉ kích hoạt ComboBox Khách Hàng khi đang tạo đơn mới
-            CmbKhachHang.IsEnabled = laTaoMoi;
-
-            CmbNguoiDaiDien.IsEnabled = laChuaDuyet;
-            CmbSoDienThoai.IsEnabled = laChuaDuyet;
-            DpNgayHenGiao.IsEnabled = laChuaDuyet;
-            PanelThemSanPham.Visibility = laChuaDuyet ? Visibility.Visible : Visibility.Collapsed;
-            BtnLuu.IsEnabled = laChuaDuyet;
-            BtnLuu.Background = laChuaDuyet ? new SolidColorBrush(Color.FromRgb(37, 99, 235)) : Brushes.Gray;
-
-            PanelThaoTac.IsEnabled = laChuaDuyet;
-            PanelThaoTac.Visibility = laChuaDuyet ? Visibility.Visible : Visibility.Collapsed;
         }
 
         private void BtnThemMoi_Click(object sender, RoutedEventArgs e) => LamTrongForm();
@@ -308,7 +325,6 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
             CmbKhachHang.SelectedIndex = -1;
             CmbNguoiDaiDien.SelectedIndex = -1;
             CmbSoDienThoai.SelectedIndex = -1;
-            //CmbDiaChiGiao.SelectedIndex = -1;
             DpNgayHenGiao.SelectedDate = DateTime.Now.AddDays(7);
 
             CmbChonLoaiSP.SelectedIndex = -1;
@@ -318,37 +334,26 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
             _tempChiTiets.Clear();
             TxtSoLuongDat.Clear();
 
-            KiemTraTrangThaiKhoaForm();
-            PanelThaoTac.Visibility = Visibility.Collapsed;
+            // Đánh giá lại quyền lúc xóa trắng form
+            DanhGiaQuyenVaTrangThai();
 
-            ShowMessage("Nhập thông tin Đơn hàng và chọn SP để Thêm vào danh sách trước khi Lưu.", false);
+            ShowMessage("Sẵn sàng tạo Đơn hàng mới.", false);
         }
 
+        // =========================================================================
+        // THAO TÁC DATA
+        // =========================================================================
         private void BtnThemSPVaoDon_Click(object sender, RoutedEventArgs e)
         {
             if (CmbChonSPCT.SelectedValue == null) { ShowMessage("Vui lòng chọn Biến thể (Màu & Size)!", true); return; }
             string input = TxtSoLuongDat.Text.Trim();
 
-            // 1. Chặn chữ cái, ký tự lạ và số thập phân
-            if (!int.TryParse(input, out int sl))
+            if (!int.TryParse(input, out int sl) || sl <= 0 || sl >= 100000)
             {
-                ShowMessage("Số lượng đặt không hợp lệ! Vui lòng chỉ nhập số nguyên (không chứa chữ hoặc thập phân).", true);
+                ShowMessage("Số lượng đặt không hợp lệ (Phải là số nguyên > 0 và < 100.000)!", true);
                 return;
             }
 
-            // 2. Chặn số âm và số 0
-            if (sl <= 0)
-            {
-                ShowMessage("Số lượng đặt phải lớn hơn 0!", true);
-                return;
-            }
-
-            // 3. Chặn số từ 100.000 trở lên (Bạn có thể tự chỉnh con số này phù hợp với nghiệp vụ thực tế)
-            if (sl >= 100000)
-            {
-                ShowMessage("Số lượng đặt vượt quá giới hạn cho phép (phải nhỏ hơn 100 nghìn)!", true);
-                return;
-            }
             string maSpct = CmbChonSPCT.SelectedValue.ToString() ?? "";
             string tenSpct = ((SanPhamChiTietComboDTO)CmbChonSPCT.SelectedItem).TenSpct;
 
@@ -370,35 +375,26 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
                 });
                 ShowMessage($"Đã thêm {tenSpct} vào danh sách đơn.", false);
             }
-
             TxtSoLuongDat.Clear();
         }
 
-        // Xóa 1 SKU khỏi danh sách tạm bằng nút trên từng dòng (icon thùng rác)
         private void BtnXoaChiTiet_Click(object sender, RoutedEventArgs e)
         {
+            // Do Grid bị disable nếu không có quyền sửa, nên sự kiện này chỉ chạy được khi hợp lệ
             if (sender is Button btn && btn.Tag is ChiTietDonDTO item)
             {
-                XoaChiTietKhoiDanhSach(item);
-            }
-        }
+                if (item.SoLuongDaGiao > 0)
+                {
+                    ShowMessage($"Không thể xóa SKU '{item.TenSPCT}' vì đã có số lượng được giao!", true);
+                    return;
+                }
 
-
-
-        private void XoaChiTietKhoiDanhSach(ChiTietDonDTO item)
-        {
-            // Nếu đơn đã được xem chi tiết và có SL đã giao > 0 thì không cho xóa (tránh lệch dữ liệu đã giao)
-            if (item.SoLuongDaGiao > 0)
-            {
-                ShowMessage($"Không thể xóa SKU '{item.TenSPCT}' vì đã có số lượng được giao!", true);
-                return;
-            }
-
-            if (MessageBox.Show($"Xác nhận xóa SKU '{item.TenSPCT}' khỏi danh sách đơn hàng?", "Xác nhận xóa",
-                MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
-            {
-                _tempChiTiets.Remove(item);
-                ShowMessage($"Đã xóa '{item.TenSPCT}' khỏi danh sách đơn.", false);
+                if (MessageBox.Show($"Xác nhận xóa SKU '{item.TenSPCT}' khỏi danh sách đơn hàng?", "Xác nhận xóa",
+                    MessageBoxButton.YesNo, MessageBoxImage.Question) == MessageBoxResult.Yes)
+                {
+                    _tempChiTiets.Remove(item);
+                    ShowMessage($"Đã xóa '{item.TenSPCT}' khỏi danh sách đơn.", false);
+                }
             }
         }
 
@@ -407,25 +403,22 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
             if (CmbKhachHang.SelectedValue == null) { ShowMessage("Vui lòng chọn Khách Hàng!", true); return; }
             if (CmbNguoiDaiDien.SelectedValue == null) { ShowMessage("Vui lòng chọn người nhận hàng!", true); return; }
             if (CmbSoDienThoai.SelectedValue == null) { ShowMessage("Vui lòng chọn số điện thoại!", true); return; }
-            //if (CmbDiaChiGiao.SelectedValue == null) { ShowMessage("Vui lòng chọn địa chỉ giao hàng!", true); return; }
-            if (DpNgayHenGiao.SelectedDate == null) { ShowMessage("Vui lòng chọn ngày hẹn giao!", true); return; }
-            if (DpNgayHenGiao.SelectedDate.Value.Date < DateTime.Today)
+            if (DpNgayHenGiao.SelectedDate == null || DpNgayHenGiao.SelectedDate.Value.Date < DateTime.Today)
             {
-                ShowMessage("Ngày hẹn giao không được nhỏ hơn ngày hiện tại!", true);
-                return;
+                ShowMessage("Ngày hẹn giao không hợp lệ!", true); return;
             }
+
             if (_tempChiTiets.Count == 0 && CmbChonSPCT.SelectedValue != null && int.TryParse(TxtSoLuongDat.Text, out int slTam) && slTam > 0)
             {
                 BtnThemSPVaoDon_Click(null!, null!);
             }
 
-            if (_tempChiTiets.Count == 0) { ShowMessage("Đơn đặt hàng phải có ít nhất 1 sản phẩm! Hãy bấm nút '⬇️ Thêm vào đơn'.", true); return; }
+            if (_tempChiTiets.Count == 0) { ShowMessage("Đơn đặt hàng phải có ít nhất 1 sản phẩm!", true); return; }
 
             try
             {
                 BtnLuu.IsEnabled = false; BtnLuu.Content = "⏳ Đang gửi dữ liệu...";
 
-                // Lấy mã nhân viên lập đơn từ session/phiên làm việc thực tế
                 string maNV = PhienLamViec.MaNhanVien ?? PhienLamViec.TenDangNhap ?? "";
                 if (string.IsNullOrEmpty(maNV))
                 {
@@ -434,7 +427,6 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
                 }
 
                 int maKh = (int)CmbKhachHang.SelectedValue;
-
                 var listChiTietsMapped = _tempChiTiets.Select(x => new ChiTietDonDatHangRequest
                 {
                     MaSpct = x.MaSpct,
@@ -449,8 +441,7 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
                         MaKh = maKh,
                         TenNguoiDaiDien = CmbNguoiDaiDien.SelectedValue.ToString() ?? "",
                         SoDienThoai = CmbSoDienThoai.SelectedValue.ToString() ?? "",
-                        //DiaChiGiao = CmbDiaChiGiao.SelectedValue.ToString() ?? "",
-                        NgayHenGiao = DpNgayHenGiao.SelectedDate.Value, // Gửi DateTime thay vì string
+                        NgayHenGiao = DpNgayHenGiao.SelectedDate.Value,
                         NguoiLapDonId = maNV,
                         ChiTiets = listChiTietsMapped
                     };
@@ -458,8 +449,11 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
                     var res = await ApiClient.Instance.PostAsync<object, ApiResponseDTO>("DonDatHang", reqCreate);
                     if (res != null && res.ThanhCong)
                     {
-                        ShowMessage("✔ " + res.ThongBao, false);
-                        LoadDanhSachDonHang(); LamTrongForm();
+                        ShowMessage("✔ Đơn hàng mới đã được tạo. Vui lòng chọn lại đơn hàng trên lưới danh sách để Duyệt/Hủy.", false);
+                        LoadDanhSachDonHang();
+
+                        // Đưa về trạng thái rỗng để khóa nút Duyệt/Hủy, chờ người dùng click chọn lại.
+                        LamTrongForm();
                     }
                     else ShowMessage(res?.ThongBao ?? "Lỗi tạo Đơn hàng!", true);
                 }
@@ -471,7 +465,6 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
                         MaKh = maKh,
                         TenNguoiDaiDien = CmbNguoiDaiDien.SelectedValue.ToString() ?? "",
                         SoDienThoai = CmbSoDienThoai.SelectedValue.ToString() ?? "",
-                       //DiaChiGiao = CmbDiaChiGiao.SelectedValue.ToString() ?? "",
                         NgayHenGiao = DpNgayHenGiao.SelectedDate.Value,
                         NguoiLapDonId = maNV,
                         ChiTiets = listChiTietsMapped
@@ -488,9 +481,7 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
             }
             catch (Exception ex)
             {
-                string deepError = GetDeepErrorMessage(ex);
-                ShowMessage("Lỗi kết nối: " + deepError, true);
-                MessageBox.Show($"Chi tiết lỗi từ hệ thống:\n\n{deepError}", "Chẩn đoán Lỗi API", MessageBoxButton.OK, MessageBoxImage.Error);
+                ShowMessage("Lỗi kết nối: " + GetDeepErrorMessage(ex), true);
             }
             finally { BtnLuu.IsEnabled = true; BtnLuu.Content = "💾 Lưu Đơn Hàng"; }
         }
@@ -513,21 +504,6 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
             }
         }
 
-        //private async Task ThayDoiTrangThaiDon(string hanhDong)
-        //{
-        //    try
-        //    {
-        //        var res = await ApiClient.Instance.PutAsync<object, ApiResponseDTO>($"DonDatHang/{_selectedMaDonHang}/{hanhDong}", new { });
-        //        if (res != null && res.ThanhCong)
-        //        {
-        //            ShowMessage("✔ " + res.ThongBao, false);
-        //            LoadDanhSachDonHang(); LamTrongForm();
-        //        }
-        //        else ShowMessage(res?.ThongBao ?? "Thao tác thất bại!", true);
-        //    }
-        //    catch (Exception ex) { ShowMessage("Lỗi kết nối: " + GetDeepErrorMessage(ex), true); }
-        //}
-
         private async Task ThayDoiTrangThaiDon(string hanhDong)
         {
             try
@@ -538,9 +514,6 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
                     ShowMessage("✔ " + res.ThongBao, false);
                     LoadDanhSachDonHang();
 
-                    // --- BẮT ĐẦU ĐOẠN SỬA ---
-                    // Không gọi LamTrongForm() nữa. 
-                    // Thay vào đó, cập nhật ngay biến trạng thái trên màn hình
                     if (hanhDong == "huy")
                     {
                         _currentTrangThai = 6;
@@ -552,9 +525,7 @@ namespace WpfApp_QLMAYMAC_1.Views.DonDatHang
                         TxtTrangThai.Text = "Đã duyệt - Chờ SX";
                     }
 
-                    // Gọi lại hàm kiểm tra để hệ thống tự động tàng hình nút và khóa form
-                    KiemTraTrangThaiKhoaForm();
-                    // --- KẾT THÚC ĐOẠN SỬA ---
+                    DanhGiaQuyenVaTrangThai();
                 }
                 else ShowMessage(res?.ThongBao ?? "Thao tác thất bại (Có thể do bạn không có quyền)!", true);
             }

@@ -7,7 +7,7 @@
              d:DesignHeight="750" d:DesignWidth="1200"
              Background="White">
 
-    <Grid Margin="20">
+    <Grid x:Name="RootPanel" Margin="20">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="6*"/>
             <!-- Cột Danh sách Đơn hàng -->
@@ -39,8 +39,8 @@
                         <ComboBoxItem Content="6: Đã hủy" Tag="6"/>
                     </ComboBox>
 
-                    <Button Content="🔍 Tìm" Width="60" Height="32" Background="#2563EB" Foreground="White" FontWeight="SemiBold" BorderThickness="0" Click="BtnTimKiem_Click" Margin="0,0,8,5"/>
-                    <Button Content="🔄 Mới" Width="60" Height="32" Background="#E2E8F0" Click="BtnLamMoi_Click" Margin="0,0,0,5"/>
+                    <Button x:Name="BtnTimKiem" Content="🔍 Tìm" Width="60" Height="32" Background="#2563EB" Foreground="White" FontWeight="SemiBold" BorderThickness="0" Click="BtnTimKiem_Click" Margin="0,0,8,5"/>
+                    <Button x:Name="BtnLamMoiBoLoc" Content="🔄 Mới" Width="60" Height="32" Background="#E2E8F0" Click="BtnLamMoi_Click" Margin="0,0,0,5"/>
                 </WrapPanel>
             </StackPanel>
 
@@ -50,7 +50,6 @@
                       Background="White" RowHeight="35" SelectionChanged="DgDonHang_SelectionChanged">
                 <DataGrid.Columns>
                     <DataGridTextColumn Header="Mã Đơn Hàng" Binding="{Binding MaDonHang}" Width="110" FontWeight="Bold"/>
-                    <!-- ĐÃ SỬA: Binding TenKh -->
                     <DataGridTextColumn Header="Khách Hàng" Binding="{Binding TenKh}" Width="*"/>
                     <DataGridTextColumn Header="Ngày Hẹn Giao" Binding="{Binding NgayHenGiaoDisplay}" Width="100"/>
                     <DataGridTextColumn Header="SL Đặt" Binding="{Binding TongSoLuongDat}" Width="60"/>
@@ -66,10 +65,6 @@
         <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="5,0,0,0">
                 <TextBlock Text="--- THÔNG TIN CHUNG ĐƠN HÀNG ---" FontSize="14" FontWeight="Bold" Foreground="#2563EB" Margin="0,0,0,12"/>
-
-                <Border x:Name="BannerKhoaDon" Background="#FEF2F2" BorderBrush="#F87171" BorderThickness="1" CornerRadius="4" Padding="10" Margin="0,0,0,10" Visibility="Collapsed">
-                    <TextBlock Text="🔒 Đơn hàng này đã được duyệt hoặc đang xử lý. Hệ thống khóa chức năng chỉnh sửa thông tin!" Foreground="#DC2626" FontWeight="SemiBold" TextWrapping="Wrap"/>
-                </Border>
 
                 <Grid Margin="0,0,0,10">
                     <Grid.ColumnDefinitions>
@@ -95,7 +90,6 @@
                     </Grid.ColumnDefinitions>
                     <StackPanel Grid.Column="0">
                         <TextBlock Text="Khách Hàng (Doanh nghiệp) *:" Margin="0,0,0,4"/>
-                        <!-- ĐÃ SỬA: Binding theo đúng JSON -->
                         <ComboBox x:Name="CmbKhachHang" Height="32" Padding="6,4" DisplayMemberPath="TenKh" SelectedValuePath="MaKh" SelectionChanged="CmbKhachHang_SelectionChanged"/>
                     </StackPanel>
                     <StackPanel Grid.Column="2">
@@ -104,7 +98,6 @@
                     </StackPanel>
                 </Grid>
 
-                <!-- ĐÃ THÊM: Input Người Đại Diện và Số Điện Thoại -->
                 <Grid Margin="0,0,0,10">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*"/>
@@ -121,8 +114,6 @@
                     </StackPanel>
                 </Grid>
 
-                <!--<TextBlock Text="Địa chỉ giao hàng *:" Margin="0,0,0,4"/>
-                <ComboBox x:Name="CmbDiaChiGiao" Height="32" Padding="6,4" DisplayMemberPath="DiaChi" SelectedValuePath="DiaChi" Margin="0,0,0,15"/>-->
                 <TextBlock Text="--- CHỌN SẢN PHẨM ĐẶT HÀNG ---" FontSize="14" FontWeight="Bold" Foreground="#2563EB" Margin="0,0,0,8"/>
 
                 <Border x:Name="PanelThemSanPham" Background="#F8FAFC" BorderBrush="#E2E8F0" BorderThickness="1" CornerRadius="4" Padding="10" Margin="0,0,0,10">
@@ -139,7 +130,6 @@
                             </StackPanel>
                             <StackPanel Grid.Column="2">
                                 <TextBlock Text="2. Sản phẩm gốc:" Margin="0,0,0,4" FontSize="11" FontWeight="SemiBold"/>
-                                <!-- ĐÃ SỬA: Binding theo đúng DTO -->
                                 <ComboBox x:Name="CmbChonSanPham" Height="30" Padding="6,2" DisplayMemberPath="TenSp" SelectedValuePath="MaSp" SelectionChanged="CmbChonSanPham_SelectionChanged"/>
                             </StackPanel>
                         </Grid>
@@ -158,7 +148,7 @@
                                 <TextBox x:Name="TxtSoLuongDat" Height="30" Padding="6,0" VerticalContentAlignment="Center"/>
                             </StackPanel>
                             <StackPanel Grid.Column="2" VerticalAlignment="Bottom">
-                                <Button Content="⬇️ Thêm vào đơn" Height="30" Background="#10B981" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="BtnThemSPVaoDon_Click"/>
+                                <Button x:Name="BtnThemSPVaoDon" Content="⬇️ Thêm vào đơn" Height="30" Background="#10B981" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="BtnThemSPVaoDon_Click"/>
                             </StackPanel>
                         </Grid>
                     </StackPanel>
@@ -172,7 +162,6 @@
                     <DataGrid.Columns>
                         <DataGridTextColumn Header="Mã SKU" Binding="{Binding MaSpct}" Width="85"/>
                         <DataGridTextColumn Header="Tên Biến Thể" Binding="{Binding TenSPCT}" Width="*"/>
-                        <!-- ĐÃ SỬA: Binding chuẩn xác theo DTO backend -->
                         <DataGridTextColumn Header="SL Đặt" Binding="{Binding TongSoLuongDat}" Width="55"/>
                         <DataGridTextColumn Header="Đã Giao" Binding="{Binding SoLuongDaGiao}" Width="60"/>
                         <DataGridTemplateColumn Header="" Width="40">
@@ -187,8 +176,6 @@
                     </DataGrid.Columns>
                 </DataGrid>
 
-           
-
                 <TextBlock x:Name="TxtThongBao" FontWeight="Medium" TextWrapping="Wrap" Margin="0,0,0,10"/>
 
                 <!-- NHÓM NÚT LƯU & THÊM MỚI -->
@@ -197,8 +184,8 @@
                     <Button x:Name="BtnLuu" Content="💾 Lưu Đơn Hàng" Width="120" Height="35" Background="#2563EB" Foreground="White" FontWeight="Bold" BorderThickness="0" Click="BtnLuu_Click"/>
                 </StackPanel>
 
-                <!-- NÚT DUYỆT & HỦY ĐƠN -->
-                <Border x:Name="PanelThaoTac" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="0,12,0,0" IsEnabled="False" Visibility="Collapsed">
+                <!-- NÚT DUYỆT & HỦY ĐƠN (Luôn hiển thị panel, khóa nút) -->
+                <Border x:Name="PanelThaoTac" BorderBrush="#E2E8F0" BorderThickness="0,1,0,0" Padding="0,12,0,0">
                     <StackPanel>
                         <TextBlock Text="--- THAO TÁC QUẢN LÝ ---" FontSize="11" FontWeight="Bold" Foreground="#64748B" Margin="0,0,0,8"/>
                         <StackPanel Orientation="Horizontal">
