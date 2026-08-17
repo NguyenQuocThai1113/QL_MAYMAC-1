@@ -248,22 +248,21 @@ namespace WpfApp_QLMAYMAC_1.Views.LoSanXuat
             TxtMaDonHangReadOnly.Visibility = Visibility.Collapsed;
             CmbDonHang.SelectedIndex = -1;
 
+            // 1. LUÔN MẶC ĐỊNH LÀ CHƯA SẢN XUẤT (0) LÚC TẠO MỚI
             CmbTrangThaiSX.SelectedIndex = 0;
             TxtTrangThaiQC.Text = "Chưa kiểm định";
 
             BannerKhoaLo.Visibility = Visibility.Collapsed;
-            CmbTrangThaiSX.IsEnabled = true;
+
+            // 2. SỬA DÒNG NÀY THÀNH FALSE ĐỂ KHÓA COMBOBOX
+            CmbTrangThaiSX.IsEnabled = false;
+
             BtnLuu.IsEnabled = true;
             BtnLuu.Background = new SolidColorBrush(Color.FromRgb(37, 99, 235));
 
-            //PanelThemSKU.Visibility = Visibility.Visible;
             _tempChiTietLos.Clear();
-
-            //TxtSoLuong.Clear();
-            //DpNgayMay.SelectedDate = DateTime.Now;
             PanelThaoTac.IsEnabled = false;
 
-            //ShowMessage("Chọn Đơn hàng và thêm các SKU vào danh sách trước khi Lưu.", false);
             ShowMessage("Chọn Đơn hàng để tự động nạp danh sách Sản phẩm chi tiết trước khi Lưu.", false);
 
             var resDh = await ApiClient.Instance.GetAsync<DonDatHangListResponse>("DonDatHang?trangThai=1");
