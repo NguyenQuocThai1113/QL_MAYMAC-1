@@ -48,7 +48,40 @@ namespace WpfApp_QLMAYMAC_1.Views.PhieuNhap
         {
             InitializeComponent();
             DgChiTietPhieu.ItemsSource = _danhSachChiTiet;
-            this.Loaded += async (s, e) => { await LoadCombobox(); LoadDanhSach(); };
+            this.Loaded += async (s, e) =>
+            {
+                PhanQuyenGiaoDien(); // <--- Áp dụng phân quyền khi vừa mở view
+                await LoadCombobox();
+                LoadDanhSach();
+            };
+        }
+
+        private void PhanQuyenGiaoDien()
+        {
+            // 1. Quyền xem màn hình ($XEM_PHIEU = $ADMIN, $KHO, $GIAO_HANG_QL)
+            bool coQuyenXem = PhienLamViec.VaiTro == "Admin - Admin" ||
+                              PhienLamViec.VaiTro == "Kho - Quản lý" ||
+                              PhienLamViec.VaiTro == "Giao hàng - Quản lý";
+
+            RootPanel.IsEnabled = coQuyenXem;
+
+            // 2. Quyền tạo/thao tác phiếu nhập ($ADMIN, $KHO)
+            bool coQuyenThaoTac = PhienLamViec.VaiTro == "Admin - Admin" ||
+                                  PhienLamViec.VaiTro == "Kho - Quản lý";
+
+            // Khóa/Mở các control form lập phiếu bên phải
+            CmbLoaiNhan.IsEnabled = coQuyenThaoTac;
+            CmbPhieuGiao.IsEnabled = coQuyenThaoTac;
+            CmbMaLo.IsEnabled = coQuyenThaoTac;
+            TxtGhiChu.IsEnabled = coQuyenThaoTac;
+            CmbChonSPCT.IsEnabled = coQuyenThaoTac;
+            TxtSoLuong.IsEnabled = coQuyenThaoTac;
+            BtnLuu.IsEnabled = coQuyenThaoTac;
+
+            if (!coQuyenThaoTac)
+            {
+                BtnLuu.ToolTip = "Chỉ Admin và Quản lý Kho mới có quyền lập phiếu nhập.";
+            }
         }
 
         private async Task LoadCombobox()
@@ -166,22 +199,15 @@ namespace WpfApp_QLMAYMAC_1.Views.PhieuNhap
         private void BtnLamMoi_Click(object sender, RoutedEventArgs e)
         {
             TxtTimKiem.Clear();
-
             DpTuNgay.SelectedDate = null; DpDenNgay.SelectedDate = null;
             CmbLoaiNhan.SelectedIndex = -1; CmbMaLo.SelectedIndex = -1;
             CmbPhieuGiao.SelectedIndex = -1; TxtGhiChu.Clear();
             CmbChonSPCT.ItemsSource = null;
 
-            CmbLoaiNhan.IsEnabled = true;
+            // Áp dụng lại quy tắc phân quyền thay vì mở khóa hoàn toàn
+            PhanQuyenGiaoDien();
             PanelPhieuGiaoHoanTra.IsEnabled = true;
-            CmbPhieuGiao.IsEnabled = true;
-            CmbMaLo.IsEnabled = true;
-            TxtGhiChu.IsEnabled = true;
-            CmbChonSPCT.IsEnabled = true;
-            TxtSoLuong.IsEnabled = true;
             DgChiTietPhieu.IsEnabled = true;
-            TxtThongBao.IsEnabled = true;
-            BtnLuu.IsEnabled = true;
 
             _danhSachChiTiet.Clear(); TxtSoLuong.Clear();
             TxtMaPhieu.Text = "--- PN-ddmmyy-XXX ---";
