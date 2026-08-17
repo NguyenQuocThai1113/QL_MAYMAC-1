@@ -48,13 +48,55 @@ namespace WpfApp_QLMAYMAC_1.Views.SanPham
         private List<string> _selectedThietKes = new List<string>();
         private ObservableCollection<FileDinhKemTam> _danhSachFiles = new ObservableCollection<FileDinhKemTam>();
 
+        //public SanPhamView()
+        //{
+        //    InitializeComponent();
+        //    DgFiles.ItemsSource = _danhSachFiles;
+        //    this.Loaded += async (s, e) => { await LoadLoaiSanPham(); LoadDanhSach(); };
+        //}
         public SanPhamView()
         {
             InitializeComponent();
             DgFiles.ItemsSource = _danhSachFiles;
-            this.Loaded += async (s, e) => { await LoadLoaiSanPham(); LoadDanhSach(); };
+            this.Loaded += async (s, e) =>
+            {
+                PhanQuyenGiaoDien(); // <--- Áp dụng phân quyền khi vừa mở màn hình
+                await LoadLoaiSanPham();
+                LoadDanhSach();
+            };
         }
 
+        private void PhanQuyenGiaoDien()
+        {
+            // 1. Quyền xem màn hình ($XEM_SANPHAM = $ADMIN, $SAN_XUAT, $KIEM_DINH, $BAN_HANG)
+            bool coQuyenXem = PhienLamViec.VaiTro == "Admin - Admin" ||
+                              PhienLamViec.VaiTro == "Sản xuất - Quản lý" ||
+                              PhienLamViec.VaiTro == "Kiểm định Chất lượng - Quản lý" ||
+                              PhienLamViec.VaiTro == "Bán hàng - Quản lý";
+
+            RootPanel.IsEnabled = coQuyenXem;
+
+            // 2. Quyền thao tác form sản phẩm ($ADMIN_ONLY)
+            bool laAdmin = PhienLamViec.VaiTro == "Admin - Admin";
+
+            // Khóa/Mở toàn bộ các control nhập liệu bên cột phải (PanelForm tương ứng)
+            TxtTenSP.IsEnabled = laAdmin;
+            CmbLoaiSP.IsEnabled = laAdmin;
+            CmbDonVi.IsEnabled = laAdmin;
+            TxtMoTa.IsEnabled = laAdmin;
+            CmbTrangThai.IsEnabled = laAdmin;
+
+            // Khóa các nút chọn file, xóa file và nút lưu/tạo mới
+            // (Tìm các Button tương ứng trong XAML bằng tên hoặc gán trực tiếp nếu đã có name)
+            BtnThemMoi.IsEnabled = laAdmin;
+            BtnLuu.IsEnabled = laAdmin;
+
+            if (!laAdmin)
+            {
+                BtnLuu.ToolTip = "Chỉ Giám đốc/Admin mới có quyền thêm/sửa sản phẩm.";
+                BtnThemMoi.ToolTip = "Chỉ Giám đốc/Admin mới có quyền tạo form mới.";
+            }
+        }
         private async Task LoadLoaiSanPham()
         {
             try
@@ -96,10 +138,20 @@ namespace WpfApp_QLMAYMAC_1.Views.SanPham
             LoadDanhSach(TxtTimKiem.Text.Trim(), maLoai);
         }
 
+        //private void BtnLamMoi_Click(object sender, RoutedEventArgs e)
+        //{
+        //    TxtTimKiem.Clear(); CmbLocLoaiSP.SelectedIndex = 0;
+        //    LoadDanhSach(); LamTrongForm();
+        //}
+
         private void BtnLamMoi_Click(object sender, RoutedEventArgs e)
         {
             TxtTimKiem.Clear(); CmbLocLoaiSP.SelectedIndex = 0;
-            LoadDanhSach(); LamTrongForm();
+            LoadDanhSach();
+
+            // Đưa form về trống nhưng vẫn tuân thủ khóa theo phân quyền
+            LamTrongForm();
+            PhanQuyenGiaoDien();
         }
 
         private async void DgSanPham_SelectionChanged(object sender, SelectionChangedEventArgs e)

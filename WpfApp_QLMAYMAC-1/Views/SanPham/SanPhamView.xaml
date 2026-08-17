@@ -7,7 +7,7 @@
              d:DesignHeight="680" d:DesignWidth="1100"
              Background="White">
 
-    <Grid Margin="20">
+    <Grid x:Name="RootPanel" Margin="20">
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="6*"/>
             <ColumnDefinition Width="20"/>
