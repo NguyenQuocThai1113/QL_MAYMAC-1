@@ -35,11 +35,54 @@ namespace WpfApp_QLMAYMAC_1.Views.PhieuXuat
         private List<SkuTonKhoDTO> _listSkuHienTai = new();
         private string _selectedMaPhieu = "";
 
+        //public PhieuXuatView()
+        //{
+        //    InitializeComponent();
+        //    DgChiTietPhieu.ItemsSource = _danhSachChiTiet;
+        //    this.Loaded += async (s, e) => { await LoadCombobox(); LoadDanhSach(); };
+        //}
+
         public PhieuXuatView()
         {
             InitializeComponent();
             DgChiTietPhieu.ItemsSource = _danhSachChiTiet;
-            this.Loaded += async (s, e) => { await LoadCombobox(); LoadDanhSach(); };
+            this.Loaded += async (s, e) =>
+            {
+                PhanQuyenGiaoDien(); // <--- Áp dụng phân quyền khi vừa mở view
+                await LoadCombobox();
+                LoadDanhSach();
+            };
+        }
+
+        private void PhanQuyenGiaoDien()
+        {
+            // 1. Quyền xem màn hình ($XEM_PHIEU = $ADMIN, $KHO, $GIAO_HANG_QL)
+            bool coQuyenXem = PhienLamViec.VaiTro == "Admin - Admin" ||
+                              PhienLamViec.VaiTro == "Kho - Quản lý" ||
+                              PhienLamViec.VaiTro == "Giao hàng - Quản lý";
+
+            RootPanel.IsEnabled = coQuyenXem;
+
+            // 2. Quyền thao tác/tạo phiếu xuất ($ADMIN, $KHO)
+            bool coQuyenThaoTac = PhienLamViec.VaiTro == "Admin - Admin" ||
+                                  PhienLamViec.VaiTro == "Kho - Quản lý";
+
+            // Khóa/Mở các control form lập phiếu bên phải
+            CmbLoaiNhan.IsEnabled = coQuyenThaoTac;
+            CmbMaLo.IsEnabled = coQuyenThaoTac;
+            TxtGhiChu.IsEnabled = coQuyenThaoTac;
+            CmbChonSPCT.IsEnabled = coQuyenThaoTac;
+            TxtSoLuong.IsEnabled = coQuyenThaoTac;
+            BtnLuu.IsEnabled = coQuyenThaoTac;
+
+            // Khu vực thao tác quản lý bên trái (Hủy phiếu xuất)
+            PanelThaoTac.IsEnabled = coQuyenThaoTac;
+
+            if (!coQuyenThaoTac)
+            {
+                BtnLuu.ToolTip = "Chỉ Admin và Quản lý Kho mới có quyền tạo phiếu xuất kho.";
+                BtnHuyPhieu.ToolTip = "Chỉ Admin và Quản lý Kho mới có quyền hủy phiếu xuất.";
+            }
         }
 
         private async Task LoadCombobox()
@@ -92,21 +135,20 @@ namespace WpfApp_QLMAYMAC_1.Views.PhieuXuat
         {
             TxtTimKiem.Clear();
 
-            CmbLoaiNhan.IsEnabled = true;
-            CmbMaLo.IsEnabled = true;
-            TxtGhiChu.IsEnabled = true;
-            CmbChonSPCT.IsEnabled = true;
-            TxtSoLuong.IsEnabled = true;
+            // Gọi lại hàm phân quyền để đồng bộ trạng thái IsEnabled thay vì bật cứng true
+            PhanQuyenGiaoDien();
             DgChiTietPhieu.IsEnabled = true;
-            TxtThongBao.IsEnabled = true;
-            BtnLuu.IsEnabled = true;
 
             DpTuNgay.SelectedDate = null; DpDenNgay.SelectedDate = null;
             DgPhieuXuat.SelectedItem = null;
             CmbLoaiNhan.SelectedIndex = -1; CmbMaLo.SelectedIndex = -1;
             CmbChonSPCT.ItemsSource = null;
             TxtGhiChu.Clear(); _danhSachChiTiet.Clear(); TxtSoLuong.Clear();
-            _selectedMaPhieu = ""; PanelThaoTac.IsEnabled = false;
+            _selectedMaPhieu = "";
+
+            // PanelThaoTac sẽ được bật/tắt đúng chuẩn khi chọn dòng thay vì tự gán false
+            PanelThaoTac.IsEnabled = PhienLamViec.VaiTro == "Admin - Admin" || PhienLamViec.VaiTro == "Kho - Quản lý";
+
             TxtThongBao.Text = "";
             LoadDanhSach();
         }
@@ -125,7 +167,12 @@ namespace WpfApp_QLMAYMAC_1.Views.PhieuXuat
             if (DgPhieuXuat.SelectedItem is not PhieuXuatDTO row) return;
 
             _selectedMaPhieu = row.MaPhieu;
-            PanelThaoTac.IsEnabled = true;
+
+            // Chỉ mở Panel thao tác (Hủy phiếu) nếu có đúng quyền
+            bool coQuyenThaoTac = PhienLamViec.VaiTro == "Admin - Admin" ||
+                                  PhienLamViec.VaiTro == "Kho - Quản lý";
+            PanelThaoTac.IsEnabled = coQuyenThaoTac;
+            BtnHuyPhieu.IsEnabled = coQuyenThaoTac;
 
             TxtMaPhieu.Text = row.MaPhieu;
 
