@@ -51,11 +51,40 @@ namespace WpfApp_QLMAYMAC_1.Views.SDTcuaDoanhNghiep
 
         private async void View_Loaded(object sender, RoutedEventArgs e)
         {
+            PhanQuyenGiaoDien();
             await LoadKhachHangComboBox();
             await LoadDanhSach();
             LamMoiForm();
         }
+        private void PhanQuyenGiaoDien()
+        {
+            // 1. Quyền xem màn hình ($XEM_KHACHHANG = $ADMIN, $BAN_HANG, $GIAO_HANG_QL)
+            bool coQuyenXem = PhienLamViec.VaiTro == "Admin - Admin" ||
+                              PhienLamViec.VaiTro == "Bán hàng - Quản lý" ||
+                              PhienLamViec.VaiTro == "Giao hàng - Quản lý";
 
+            RootPanel.IsEnabled = coQuyenXem;
+
+            // 2. Quyền thêm/sửa/xóa ($SUA_KHACHHANG = $ADMIN, $BAN_HANG)
+            bool coQuyenSua = PhienLamViec.VaiTro == "Admin - Admin" ||
+                              PhienLamViec.VaiTro == "Bán hàng - Quản lý";
+
+            // Khóa/Mở các ô nhập liệu form bên phải
+            CmbKhachHang.IsEnabled = coQuyenSua;
+            txtSoDienThoai.IsEnabled = coQuyenSua;
+
+            // Khóa/Mở các nút thao tác
+            btnThem.IsEnabled = coQuyenSua;
+            btnSua.IsEnabled = false; // Sẽ được bật linh hoạt theo dòng được chọn nếu có quyền
+            btnXoa.IsEnabled = false; // Sẽ được bật linh hoạt theo dòng được chọn nếu có quyền
+
+            if (!coQuyenSua)
+            {
+                btnThem.ToolTip = "Chỉ Admin và Quản lý Bán hàng mới có quyền thêm SĐT.";
+                btnSua.ToolTip = "Chỉ Admin và Quản lý Bán hàng mới có quyền sửa SĐT.";
+                btnXoa.ToolTip = "Chỉ Admin và Quản lý Bán hàng mới có quyền xóa SĐT.";
+            }
+        }
         private async Task LoadKhachHangComboBox()
         {
             try
@@ -95,6 +124,20 @@ namespace WpfApp_QLMAYMAC_1.Views.SDTcuaDoanhNghiep
             }
         }
 
+        //private void DgSDT_SelectionChanged(object sender, SelectionChangedEventArgs e)
+        //{
+        //    if (dgSDT.SelectedItem is SDTDTO item)
+        //    {
+        //        _selectedId = item.MaSoDienThoai;
+        //        txtSoDienThoai.Text = item.SoDienThoai;
+        //        CmbKhachHang.SelectedValue = item.MaKh;
+
+        //        btnSua.IsEnabled = true;
+        //        btnXoa.IsEnabled = true;
+        //        btnThem.IsEnabled = false;
+        //        ShowMessage($"Đang chọn SĐT: {item.SoDienThoai}", false);
+        //    }
+        //}
         private void DgSDT_SelectionChanged(object sender, SelectionChangedEventArgs e)
         {
             if (dgSDT.SelectedItem is SDTDTO item)
@@ -103,13 +146,16 @@ namespace WpfApp_QLMAYMAC_1.Views.SDTcuaDoanhNghiep
                 txtSoDienThoai.Text = item.SoDienThoai;
                 CmbKhachHang.SelectedValue = item.MaKh;
 
-                btnSua.IsEnabled = true;
-                btnXoa.IsEnabled = true;
+                bool coQuyenSua = PhienLamViec.VaiTro == "Admin - Admin" ||
+                                  PhienLamViec.VaiTro == "Bán hàng - Quản lý";
+
+                btnSua.IsEnabled = coQuyenSua;
+                btnXoa.IsEnabled = coQuyenSua;
                 btnThem.IsEnabled = false;
+
                 ShowMessage($"Đang chọn SĐT: {item.SoDienThoai}", false);
             }
         }
-
         private void BtnLamMoi_Click(object sender, RoutedEventArgs e)
         {
             LamMoiForm();
@@ -117,6 +163,18 @@ namespace WpfApp_QLMAYMAC_1.Views.SDTcuaDoanhNghiep
             LoadDanhSach();
         }
 
+        //private void LamMoiForm()
+        //{
+        //    _selectedId = 0;
+        //    txtSoDienThoai.Clear();
+        //    CmbKhachHang.SelectedIndex = -1;
+        //    dgSDT.SelectedItem = null;
+
+        //    btnSua.IsEnabled = false;
+        //    btnXoa.IsEnabled = false;
+        //    btnThem.IsEnabled = true;
+        //    ShowMessage("Sẵn sàng để thêm mới.", false);
+        //}
         private void LamMoiForm()
         {
             _selectedId = 0;
@@ -124,9 +182,13 @@ namespace WpfApp_QLMAYMAC_1.Views.SDTcuaDoanhNghiep
             CmbKhachHang.SelectedIndex = -1;
             dgSDT.SelectedItem = null;
 
+            bool coQuyenSua = PhienLamViec.VaiTro == "Admin - Admin" ||
+                              PhienLamViec.VaiTro == "Bán hàng - Quản lý";
+
             btnSua.IsEnabled = false;
             btnXoa.IsEnabled = false;
-            btnThem.IsEnabled = true;
+            btnThem.IsEnabled = coQuyenSua; // Chỉ mở nút Thêm nếu có quyền sửa
+
             ShowMessage("Sẵn sàng để thêm mới.", false);
         }
 
