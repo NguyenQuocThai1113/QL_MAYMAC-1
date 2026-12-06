@@ -1,9 +1,9 @@
-========================================================================
-   HƯỚNG DẪN CÀI ĐẶT VÀ CHẠY PHẦN MỀM QUẢN LÝ MAY MẶC (QL_MAYMAC)
-========================================================================
+# HƯỚNG DẪN CÀI ĐẶT VÀ CHẠY PHẦN MỀM QUẢN LÝ MAY MẶC (QL_MAYMAC)
 
-I. YÊU CẦU HỆ THỐNG
-------------------------------------------------------------------------
+---
+
+## I. YÊU CẦU HỆ THỐNG
+
 1. Hệ điều hành: Windows 10/11 (64-bit)
 2. Visual Studio 2022 (bản Community trở lên)
    - Cài đặt kèm 2 Workload:
@@ -15,9 +15,10 @@ I. YÊU CẦU HỆ THỐNG
 5. SQL Server Management Studio (SSMS) để thao tác với Database
 6. (Tuỳ chọn) IIS Express hoặc Kestrel mặc định đi kèm Visual Studio để chạy Backend
 
-------------------------------------------------------------------------
-II. CÀI ĐẶT SQL SERVER VÀ PHỤC HỒI DATABASE
-------------------------------------------------------------------------
+---
+
+## II. CÀI ĐẶT SQL SERVER VÀ PHỤC HỒI DATABASE
+
 1. Cài đặt SQL Server:
    - Chạy file cài đặt SQL Server, chọn chế độ "Basic" hoặc "Custom".
    - Ghi nhớ tên Instance (mặc định thường là: MSSQLSERVER hoặc SQLEXPRESS).
@@ -37,17 +38,20 @@ II. CÀI ĐẶT SQL SERVER VÀ PHỤC HỒI DATABASE
    - Đặt tên Database đúng như cấu hình trong file appsettings.json của
      Backend (xem mục III bên dưới), ví dụ: QL_MAYMAC.
 
-------------------------------------------------------------------------
-III. CẤU HÌNH CHUỖI KẾT NỐI (CONNECTION STRING) CHO BACKEND
-------------------------------------------------------------------------
+---
+
+## III. CẤU HÌNH CHUỖI KẾT NỐI (CONNECTION STRING) CHO BACKEND
+
 1. Mở solution (.sln) bằng Visual Studio 2022.
 2. Trong project "WebApp_QLMAYMAC-1", mở file "appsettings.json".
 3. Sửa lại đoạn "ConnectionStrings" cho khớp với SQL Server vừa cài, ví dụ:
 
+```json
    "ConnectionStrings": {
        "DefaultConnection": "Server=.\\SQLEXPRESS;Database=QL_MAYMAC;
        User Id=sa;Password=<MatKhauCuaBan>;TrustServerCertificate=True;"
    }
+```
 
    Lưu ý:
    - Nếu dùng Windows Authentication, thay đoạn User Id/Password bằng:
@@ -55,9 +59,10 @@ III. CẤU HÌNH CHUỖI KẾT NỐI (CONNECTION STRING) CHO BACKEND
    - Tên Server thay theo đúng Instance bạn đã cài (vd: localhost,
      .\SQLEXPRESS, hoặc tên máy\SQLEXPRESS).
 
-------------------------------------------------------------------------
-IV. CHẠY BACKEND (WebApp_QLMAYMAC-1)
-------------------------------------------------------------------------
+---
+
+## IV. CHẠY BACKEND (WebApp_QLMAYMAC-1)
+
 1. Trong Visual Studio, chuột phải vào project "WebApp_QLMAYMAC-1"
    -> chọn "Set as Startup Project".
 2. Nhấn F5 (hoặc bấm nút Start có biểu tượng mũi tên xanh) để build và
@@ -69,9 +74,10 @@ IV. CHẠY BACKEND (WebApp_QLMAYMAC-1)
 4. GIỮ CHO BACKEND CHẠY (không tắt cửa sổ Console) trong suốt quá trình
    sử dụng phần mềm, vì Frontend (WPF) sẽ gọi API từ địa chỉ này.
 
-------------------------------------------------------------------------
-V. CẤU HÌNH ĐỊA CHỈ API CHO FRONTEND (WpfApp_QLMAYMAC-1)
-------------------------------------------------------------------------
+---
+
+## V. CẤU HÌNH ĐỊA CHỈ API CHO FRONTEND (WpfApp_QLMAYMAC-1)
+
 1. Mở file cấu hình địa chỉ API trong project "WpfApp_QLMAYMAC-1"
    (thường nằm trong "Services/ApiClient.cs" hoặc file cấu hình tương tự).
 2. Kiểm tra và đảm bảo BaseAddress trỏ đúng tới địa chỉ Backend đang chạy
@@ -83,9 +89,10 @@ V. CẤU HÌNH ĐỊA CHỈ API CHO FRONTEND (WpfApp_QLMAYMAC-1)
    https://192.168.1.10:7016/
    và đảm bảo Firewall của máy Backend cho phép truy cập cổng đó.
 
-------------------------------------------------------------------------
-VI. CHẠY FRONTEND (WpfApp_QLMAYMAC-1)
-------------------------------------------------------------------------
+---
+
+## VI. CHẠY FRONTEND (WpfApp_QLMAYMAC-1)
+
 1. Trong Visual Studio, chuột phải vào project "WpfApp_QLMAYMAC-1"
    -> chọn "Set as Startup Project".
    (Lưu ý: Backend ở bước IV phải đang chạy trước khi mở Frontend).
@@ -95,9 +102,10 @@ VI. CHẠY FRONTEND (WpfApp_QLMAYMAC-1)
        Tài khoản: (mã nhân viên, ví dụ NV001)
        Mật khẩu:  (mật khẩu chung 123456)
 
-------------------------------------------------------------------------
-VII. CHẠY ĐỒNG THỜI CẢ BACKEND VÀ FRONTEND (KHUYẾN NGHỊ)
-------------------------------------------------------------------------
+---
+
+## VII. CHẠY ĐỒNG THỜI CẢ BACKEND VÀ FRONTEND (KHUYẾN NGHỊ)
+
 Cách 1 - Dùng Multiple Startup Projects trong Visual Studio:
    1. Chuột phải vào Solution -> "Configure Startup Projects..."
    2. Chọn "Multiple startup projects".
@@ -109,9 +117,10 @@ Cách 1 - Dùng Multiple Startup Projects trong Visual Studio:
 
 Cách 2 - Chạy thủ công từng project (như mục IV và VI ở trên).
 
-------------------------------------------------------------------------
-VIII. XỬ LÝ LỖI THƯỜNG GẶP
-------------------------------------------------------------------------
+---
+
+## VIII. XỬ LÝ LỖI THƯỜNG GẶP
+
 1. Lỗi không kết nối được Database:
    - Kiểm tra lại chuỗi kết nối trong "appsettings.json".
    - Kiểm tra SQL Server đã bật chế độ TCP/IP (SQL Server Configuration
@@ -123,7 +132,9 @@ VIII. XỬ LÝ LỖI THƯỜNG GẶP
    - Kiểm tra đúng cổng (port) và địa chỉ BaseAddress trong Frontend.
    - Nếu dùng HTTPS tự ký (self-signed certificate) mà bị lỗi chứng chỉ,
      có thể cần chạy lệnh sau trong Command Prompt (một lần duy nhất):
-        dotnet dev-certs https --trust
+     ```bash
+     dotnet dev-certs https --trust
+     ```
 
 3. Lỗi thiếu SDK/Runtime:
    - Cài đặt .NET 8 SDK theo đường link ở mục I.3.
@@ -132,6 +143,6 @@ VIII. XỬ LÝ LỖI THƯỜNG GẶP
    - Chuột phải vào Solution -> "Restore NuGet Packages".
    - Đảm bảo máy có kết nối Internet trong lần đầu mở project.
 
-========================================================================
-   HẾT HƯỚNG DẪN - LIÊN HỆ NGƯỜI THỰC HIỆN NẾU CẦN HỖ TRỢ THÊM
-========================================================================
+---
+
+**HẾT HƯỚNG DẪN - LIÊN HỆ NGƯỜI THỰC HIỆN NẾU CẦN HỖ TRỢ THÊM**
